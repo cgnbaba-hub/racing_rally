@@ -1,0 +1,44 @@
+# Quellen und Rechte
+
+## Software
+
+- [Three.js](https://github.com/mrdoob/three.js) · MIT
+- [Rapier und JavaScript-Bindings](https://github.com/dimforge/rapier.js) · Apache-2.0
+- [Vite](https://github.com/vitejs/vite) · MIT
+
+Versionen stehen in `package-lock.json`. Die Lizenztexte der Pakete für eine Weitergabe mitführen.
+
+## Etappe Kerns bis Tannensee
+
+- © OpenStreetMap contributors. [Urheberrecht und Daten](https://www.openstreetmap.org/copyright), [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die abgeleitete OSM-Datenbank (Wegverlauf, Strassenklassen und vereinfachte Gebäude) steht ebenfalls unter ODbL 1.0. Die exportierten Weg-IDs und die bearbeitete Geometrie sind in `public/stage/road.json`, die Gebäude in `terrain.json` enthalten.
+- © swisstopo. [Nutzungsbedingungen für kostenlose Geodaten](https://www.swisstopo.admin.ch/de/nutzungsbedingungen-kostenlose-geodaten-und-geodienste). swissALTI3D (2022/2025, 2 m, LV95/LN02) liefert das Gelände. SWISSIMAGE (2021/2024, 2 m) liefert die Bodenbilder. Ausschnitt, Glättung, Geländeanpassung entlang der Fahrbahn, reduzierte Detailstufen, Texturatlas, Winter- und Sommerfärbung sind eigene Bearbeitungen.
+- [Quelldateien mit URL und SHA-256](public/stage/sources.json). Vier OSM-Kartenausschnitte und je 45 swisstopo-Raster. Der Kartendienst liefert hier keinen einheitlichen OSM-Zeitstempel. Die Rohdaten bleiben lokal. [Tourismusinformation zum Winterwanderweg](https://www.melchsee-frutt.ch/app/uploads/2024/12/24_SMF_Schneeschuhtrails_Erzegg.pdf) als Ortsabgleich. Kein Kartenmaterial aus dem PDF übernommen.
+- Der Ausbau für die Rallye ist fiktiv. Die Szene ist keine Wegbeschreibung oder Verkehrsfreigabe. Die Winterroute folgt ab dem Dorf der Tannalpstrasse Richtung Tannensee, die OSM abschnittsweise mit `piste:type=hike` erfasst. Breiten, Beläge, Randobjekte und Vegetation sind angenähert.
+
+## Toyota GR Yaris Rally2
+
+[Toyota Gazoo Racing, Vehicle Specs](https://toyotagazooracing.com/rally2/cars/) nennt 3,995 m Länge, 1,820 m Breite, einstellbare Höhe, 1.230 kg einschliesslich eines Ersatzrads, fünf sequenzielle Gänge, Sperrdifferenzial sowie 235/40 R18 und 205/65 R15. Die Simulation verwendet die genannte Masse ohne zusätzliche Besatzung. Allradantrieb gemäss Projektauftrag. Keine Herstellerbilder, Markenlogos oder Tonaufnahmen übernommen.
+
+Alle Werte unter `estimated` in `src/cars/specs.js` sind Modellannahmen, insbesondere Radstand, Spurweite, Schwerpunkt, Übersetzungen, Leistungs- und Drehmomentverlauf sowie Aero- und Fahrwerkswerte. Das prozedurale Fahrzeug ist ein eigener Platzhalter.
+
+## Testplatz und Schriften
+
+- `public/test/alps.webp`, `snow.webp` und `pine.webp` sind für dieses Projekt mit OpenAI-Bildgenerierung erstellte, fiktive Motive. Sie sind kein Abbild der späteren Etappe. `alps-summer.webp` und `pine-summer.webp` sind daraus mit `scripts/summer-textures.py` umgefärbt. Keine zusätzliche Stock- oder Geodatenquelle verwendet.
+- Pylonen, Markierungen, Testplatz, Fahrzeug und Benutzeroberfläche sind prozedural oder als eigener Code erstellt.
+- [Barlow und Barlow Condensed](https://github.com/jpt/barlow) von The Barlow Project Authors, lokal über Fontsource, [SIL Open Font License 1.1](licenses/barlow.txt).
+- Im Browser-Build enthaltene Bibliotheken mit [Three.js-Lizenz](licenses/three.txt) und [Rapier-Lizenz](licenses/rapier.txt).
+
+## Porsche 911 GT3 RS und Pagani Huayra
+
+- [Porsche, technische Daten 911 GT3 RS, 08/2022](https://newsroom.porsche.com/dam/jcr%3A1d390f77-93c3-49c0-89c7-634f5f02b26a/S22_3515_en.pdf). Masse nach DIN, Abmessungen ohne Spiegel, Radstand und Spuren, Reifen, Leistung, maximales Drehmoment, Drehzahlgrenze, PDK-Übersetzungen und Beschleunigungsreferenz. Für die Simulation wird die mittlere Spur verwendet.
+- [Pagani, Huayra](https://www.pagani.com/news/pagani-automobili-exclusive-event-in-the-middle-east/). Herstellerangaben zu Masse, Leistung, Drehmoment, Gangzahl und Beschleunigung. [Vehicle Dynamics International, Annual 2011, S. 12](https://www.vehicledynamicsinternational.com/wp-content/uploads/archive-issues/annual-2011.pdf#page=12) liefert Abmessungen, Radstand und Reifen. Die Spurweite ist eine eigene Schätzung zwischen den Reifenmitten.
+- Einzelne technische Fakten für die private Simulation. Kein fremdes Bild-, Ton- oder Modellmaterial der Hersteller übernommen. Die Marken gehören ihren jeweiligen Inhabern. Fahrwerkswerte, Drehmomentverläufe und weitere Modellparameter stehen jeweils unter `estimated`. Beide Fahrzeuge haben wie beauftragt Hinterradantrieb.
+
+## Rallye-Fahrzeuge
+
+- Die Modelle von GR Yaris Rally1, Audi Sport quattro S1 E2, Lancia Delta S4, Subaru Impreza WRC '97 und Lancia Stratos HF sind eigene, prozedural erzeugte Darstellungen ohne Herstellerlogos, Sponsoren oder fremde 3D-Dateien. Die Farbgebung lehnt sich an historische Rallyefarben an. Die Marken gehören ihren jeweiligen Inhabern, es besteht keine Verbindung oder Billigung.
+- Technische Daten nach Toyota Gazoo Racing, Wikipedia, auta5p.eu, Auto Bild, Supercar Nostalgia, automobile-catalog.com, isdc.ie, wrc.com und supercars.net, Adressen je Fahrzeug in `src/cars/rallySpecs.js`. Die Angaben wurden aus Suchergebnissen übernommen und nicht auf den Seiten selbst gegengeprüft. Werte unter `estimated` sind Schätzungen.
+
+## Ton und Lichteffekte
+
+Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`). Es sind keine Aufnahmen oder Musikstücke enthalten. Zündfolge und Zylinderzahl entsprechen der Bauart, Rohrlängen, Resonanzen und Pegel sind gestalterische Annahmen. Beleuchtung, Partikel und Reifenspuren entstehen im eigenen Code. Für später eingebrachte Aufnahmen und Modelle müssen die jeweiligen Rechte und Quellen ergänzt werden. Der optionale lokale Starter ist eigener Code und verwendet das vorhandene Perl mit seinen Standardmodulen.

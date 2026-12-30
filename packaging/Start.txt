@@ -1,0 +1,39 @@
+Racing Rally · MacBook und Switch Pro
+
+1. ZIP ganz entpacken. Den Controller in den Bluetooth-Einstellungen des Mac verbinden.
+   Bei Bedarf die kleine SYNC-Taste oben neben USB-C halten, bis die LEDs laufen.
+   In macOS den Pro Controller auswählen. Dann die Spielseite öffnen.
+
+2. Racing-Rally.html in einem aktuellen Chrome öffnen und ins Fenster klicken.
+   ZR drücken, dann links unten auf „Controller prüfen“ klicken und einen Stick
+   bewegen. Der grüne Punkt muss mitwandern. Falls nicht, der Reihe nach:
+   a) „Lenkung einlernen“ und den Anweisungen folgen.
+   b) „Switch Pro direkt verbinden“ und im Browserfenster „Pro Controller“ wählen.
+   c) Mit dem Steuerkreuz lenken.
+   Mit „Weiterfahren“ das Setup verlassen. Den Ton einmal per Klick einschalten.
+
+3. Gerät fehlt? Nach dem Koppeln neu laden. Wenn die lokale Datei den Zugriff
+   einschränkt, optional Mac-Start.command im gleichen Ordner doppelklicken.
+   Das Skript verwendet Perl und öffnet einen Server nur auf diesem Mac.
+   Wenn es läuft, in Chrome http://127.0.0.1:8765/ aufrufen.
+   Terminal offen lassen. Ctrl+C im Terminal beendet den Server.
+   Wenn macOS das Skript blockiert, kannst du weiter die HTML-Datei verwenden.
+   Keine Sicherheitseinstellungen ändern. Die Browserdaten und Bestzeiten
+   des lokalen Servers sind von der HTML-Datei getrennt.
+
+Fahren
+   ↑ Gas · ↓ Bremse · ← → Lenken · Leertaste Handbremse
+   X Fahrtrichtung im Stand · C Kamera · R Zurücksetzen
+   T Telemetrie und FPS · Esc Setup
+   Switch Pro bei Standardbelegung: beide Sticks und Steuerkreuz lenken,
+   ZR Gas, ZL Bremse, B Handbremse.
+   Der Browser muss den Controller an das Spiel melden.
+
+Im Setup wählst du Jahreszeit, Fahrzeug, Modus und Startort.
+
+Driften: Am Kurveneingang kurz Handbremse und einlenken, dann Gas geben und
+gegenlenken. Die Lenkhilfe im Setup unterstützt beim Gegenlenken.
+
+Grafik auf Automatisch lassen. Bleibt das Bild trotzdem hängen, mit T die
+Telemetrie öffnen: Dort stehen Anzahl, Dauer, Ursache und Ort der Hänger.
+Die Datenquellen stehen in ATTRIBUTION.md.

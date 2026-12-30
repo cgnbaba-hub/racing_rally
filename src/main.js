@@ -1,0 +1,922 @@
+import { Input, SteeringLesson } from './input.js';
+import { SEASONS } from './seasons.js';
+import { StallLog } from './stalls.js';
+import { SwitchProReader } from './switchPro.js';
+import { VEHICLES } from './cars/specs.js';
+import { Stage } from './stage.js';
+import { loadStageFile } from './world/stageWorld.js';
+import { CAMERAS, createView } from './view.js';
+import RAPIER from '@dimforge/rapier3d-compat';
+import { Vehicle } from './vehicle.js';
+import { SURFACES } from './surfaces.js';
+import { CarAudio } from './audio/audio.js';
+import { FixedClock, MODES, Run, STEP, formatTicks } from './run.js';
+import { QUALITY_LEVELS } from './quality.js';
+export const ACTION_LABELS = {
+  throttle: `Gas`,
+  brake: `Bremse`,
+  left: `Links`,
+  right: `Rechts`,
+  handbrake: `Handbremse`,
+  reverse: `Fahrtrichtung`,
+  reset: `Reset`,
+  camera: `Kamera`,
+  telemetry: `Telemetrie`,
+  pause: `Setup`,
+};
+export const ICONS = {
+  camera: `M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0`,
+  graph: `M2 12h5l3-9 4 18 3-9h5`,
+  settings: `M3 6h6m4 0h8M3 18h11m4 0h3M3 12h2m4 0h12M9 4v4h4V4zM5 10v4h4v-4zM14 16v4h4v-4z`,
+  snow: `M12 2v20 M3 7l18 10 M3 17 21 7 M9 4l3 3 3-3 M9 20l3-3 3 3 M3 11l4-1-1-4 M18 18l-1-4 4-1 M6 18l1-4-4-1 M18 6l-1 4 4 1`,
+  road: `M8 3 3 21M16 3l5 18M12 3v4m0 3v4m0 3v4`,
+  close: `M5 5l14 14M19 5 5 19`,
+};
+export function icon(e) {
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[e]}"/></svg>`;
+}
+export function keyLabel(e) {
+  return e
+    .replace(/^Key|^Digit/, ``)
+    .replace(`Space`, `Leertaste`)
+    .replace(`Escape`, `Esc`);
+}
+(async function () {
+  var e;
+  var t;
+  let n = document.querySelector(`#app`);
+  let r = new Input();
+  let i = document.createElement(`canvas`);
+  i.id = `scene`;
+  document.body.prepend(i);
+  let a = new URLSearchParams(location.search);
+  let o = a.get(`start`);
+  const saved = (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  const season = [a.get(`season`), saved(`rally.season`)].find((id) => id && Object.hasOwn(SEASONS, id)) ?? `winter`;
+  const stalls = new StallLog();
+  let s = (e = a.get(`car`)) && Object.hasOwn(VEHICLES, e) ? e : `yaris`;
+  let c = o === `test` ? undefined : new Stage(await (await loadStageFile(`road.json`)).json(), season);
+  let l = o === `kerns` ? 0 : o === `frutt` ? 3 : 2;
+  let [u] = await Promise.all([createView(i, s, c, season), RAPIER.init()]);
+  let d = new Vehicle(c, o === `kehren` ? 16995 : c?.checkpoints[l].distance, s, season);
+  let f = a.get(`surface`);
+  if (f && Object.hasOwn(SURFACES, f)) {
+    d.override = d.surface = f;
+    d.reset();
+  }
+  let p = new CarAudio(s, VEHICLES[s].limiter);
+  let m = new Run((t = a.get(`mode`)) === `drift` || t === `time` ? t : `free`, d);
+  let h = new FixedClock();
+  let g = (function (e, t, n, r, i, a, o, s, c, l) {
+    let u = Math.ceil((t.spec.limiter + 350) / 1000);
+    let [d, ...f] = t.spec.name.split(` `);
+    let p = 0;
+    let m = false;
+    let h;
+    let g = Object.keys(ACTION_LABELS);
+    let _ = [`abs`, `esp`, `tc`];
+    const summer = season === `summer`;
+    const assistNames = { abs: `ABS`, esp: `ESP`, tc: `Traktionskontrolle`, steer: `Lenkhilfe` };
+    let v = (e) => document.getElementById(e);
+    let y = {
+      kerns: `Kerns · ganze Etappe`,
+      stockalp: `Stöckalp · Bergstrasse`,
+      kehren: `Kehren · ab km 17`,
+      frutt: summer ? `Melchsee-Frutt · Seenweg` : `Melchsee-Frutt · Winterweg`,
+      test: `Übungsplatz`,
+    };
+    let b = new URLSearchParams(location.search).get(`start`);
+    let x = b && Object.hasOwn(y, b) ? b : `stockalp`;
+    let S = x === `test`;
+    let C = s.mode === `time`;
+    if (C) {
+      ACTION_LABELS.reset = `Neustart`;
+    }
+    let w =
+      x === `kehren`
+        ? `Kehren`
+        : x === `stockalp`
+          ? `Stöckalp`
+          : x === `frutt`
+            ? `Melchsee-Frutt`
+            : x === `kerns`
+              ? `Kerns`
+              : `Übungsplatz`;
+    let T =
+      x === `kehren`
+        ? `BERGSTRASSE`
+        : x === `frutt`
+          ? summer
+            ? `SEENWEG`
+            : `WINTERWEG`
+          : x === `stockalp`
+            ? `BERGSTRASSE`
+            : x === `kerns`
+              ? `MELCHSEE-FRUTT`
+              : C
+                ? `400 M SPRINT`
+                : MODES[s.mode].toUpperCase();
+    e.innerHTML = `
+    <div id="cockpit" hidden><div></div><i></i></div>
+    <header>
+      <div class="brand"><div class="logo"><i></i><i></i><i></i></div>RACING<b>RALLY</b></div>
+      <div class="location"><i></i>${w.toUpperCase()} <span>/</span> ${T}</div>
+    </header>
+    <nav>
+      <button id="cam">${icon(`camera`)}<span>Verfolger</span><kbd></kbd></button>
+      <button id="tel">${icon(`graph`)}<span>Telemetrie</span><kbd></kbd></button>
+      <button id="open">${icon(`settings`)}<span>Setup</span><kbd></kbd></button>
+    </nav>
+    <section id="stage" aria-label="Etappenfortschritt" ${S && s.mode === `free` ? `hidden` : ``}>
+      <div ${S ? `hidden` : ``}>
+      <div class="stage-head"><span id="stage-status">ETAPPE</span><strong id="stage-km">0,0 km</strong><span id="stage-left">— km übrig</span></div>
+      <div class="stage-track"><span id="stage-fill"></span></div>
+      <div class="stage-foot"><span id="stage-next">Nächster Ort · —</span><span id="stage-height">— m ü. M.</span></div>
+      </div>
+      <div id="race" ${s.mode === `free` ? `hidden` : ``}>
+        <div class="stage-head"><span id="run-title"></span><strong id="result"></strong><span id="combo"></span></div>
+        <div class="stage-foot"><span id="split"></span><span id="best"></span></div>
+        <div id="warning"></div>
+        <div id="results" hidden></div>
+        <button id="again" hidden>Erneut starten</button>
+      </div>
+    </section>
+    <section class="vehicle"><small>${d.toUpperCase()} <em>${t.spec.drive}</em></small>
+      <h1>${f.join(` `)}</h1>
+      <button id="surface" title="Untergrund im Setup ändern"></button>
+      <div id="aids">${_.map((e) => `<button id="${e}" aria-label="${e.toUpperCase()}">${e.toUpperCase()}</button>`).join(``)}</div>
+      <button id="controller">Controller prüfen</button>
+      <button id="sound" title="Ton ein- oder ausschalten">Ton · Platzhalter</button>
+    </section>
+    <aside id="meter">${(function (e, t) {
+      function n(t, n) {
+        let r = ((140 + (t * 260) / e) * Math.PI) / 180;
+        return [120 + n * Math.cos(r), 120 + n * Math.sin(r)];
+      }
+      function r(t, r, i) {
+        return `M${n(t, i)} A${i} ${i} 0 ${+(r - t > (e * 180) / 260)} 1 ${n(r, i)}`;
+      }
+      return `<svg class="dial" viewBox="0 0 240 240">
+    <path d="${r(0, e, 111)}" fill="none" stroke="#a9bdd14d" stroke-width="5"/>
+    <path d="${r(t, e, 111)}" fill="none" stroke="#ff3547" stroke-width="5"/>
+    <path id="rpm" d="${r(0, e, 111)}" fill="none" stroke="white" stroke-width="5" pathLength="${e * 1000}"/>
+    ${Array.from(
+      {
+        length: e * 5 + 1,
+      },
+      (e, r) => {
+        let [i, a] = n(r / 5, 86);
+        let o = r >= t * 5 ? `#ff4853` : `white`;
+        return `<path d="M${n(r / 5, 105)} L${n(r / 5, r % 5 ? 101 : 96)}" stroke="${o}" stroke-width="${r % 5 ? 1 : 2}"/>
+      ${r % 5 ? `` : `<text x="${i}" y="${a + 4}" text-anchor="middle" fill="${o}">${r / 5}</text>`}`;
+      },
+    ).join(``)}
+    <path id="needle" d="M7 118L48 120L7 123Z" fill="#ff263d"/>
+    </svg>
+    <div class="readout"><strong id="gear">1</strong><b id="speed">0</b><span>KM/H</span><small id="rev"></small></div>`;
+    })(u, t.spec.shiftUp / 1000)}</aside>
+    <footer id="keys"></footer>
+    <div id="attribution" ${S ? `hidden` : ``}>© OpenStreetMap contributors · © swisstopo</div>
+    <section id="telemetry" hidden>
+      <div class="line"><b>Radtelemetrie</b><small id="perf"></small></div>
+      <table><thead><tr><th>Rad</th><th>Belag</th><th>Schlupf</th><th>Winkel</th><th>Fₓ N</th><th>Fᵧ N</th><th>Last N</th></tr></thead><tbody id="rows"></tbody></table>
+      <div class="line"><span id="state"></span><span id="pedals"></span></div>
+    </section>
+    <dialog id="panel">
+      <div class="line"><h2>Fahrzeug-Setup</h2><button id="close" aria-label="Schliessen">${icon(`close`)}</button></div>
+      <div class="start-picker">
+        <label for="mode">Modus</label><select id="mode">${Object.entries(MODES)
+          .map(([e, t]) => `<option value="${e}" ${s.mode === e ? `selected` : ``}>${t}</option>`)
+          .join(``)}</select>
+        <label for="season">Jahreszeit</label><select id="season">${Object.entries(SEASONS)
+          .map(([id, { name }]) => `<option value="${id}" ${id === season ? `selected` : ``}>${name}</option>`)
+          .join(``)}</select>
+        <label for="car">Fahrzeug</label><select id="car">${Object.entries(VEHICLES)
+          .map(
+            ([e, n]) =>
+              `<option value="${e}" ${e === t.id ? `selected` : ``}>${n.name} · ${n.drive}</option>`,
+          )
+          .join(``)}</select>
+        <label for="start">Startort</label><select id="start">${Object.entries(y)
+          .map(([e, t]) => `<option value="${e}" ${e === x ? `selected` : ``}>${t}</option>`)
+          .join(``)}</select><button id="start-route" type="button">Fahrt starten</button></div>
+      <div class="line"><small id="model">${i} · ${t.spec.mass} kg · ${t.spec.powerKW} kW${t.spec.powerEstimated ? ` (geschätzt)` : ``}</small></div>
+      <label id="ghost-row" ${C ? `` : `hidden`}>Ghost der Bestzeit<input type="checkbox" id="ghost" checked></label>
+      <label>Untergrund<select id="ground">${S ? `` : `<option value="profile">Streckenprofil</option>`}${Object.entries(
+        SURFACES,
+      )
+        .map(([e, t]) => `<option value="${e}">${t.name}</option>`)
+        .join(``)}</select></label>
+      <label>Schwierigkeit <input type="range" id="level" value="55"><output id="difficulty">55 %</output></label>
+      <div class="switches">${Object.entries(assistNames).map(([id, name]) => `<label><input type="checkbox" id="toggle-${id}">${name}</label>`).join(``)}</div>
+      <label>Grafik <span id="active-tier"></span><select id="quality"><option value="auto">Automatisch</option>
+        ${QUALITY_LEVELS.map((e) => `<option value="${e}">${e[0].toUpperCase() + e.slice(1)}</option>`).join(``)}</select></label>
+      <label>Lautstärke<input type="range" id="volume" min="0" max="100"><output id="vol"></output></label>
+      <details id="bindings"><summary>Steuerung & Gamepad</summary>
+        <div id="pad-test">
+        <label>Gerät<select id="devices"><option value="">Automatisch</option></select></label>
+        <p id="controller-info"></p>
+        <p id="raw-pad"></p>
+        <div class="steer-meter" aria-hidden="true"><i id="steer-dot"></i></div>
+        <button type="button" id="learn-steer">Lenkung einlernen</button>
+        <button type="button" id="direct" hidden>Switch Pro direkt verbinden</button>
+        <p id="steer-status" role="status"></p>
+        <button type="button" id="learn">Gas, Bremse und Handbremse belegen</button>
+        <p id="learn-status"></p>
+        <p>Switch Pro am Mac über Bluetooth verbinden. Dann hier ZR drücken und einen Stick bewegen: Der Punkt oben muss mitwandern. ZR gibt Gas, ZL bremst, das Steuerkreuz lenkt ebenfalls. Bewegt sich der Punkt nicht, zuerst die Lenkung einlernen. Ändern sich auch die Achswerte nicht, den Controller direkt verbinden (nur Chrome oder Edge).</p>
+        </div>
+        <p>Taste anklicken, dann neu belegen. Pfeiltasten bleiben fest. Die rechte Spalte zeigt die Gamepad-Tastennummern.</p>
+        <label>Gasachse<input id="throttle-axis" type="number" min="0" max="31" placeholder="Aus"></label>
+        <label>Bremsachse<input id="brake-axis" type="number" min="0" max="31" placeholder="Aus"></label>
+        <p>Separate Pedalachsen nur für analoge Geräte mit −1 in Ruhe und +1 bei Vollanschlag. Beim Switch Pro leer lassen.</p>
+        <label>Deadzone<input id="zone" type="range" max="65"><output id="dead"></output></label>
+        <div id="mapping"></div><button id="defaults">Standardbelegung</button>
+      </details>
+      <details><summary>Strecke & Quellen</summary><p>Die Auffahrt ist eine Fahrsimulation, die Beläge sind fiktiv verteilt. Sperrungen und Verkehrsregeln gelten weiterhin. Der befahrbare Weg auf dem letzten Abschnitt ist dafür fiktiv verbreitert. Keine Live-Daten. Der Übungsplatz bleibt frei verfügbar.</p>
+      <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> · © swisstopo (swissALTI3D und SWISSIMAGE). Fahrzeugdaten von Toyota Gazoo Racing, Porsche, Pagani und Vehicle Dynamics International. Fahrparameter teilweise geschätzt. Generiertes Hintergrundpanorama und Baumtextur. Three.js · Rapier · Barlow.</p></details>
+      <div class="line buttons"><button id="reset">${C ? `Neustart` : `Zurücksetzen`}</button><button id="resume">Weiterfahren</button></div>
+    </dialog>`;
+    let E = v(`panel`);
+    let D = v(`ground`);
+    let O = (e) => v(e);
+    let k = v(`quality`);
+    function ee() {
+      o.change(k.value);
+      v(`active-tier`).textContent = `${r} · ${o.level.toUpperCase()}`;
+    }
+    try {
+      let e = localStorage.getItem(`rally.graphics`);
+      if (e && QUALITY_LEVELS.some((t) => t === e)) {
+        k.value = e;
+      }
+    } catch {}
+    ee();
+    k.onchange = () => {
+      ee();
+      try {
+        localStorage.setItem(`rally.graphics`, k.value);
+      } catch {}
+    };
+    try {
+      let e = JSON.parse(localStorage.getItem(`rally.assists`) || `{}`);
+      for (let n of Object.keys(assistNames)) {
+        if (typeof e?.[n] == `boolean`) {
+          t.assists[n] = e[n];
+        }
+      }
+      if (typeof e?.difficulty == `number` && e.difficulty >= 0 && e.difficulty <= 1) {
+        t.assists.difficulty = e.difficulty;
+      }
+      s.showGhost = localStorage.getItem(`rally.ghost`) !== `off`;
+    } catch {}
+    function te() {
+      s.configure(t);
+      try {
+        localStorage.setItem(`rally.assists`, JSON.stringify(t.assists));
+        localStorage.setItem(`rally.ghost`, s.showGhost ? `on` : `off`);
+      } catch {}
+    }
+    O(`level`).value = String(Math.round(t.assists.difficulty * 100));
+    v(`difficulty`).textContent = `${O(`level`).value} %`;
+    O(`ghost`).checked = s.showGhost;
+    s.configure(t);
+    O(`ghost`).onchange = () => {
+      s.showGhost = O(`ghost`).checked;
+      te();
+    };
+    let ne = v(`mode`);
+    ne.onchange = () => {
+      v(`ghost-row`).hidden = ne.value !== `time`;
+    };
+    v(`again`).onclick = () => {
+      l();
+      le();
+    };
+    let re = 35;
+    try {
+      let e = localStorage.getItem(`rally.volume`);
+      if (e && +e >= 0 && +e <= 100) {
+        re = Number(e);
+      }
+    } catch {}
+    let ie = v(`sound`);
+    function ae() {
+      ie.textContent =
+        (re ? (a.enabled ? `Ton an` : `Ton aktivieren`) : `Ton aus`) +
+        ` · ${a.source}`;
+      ie.setAttribute(`aria-pressed`, String(a.enabled && !!re));
+    }
+    function oe() {
+      if (re && !a.enabled) {
+        a.enable().then(ae);
+      }
+    }
+    function se(e) {
+      re = e;
+      O(`volume`).value = String(e);
+      v(`vol`).textContent = `${e} %`;
+      a.setVolume(e / 100);
+      ae();
+      try {
+        localStorage.setItem(`rally.volume`, String(e));
+      } catch {}
+    }
+    se(re);
+    O(`volume`).oninput = () => {
+      se(+O(`volume`).value);
+      oe();
+    };
+    ie.onclick = () => {
+      se(re && a.enabled ? 0 : re || 35);
+      oe();
+    };
+    window.addEventListener(`keydown`, (e) => {
+      if (!E.open && (e.code === n.bindings.throttle || e.code === `ArrowUp`)) {
+        oe();
+      }
+    });
+    window.addEventListener(`blur`, () => a.setVolume(0));
+    v(`start-route`).onclick = () => {
+      let e = new URLSearchParams(location.search);
+      e.set(`mode`, v(`mode`).value);
+      e.set(`season`, v(`season`).value);
+      try {
+        localStorage.setItem(`rally.season`, v(`season`).value);
+      } catch {}
+      e.set(`car`, v(`car`).value);
+      let n = v(`start`).value;
+      e.set(`start`, n);
+      if (t.override && (!S || n === `test`)) {
+        e.set(`surface`, t.override);
+      } else {
+        e.delete(`surface`);
+      }
+      location.search = e.toString();
+    };
+    let ce = t.surface;
+    function le() {
+      ce = t.surface;
+      v(`surface`).innerHTML =
+        `${icon([`dry`, `wet`, `gravel`].includes(t.surface) ? `road` : `snow`)}${SURFACES[t.surface].name}${!S && t.override === undefined ? ` · Streckenprofil` : ``}`;
+      D.value = !S && t.override === undefined ? `profile` : (t.override ?? t.surface);
+      for (let e of _) {
+        v(e).setAttribute(`aria-pressed`, String(t.assists[e]));
+        O(`toggle-${e}`).checked = t.assists[e];
+      }
+      O(`toggle-steer`).checked = t.assists.steer;
+    }
+    function ue() {
+      p = (p + 1) % CAMERAS.length;
+      v(`cam`).querySelector(`span`).textContent = CAMERAS[p];
+      v(`cockpit`).hidden = p !== 2;
+    }
+    function de() {
+      m = !m;
+      v(`telemetry`).hidden = !m;
+      v(`tel`).setAttribute(`aria-pressed`, String(m));
+    }
+    function fe() {
+      for (let [e, t] of [
+        [`cam`, `camera`],
+        [`tel`, `telemetry`],
+        [`open`, `pause`],
+      ]) {
+        v(e).querySelector(`kbd`).textContent = keyLabel(n.bindings[t]);
+      }
+      v(`keys`).innerHTML = ``;
+      for (let e of [`throttle`, `brake`, `left`, `handbrake`, `reset`]) {
+        let t = document.createElement(`div`);
+        for (let r of e === `handbrake` || e === `reset`
+          ? [n.bindings[e]]
+          : {
+              throttle: [`↑`],
+              brake: [`↓`],
+              left: [`←`, `→`],
+            }[e]) {
+          let e = document.createElement(`kbd`);
+          e.textContent = keyLabel(r);
+          t.append(e);
+        }
+        t.append(e === `left` ? `Lenken` : ACTION_LABELS[e]);
+        v(`keys`).append(t);
+      }
+      for (let e of [`throttle`, `brake`]) {
+        O(`${e}-axis`).value = n.axisBindings[e]?.toString() ?? ``;
+      }
+      O(`zone`).value = String(n.deadzone * 100);
+      v(`dead`).textContent = `${O(`zone`).value} %`;
+      v(`mapping`).innerHTML = ``;
+      for (let e of g) {
+        let t = document.createElement(`div`);
+        let r = document.createElement(`button`);
+        r.textContent = h === e ? `Taste …` : keyLabel(n.bindings[e]);
+        r.onclick = () => {
+          h = e;
+          fe();
+        };
+        t.append(ACTION_LABELS[e], r);
+        if (e !== `left` && e !== `right`) {
+          let r = document.createElement(`input`);
+          r.type = `number`;
+          r.min = `0`;
+          r.max = `63`;
+          r.value = String(n.buttons[e]);
+          r.ariaLabel = `Gamepad ${ACTION_LABELS[e]}`;
+          r.onchange = () => {
+            if (r.value && r.validity.valid) {
+              n.buttons[e] = Number(r.value);
+            }
+            r.value = String(n.buttons[e]);
+            n.save();
+          };
+          t.append(r);
+        }
+        v(`mapping`).append(t);
+      }
+    }
+    for (let e of [`throttle`, `brake`]) {
+      let t = O(`${e}-axis`);
+      t.onchange = () => {
+        if (t.validity.valid) {
+          n.axisBindings[e] = t.value === `` ? null : Number(t.value);
+        }
+        n.save();
+        fe();
+      };
+    }
+    let pe = v(`devices`);
+    let me = [`throttle`, `brake`, `handbrake`];
+    let he = null;
+    let ge = false;
+    let _e = ``;
+    let ve = 0;
+    let ye;
+    function be(e = ``) {
+      window.clearInterval(ye);
+      ye = undefined;
+      he = null;
+      v(`learn-status`).textContent = e;
+      v(`learn`).textContent = `Gas, Bremse und Handbremse belegen`;
+    }
+    function xe(e, t) {
+      let n = v(e);
+      if (n.textContent !== t) {
+        n.textContent = t;
+      }
+    }
+    function Se(e) {
+      let t = n.activeGamepad;
+      let r = JSON.stringify([n.devices, n.selectedGamepadIndex]);
+      if (r !== _e) {
+        _e = r;
+        be();
+        pe.replaceChildren(new Option(`Automatisch`, ``));
+        for (let e of n.devices) {
+          pe.add(new Option(e.id, String(e.index)));
+        }
+        if (n.selectedGamepadIndex !== null && !n.devices.some((e) => e.index === n.selectedGamepadIndex)) {
+          pe.add(new Option(`Getrennt`, String(n.selectedGamepadIndex)));
+        }
+        pe.value = n.selectedGamepadIndex?.toString() ?? ``;
+      }
+      v(`learn`).hidden = !t;
+      let i = t?.buttons.findIndex((e) => e > 0.55) ?? -1;
+      if (he && t) {
+        if (i === -1) {
+          ge = true;
+        } else if (ge) {
+          ge = false;
+          if (!he.includes(i)) {
+            he.push(i);
+          }
+          if (he.length === me.length) {
+            let e = he;
+            for (let [t, r] of me.entries()) {
+              let i = Object.keys(n.buttons).find((r) => n.buttons[r] === e[t]);
+              if (i) {
+                n.buttons[i] = n.buttons[r];
+              }
+              n.buttons[r] = e[t];
+            }
+            n.axisBindings.throttle = n.axisBindings.brake = null;
+            n.save();
+            fe();
+            be(`Gespeichert · ${e.join(` / `)}`);
+          } else {
+            v(`learn-status`).textContent = `Loslassen, dann ${ACTION_LABELS[me[he.length]]} drücken.`;
+          }
+        }
+      }
+      let a = performance.now();
+      if (a - ve < 75) {
+        return;
+      }
+      ve = a;
+      let o = (e) => `${Math.round(e * 100)} %`;
+      xe(
+        `controller-info`,
+        t
+          ? `${t.id} · Lenkung ${o(e.steer)} · Gas ${o(e.throttle)} · Bremse ${o(e.brake)}`
+          : n.gamepadAvailable
+            ? `Kein aktiver Controller. Taste drücken oder Gerät wählen.`
+            : `Gamepad-Zugriff nicht verfügbar. Chrome oder Edge mit dem lokalen Start ausprobieren.`,
+      );
+      v(`steer-dot`).style.left = `${50 + e.steer * 50}%`;
+      xe(
+        `raw-pad`,
+        t
+          ? `Tasten ${t.buttons.flatMap((e, t) => (e > 0.1 ? [t] : [])).join(`, `) || `—`} · Achsen ${t.axes
+              .slice(0, 8)
+              .map((e, t) => `${t} = ${e.toFixed(2)}`)
+              .join(`  `)}`
+          : ``,
+      );
+    }
+    function Ce() {
+      if (!E.open) {
+        n.clear();
+        fe();
+        v(`active-tier`).textContent = `${r} · ${o.level.toUpperCase()}`;
+        E.showModal();
+      }
+    }
+    function we() {
+      h = undefined;
+      be();
+      E.close();
+      a.setVolume(re / 100);
+      oe();
+      n.clear();
+    }
+    pe.onchange = () => {
+      be();
+      n.selectGamepad(pe.value === `` ? null : Number(pe.value));
+    };
+    v(`learn`).onclick = () => {
+      if (he) {
+        return be();
+      }
+      he = [];
+      ge = !n.activeGamepad?.buttons.some((e) => e > 0.55);
+      ye = window.setInterval(() => {
+        if (!E.open || !v(`bindings`).open || document.hidden) {
+          return be();
+        }
+        Se(n.sample());
+        n.consume(`pause`);
+      }, 16);
+      v(`learn`).textContent = `Abbrechen`;
+      v(`learn-status`).textContent = `Tasten loslassen, dann Gas drücken.`;
+    };
+    // Lenkung einlernen: Mitte, ganz links, ganz rechts. Funktioniert mit jeder Achsenbelegung.
+    let lesson = null;
+    let lessonTimer;
+    const LESSON_TEXT = {
+      rest: `Stick loslassen …`,
+      left: `Stick ganz nach links drücken und halten.`,
+      right: `Jetzt ganz nach rechts drücken und halten.`,
+    };
+    function endLesson(message = ``) {
+      clearInterval(lessonTimer);
+      lesson = null;
+      v(`learn-steer`).textContent = `Lenkung einlernen`;
+      v(`steer-status`).textContent = message;
+    }
+    v(`learn-steer`).onclick = () => {
+      if (lesson) return endLesson();
+      be();
+      lesson = new SteeringLesson();
+      v(`learn-steer`).textContent = `Abbrechen`;
+      let last = performance.now();
+      lessonTimer = setInterval(() => {
+        const now = performance.now();
+        const step = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        if (!E.open || !v(`bindings`).open || document.hidden) return endLesson();
+        n.sample();
+        const pad = n.activeGamepad;
+        if (!pad) return endLesson(`Kein Controller aktiv. Zuerst eine Taste am Controller drücken.`);
+        lesson.update(pad.axes, step);
+        if (lesson.done) {
+          n.steering = lesson.done;
+          n.save();
+          endLesson(`Lenkung gespeichert (Achse ${n.steering.axis}).`);
+        } else if (lesson.failed)
+          endLesson(
+            SwitchProReader.available
+              ? `Keine Stickbewegung erkannt. Bitte «Switch Pro direkt verbinden» versuchen.`
+              : `Keine Stickbewegung erkannt. Das Steuerkreuz lenkt ebenfalls.`,
+          );
+        else xe(`steer-status`, LESSON_TEXT[lesson.phase]);
+      }, 16);
+    };
+    v(`direct`).hidden = !SwitchProReader.available;
+    v(`direct`).onclick = async () => {
+      endLesson(`Im Browserfenster «Pro Controller» auswählen.`);
+      try {
+        const found = await n.direct.connect();
+        if (found) {
+          n.steering = null;
+          n.save();
+        }
+        endLesson(found ? `Direkt verbunden. Bitte den Stick bewegen.` : `Kein Controller ausgewählt.`);
+      } catch (error) {
+        endLesson(`Direkte Verbindung nicht möglich: ${error.message}`);
+      }
+    };
+    O(`toggle-steer`).onchange = () => {
+      t.assists.steer = O(`toggle-steer`).checked;
+      te();
+    };
+    O(`zone`).oninput = () => {
+      n.deadzone = Number(O(`zone`).value) / 100;
+      v(`dead`).textContent = `${O(`zone`).value} %`;
+      n.save();
+    };
+    v(`defaults`).onclick = () => {
+      h = undefined;
+      be();
+      n.defaults();
+      fe();
+    };
+    window.addEventListener(
+      `keydown`,
+      (e) => {
+        if (h) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (!e.code.startsWith(`Arrow`) && e.code !== `Escape` && e.code) {
+            let t = g.find((t) => n.bindings[t] === e.code);
+            if (t) {
+              n.bindings[t] = n.bindings[h];
+            }
+            n.bindings[h] = e.code;
+            n.save();
+          }
+          h = undefined;
+          fe();
+        }
+      },
+      true,
+    );
+    window.addEventListener(`blur`, Ce);
+    E.oncancel = (e) => {
+      e.preventDefault();
+      we();
+    };
+    v(`open`).onclick = Ce;
+    v(`controller`).onclick = () => {
+      Ce();
+      v(`bindings`).open = true;
+      v(`bindings`).scrollIntoView({
+        block: `start`,
+      });
+    };
+    v(`surface`).onclick = () => {
+      Ce();
+      D.focus();
+    };
+    v(`resume`).onclick = v(`close`).onclick = we;
+    v(`reset`).onclick = () => {
+      l();
+      le();
+      we();
+    };
+    v(`cam`).onclick = ue;
+    v(`tel`).onclick = de;
+    D.onchange = () => {
+      t.override = D.value === `profile` ? undefined : D.value;
+      t.surface = t.override ?? t.stage?.contact(t.position, t.distance).surface ?? SEASONS[season].defaultSurface;
+      for (let e of t.wheels) {
+        e.surface = t.surface;
+      }
+      te();
+      le();
+    };
+    O(`level`).oninput = () => {
+      t.assists.difficulty = Number(O(`level`).value) / 100;
+      v(`difficulty`).textContent = `${O(`level`).value} %`;
+      te();
+    };
+    for (let e of _) {
+      let n = () => {
+        t.assists[e] = !t.assists[e];
+        te();
+        le();
+      };
+      v(e).onclick = n;
+      O(`toggle-${e}`).onchange = n;
+    }
+    fe();
+    le();
+    return {
+      camera: () => p,
+      paused: () => E.open,
+      actions(e) {
+        let r = n.gamepadName
+          ? n.switchPro
+            ? `● Switch Pro verbunden`
+            : `● Controller verbunden`
+          : `Controller prüfen`;
+        if (v(`controller`).textContent !== r) {
+          v(`controller`).textContent = r;
+        }
+        if (E.open && v(`bindings`).open) {
+          Se(e);
+        }
+        if (he || lesson) {
+          n.consume(`pause`);
+        } else if (n.consume(`pause`)) {
+          if (E.open) {
+            we();
+          } else {
+            Ce();
+          }
+        } else if (!E.open) {
+          if (n.consume(`telemetry`)) {
+            de();
+          }
+          if (n.consume(`camera`)) {
+            ue();
+          }
+          if (n.consume(`reset`)) {
+            l();
+            le();
+          }
+          if (n.consume(`reverse`)) {
+            t.reverse();
+          }
+        }
+      },
+      display(e, n) {
+        if (ce !== t.surface) {
+          le();
+        }
+        if (!S && t.stage) {
+          let e = Math.max(0, t.distance);
+          let n = t.stage.length;
+          let r = Math.max(0, n - e);
+          let i = t.stage.checkpoints.find((t) => t.distance > e + 1);
+          let a = `Tannensee`;
+          let o = (e) => (e / 1000).toFixed(1).replace(`.`, `,`);
+          v(`stage-status`).textContent = t.finished ? `ZIEL ERREICHT` : `ETAPPE`;
+          v(`stage-km`).textContent = `${o(Math.min(e, n))} km`;
+          v(`stage-left`).textContent = t.finished ? a : `${o(r)} km übrig`;
+          v(`stage-next`).textContent = t.finished
+            ? `Etappe abgeschlossen`
+            : i
+              ? `${i.name} · ${o(i.distance - e)} km`
+              : `Ziel · ${a}`;
+          v(`stage-height`).textContent = `${Math.round(t.position.y)} m ü. M.`;
+          v(`stage-fill`).style.width = `${n > 0 ? Math.min(100, (e / n) * 100) : 0}%`;
+        }
+        (function () {
+          if (s.mode === `free`) {
+            return;
+          }
+          let e = s.drift;
+          let n = s.splits.length;
+          let r = s.finished;
+          let i = s.best;
+          v(`run-title`).textContent = r ? `ZIEL` : MODES[s.mode].toUpperCase();
+          v(`result`).textContent = C ? formatTicks(s.ticks) : `${Math.floor(e.points)} Pkt.`;
+          v(`combo`).textContent = C
+            ? `S ${Math.min(n + 1, s.gates.length)} / ${s.gates.length}`
+            : `× ${e.combo}`;
+          v(`split`).textContent = C
+            ? n
+              ? `S${n} · ${formatTicks(s.splits[n - 1])}`
+              : s.ticks
+                ? `Bis ${s.gates[0].name}`
+                : `Start mit Gas`
+            : `Winkel ${Math.round((Math.abs(t.drift) * 180) / Math.PI)}°`;
+          v(`best`).textContent = C
+            ? s.newBest
+              ? `Neue Bestzeit`
+              : i
+                ? `Bestzeit ${formatTicks(i.ticks)}`
+                : `Bestzeit —`
+            : `Drift ${e.duration.toFixed(1)} s`;
+          v(`warning`).textContent = s.invalid
+            ? `Ohne Wertung · Neustart im Setup`
+            : s.offline
+              ? `Speicher gesperrt · nur diese Sitzung`
+              : s.delayed
+                ? `Bildrate niedrig · Simulationszeit`
+                : ``;
+          v(`again`).hidden = !r;
+          if (r && C && v(`results`).hidden) {
+            v(`results`).replaceChildren(
+              ...s.splits.map((e, t) => {
+                let n = document.createElement(`div`);
+                n.textContent = `${s.gates[t].name} · ${formatTicks(e)}`;
+                return n;
+              }),
+            );
+          }
+          v(`results`).hidden = !r || !C;
+        })();
+        let i = Math.round(t.drive.rpm);
+        v(`speed`).textContent = String(Math.round(t.speed * 3.6));
+        v(`rev`).textContent = `${i} U/MIN`;
+        v(`gear`).textContent = t.drive.gear < 0 ? `R` : String(t.drive.gear);
+        v(`rpm`).setAttribute(`stroke-dasharray`, `${i} ${u * 1000}`);
+        v(`needle`).setAttribute(`transform`, `rotate(${(i * 0.26) / u - 40} 120 120)`);
+        for (let e of _) {
+          v(e).classList.toggle(`working`, e === `abs` ? t.wheels.some((e) => e.abs) : t[e]);
+        }
+        if (!m) {
+          return;
+        }
+        let { width: a, height: l, draws: d } = c();
+        v(`perf`).textContent = `${r} · ${o.level.toUpperCase()} · ${e} FPS · ${a}×${l} · ${d} Draws`;
+        v(`rows`).innerHTML = t.wheels
+          .map(
+            (e, t) =>
+              `<tr><td>${[`VL`, `VR`, `HL`, `HR`][t]}</td><td>${SURFACES[e.surface].name}</td><td>${(e.slip * 100).toFixed(1)}%</td><td>${((e.angle * 180) / Math.PI).toFixed(1)}°</td><td>${Math.round(e.fx)}</td><td>${Math.round(e.fy)}</td><td>${Math.round(e.load)}</td></tr>`,
+          )
+          .join(``);
+        v(`state`).textContent =
+          `${SURFACES[t.surface].name} · Drift ${((t.drift * 180) / Math.PI).toFixed(1)}° · ${stalls.text}`;
+        v(`pedals`).textContent =
+          `Gas ${Math.round(n.throttle * 100)}% · Bremse ${Math.round(n.brake * 100)}%`;
+      },
+    };
+  })(n, d, r, u.backend, u.label, p, u.quality, m, u.stats, () => {
+    m.reset(d);
+    u.reset();
+  });
+  let _ = performance.now();
+  let v = 0;
+  let y = 0;
+  let b = 0;
+  let x = 0;
+  let S = 0;
+  let C = false;
+  let w = r.sample();
+  let work = 0;
+  function T(e) {
+    const began = performance.now();
+    let t = C ? 0 : Math.max(0, (e - _) / 1000);
+    _ = e;
+    if (!C) {
+      stalls.frame(t, work, `${season === `summer` ? `Sommer` : `Winter`}, km ${(d.distance / 1000).toFixed(1).replace(`.`, `,`)}`);
+    }
+    let n = r.sample();
+    g.actions(n);
+    let i = 0;
+    if ((C = g.paused())) {
+      u.suspend();
+      S = 0;
+    } else {
+      v = h.advance(t, () => {
+        w = r.pedals(n, STEP);
+        m.step(d, w);
+        i = Math.max(i, d.impact);
+      });
+      if (m.ticks && !m.finished && t > 0.1) {
+        m.delayed = true;
+      }
+      b += t;
+      y++;
+      if (b >= 0.5) {
+        x = Math.round((y / b) * 10) / 10;
+        y = b = 0;
+      }
+      u.render(d, g.camera(), m.finished ? 1 : v, t, m);
+      if (e >= S || !S || m.finished) {
+        g.display(x, w);
+        S = e + 32;
+      }
+    }
+    p.update({
+      rpm: d.drive.rpm,
+      throttle: w.throttle,
+      speed: d.speed,
+      gear: d.drive.gear,
+      cut: d.drive.shift > 0,
+      slip: Math.max(...d.wheels.map((e) => Math.abs(e.slip) + Math.abs(e.angle) * 2)),
+      surface: d.surface,
+      impact: i,
+      paused: g.paused() || m.finished,
+    });
+    work = (performance.now() - began) / 1000;
+    requestAnimationFrame(T);
+  }
+  // Nach einem Tabwechsel ist die lange Pause kein Hänger.
+  document.addEventListener(`visibilitychange`, () => (_ = performance.now()));
+  if (a.has('debug')) {
+    window.rally = { vehicle: d, view: u, input: r, audio: p, run: m, stalls, season };
+  }
+  requestAnimationFrame(T);
+})().catch((e) => {
+  console.error(e);
+  document.querySelector(`#app`).textContent =
+    `Start fehlgeschlagen. Bitte Streckendaten und WebGPU oder WebGL2 prüfen. ${String(e)}`;
+});
