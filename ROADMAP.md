@@ -1,0 +1,33 @@
+# Fahrplan
+
+## Spielbarer Stand
+
+Die [Funktionsübersicht](STATUS.md) beschreibt die JavaScript-Version auf GitHub. Sie enthält bereits acht Fahrzeuge und eine feste Wahl zwischen Sommer und Winter. Der [Paketplan](ARBEITSPAKETE.md) beschreibt die Abnahme je Modul.
+
+### Nachgewiesene Streckenprüfung
+
+Die 94 Eingabedateien des ursprünglichen Exports wurden anhand ihrer SHA-256-Werte geprüft. Aus dem vorhandenen Rohdatenbestand liessen sich die vier Laufzeitdateien und das Quellenverzeichnis mit GDAL 3.10.3 bytegleich neu erzeugen. Ein erneuter Abruf aktueller OSM- und swisstopo-Daten kann abweichen.
+
+Die folgenden Läufe verwenden den Spielcode aus GitHub-Stand `4d1b172` und das angepasste Werkzeug `tools/drive.mjs`. Der automatische Fahrer steuert, gibt Gas und bremst. Der Lauf prüft den Weg bis ins Ziel und die erzeugten Ghost-Daten im Arbeitsspeicher.
+
+| Fahrzeug und Jahreszeit | Ziel | Wegpunkte | Sektoren | Bergungen | Grösste beobachtete Querabweichung |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GR Yaris Rally2, Winter | 24,054 km | 6 | 5 | 0 | 0,88 m |
+| 911 GT3 RS, Sommer | 24,054 km | 6 | 5 | 0 | 0,95 m |
+
+Die Abweichung zur Mittellinie wurde einmal pro Simulationssekunde erfasst. Die Läufe ohne Grafik prüfen weder Bildschirmleistung noch Speicherung in einem echten Browser. Frühere Messwerte der TypeScript-Version sind wegen der geänderten Physik nur historische Vergleichswerte.
+
+## Nächste Abnahmen in Reihenfolge
+
+1. **Lenkung und Bildhänger am MacBook Pro 2019.** Im älteren Fahrtest funktionierten die Tasten über Bluetooth, die Sticks blieben wirkungslos und das Bild blieb teils mehrere Sekunden stehen. Mit der aktuellen Version Stick, Einlernen, Steuerkreuz und optional WebHID prüfen. Dieselbe Anfahrt in Stöckalp mit Automatik und Low wiederholen. Browser, GPU, Auflösung, FPS, Bildzeiten und Hänger in der Telemetrie festhalten. Stabile 60 FPS bleiben das Ziel.
+2. **Fahrgefühl.** Porsche und Pagani bei Sommerhaftung und Rallyeautos auf Schnee und Schotter vergleichen. Einlenken, Handbremse und Abfangen mit gleichen Hilfen prüfen. Bremsweg und stationäre Kreisfahrt als reproduzierbare Tests der aktuellen Physik ergänzen. Beschleunigungszeiten gegen passende Fahrzeugreferenzen prüfen.
+3. **Ton.** Last und Schub mit freigegebenen Referenzaufnahmen vergleichen. Ein synthetisches Klangprofil kann ohne kontrollierten Hörtest keine prozentuale Übereinstimmung belegen.
+4. **Integration.** Ghost nach Browserneustart und bei geänderter Lenkhilfe prüfen. Grössere GLB- und WAV-Dateien im Offline-Export prüfen. Technische Angaben der fünf ergänzten Rallyeautos anhand der Originalquellen verifizieren. Erst danach die prozeduralen Karosserien und Landschaft weiter verfeinern.
+
+## Spätere Ausbaustufen
+
+- Weitere Alpenpässe und Strecken im Kanton Zürich einschliesslich Zürich Stadt und Schlieren
+- Weitere Rallye-, Super- und Hypercars, LKW und Panzer
+- Schadensmodell, Lenkrad mit Force Feedback und Multiplayer
+- Dynamische Wetter- und Tageszeitwechsel
+- Manuelles Schalten und Fahrzeugwechsel ohne Neuladen

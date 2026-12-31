@@ -8,6 +8,8 @@
 
 Versionen stehen in `package-lock.json`. Die Lizenztexte der Pakete für eine Weitergabe mitführen.
 
+Die [Geodatenwerkzeuge](tools/README.md) verwenden lokal [Python](https://docs.python.org/3/license.html), [curl](https://curl.se/docs/copyright.html), [NumPy](https://numpy.org/doc/stable/license.html), [GDAL](https://gdal.org/en/stable/license.html) und [PROJ](https://proj.org/en/stable/about.html). Diese Programme werden für die Erzeugung der Streckendaten separat installiert und gehören nicht zum Spielpaket.
+
 ## Etappe Kerns bis Tannensee
 
 - © OpenStreetMap contributors. [Urheberrecht und Daten](https://www.openstreetmap.org/copyright), [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die abgeleitete OSM-Datenbank (Wegverlauf, Strassenklassen und vereinfachte Gebäude) steht ebenfalls unter ODbL 1.0. Die exportierten Weg-IDs und die bearbeitete Geometrie sind in `public/stage/road.json`, die Gebäude in `terrain.json` enthalten.
