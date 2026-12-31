@@ -32,4 +32,4 @@ Die Abweichung zur Mittellinie wurde einmal pro Simulationssekunde erfasst. Die 
 - Weitere Rallye-, Super- und Hypercars, LKW und Panzer
 - Schadensmodell, Lenkrad mit Force Feedback und Multiplayer
 - Dynamische Wetter- und Tageszeitwechsel
-- Manuelles Schalten und Fahrzeugwechsel ohne Neuladen
+- Manuelles Schalten

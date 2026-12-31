@@ -79,7 +79,7 @@ export class Input {
         this.rest.delete(e.gamepad.index);
         if (this.activeGamepadIndex === e.gamepad.index) this.resetActivePad();
       });
-      this.direct.restore().catch(() => {});
+      if (SwitchProReader.available) this.direct.restore().catch(() => {});
     }
     this.load();
   }

@@ -29,7 +29,6 @@ Der frühere TypeScript-Stand ist wieder verfügbar. Die aktive Version bleibt d
 
 - Klang an eine Referenzaufnahme angleichen.
 - Manuelles Schalten.
-- Fahrzeugwechsel ohne Neuladen der Seite.
 - Grafik: Fahrzeugmodelle, Vegetation, Felsen.
 - Zurückgewonnene Dateien lesbar umbenennen oder mit dem Originalquellcode zusammenführen.
 
@@ -41,3 +40,7 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 - Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke und höchstens 40 Meshes pro Fahrzeug ohne browserabhängige Texturen. Das ist kein Bildratentest.
 - Bergstrecke und Übungsplatz haben detailliertere Oberflächen. Auf der Etappe kommen differenzierte Böschungen, Felsen und Dächer hinzu.
 - Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start auf der Zürcherstrasse. Brücken und Unterführungen sind vereinfacht.
+
+## Artifact
+
+`npm run artifact` legt alle Dateien für ein claude.ai-Artifact in `dist/artifact` ab. Auto, Strecke, Modus und Jahreszeit wechseln ohne Neuladen der Seite. Geprüft in einem Sandbox-Rahmen mit gesperrten externen Anfragen, darunter 22 Neustarts hintereinander. Die direkte Switch-Pro-Verbindung (WebHID) ist eingebettet gesperrt, die normale Gamepad-Schnittstelle nicht zwingend. Touch-Steuerung fehlt.

@@ -6,6 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "offline": "vite build && node scripts/offline.mjs",
+    "artifact": "vite build && node scripts/artifact.mjs",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

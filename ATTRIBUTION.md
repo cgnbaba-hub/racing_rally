@@ -38,7 +38,7 @@ Alle Werte unter `estimated` in `src/cars/specs.js` sind Modellannahmen, insbeso
 
 ## Rallye-Fahrzeuge
 
-- Die Modelle von GR Yaris Rally1, Audi Sport quattro S1 E2, Lancia Delta S4, Subaru Impreza WRC '97 und Lancia Stratos HF sind eigene, prozedural erzeugte Darstellungen ohne Herstellerlogos, Sponsoren oder fremde 3D-Dateien. Die Farbgebung lehnt sich an historische Rallyefarben an. Die Marken gehören ihren jeweiligen Inhabern, es besteht keine Verbindung oder Billigung.
+- Die Modelle von GR Yaris Rally1, Audi Sport quattro S1 E2, Lancia Delta S4, Subaru Impreza WRC '97 und Lancia Stratos HF sind eigene, prozedural erzeugte Darstellungen mit Marken- und Modellnamen als Schriftzug, aber ohne Herstellerlogos, Sponsoren oder fremde 3D-Dateien. Die Farbgebung lehnt sich an historische Rallyefarben an. Die Marken gehören ihren jeweiligen Inhabern, es besteht keine Verbindung oder Billigung.
 - Technische Daten nach Toyota Gazoo Racing, Wikipedia, auta5p.eu, Auto Bild, Supercar Nostalgia, automobile-catalog.com, isdc.ie, wrc.com und supercars.net, Adressen je Fahrzeug in `src/cars/rallySpecs.js`. Die Angaben wurden aus Suchergebnissen übernommen und nicht auf den Seiten selbst gegengeprüft. Werte unter `estimated` sind Schätzungen.
 
 ## Ton und Lichteffekte

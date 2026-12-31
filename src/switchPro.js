@@ -50,7 +50,9 @@ export class SwitchProReader {
   device = null;
 
   static get available() {
-    return !!globalThis.navigator?.hid;
+    // Embedded pages may expose navigator.hid although the host page blocks it.
+    const policy = globalThis.document?.featurePolicy;
+    return !!globalThis.navigator?.hid && (policy?.allowsFeature?.('hid') ?? true);
   }
 
   // Muss aus einem Klick heraus aufgerufen werden, der Browser zeigt dann seine Geräteauswahl.

@@ -59,6 +59,11 @@ export class CarAudio {
     if (this.sample) this.update(this.sample);
   }
 
+  close() {
+    this.engine = this.master = null;
+    this.context?.close().catch(() => {});
+  }
+
   async build() {
     const { context } = this;
     this.master = context.createGain();

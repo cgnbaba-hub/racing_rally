@@ -880,7 +880,7 @@ dialog .buttons {
 #city-map {
   position: absolute;
   left: var(--edge);
-  top: calc(var(--edge) + 68px);
+  top: calc(var(--edge) + 76px);
   width: clamp(170px, 17vw, 285px);
   background: #0c1e2eef;
   border: 1px solid #ffffff47;
@@ -902,6 +902,31 @@ dialog .buttons {
 #street { display: block; padding: 7px 12px; font-size: 14px; }
 #app:has(#telemetry:not([hidden])) #city-map { display: none; }
 @media (max-height: 610px) {
-  #city-map { top: 70px; width: 146px; }
+  #city-map { width: 146px; }
   #street { font-size: 11px; padding: 4px 6px; }
+}
+
+#focus-hint {
+  display: block;
+  text-align: center;
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  margin: auto;
+  width: min(420px, calc(100vw - 32px));
+  height: fit-content;
+  padding: 20px 24px;
+  color: #fff;
+  background: #0d1622f2;
+  border: 1px solid #ffffff47;
+  border-radius: 14px;
+  box-shadow: 0 0 0 200vmax #0a152566;
+  font-size: 15px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+#focus-hint strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 22px;
 }

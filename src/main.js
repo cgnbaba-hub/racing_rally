@@ -43,15 +43,53 @@ export function keyLabel(e) {
     .replace(`Space`, `Leertaste`)
     .replace(`Escape`, `Esc`);
 }
-(async function () {
+const embedded = window.top !== window;
+const START_KEY = 'rally.start';
+// One input for all rides keeps the controller connection and learned steering.
+const input = new Input();
+let physicsReady;
+
+function initialParams() {
+  if (location.search) return new URLSearchParams(location.search);
+  try {
+    return new URLSearchParams(sessionStorage.getItem(START_KEY) ?? '');
+  } catch {
+    return new URLSearchParams();
+  }
+}
+
+// Start another ride in place. Reloading with a new address fails where the page is embedded.
+function restart(params) {
+  try {
+    sessionStorage.setItem(START_KEY, params.toString());
+  } catch {}
+  if (!embedded) {
+    try {
+      history.replaceState(null, '', `?${params}`);
+    } catch {}
+  }
+  document.querySelector('#app').textContent = 'Wird geladen …';
+  startGame(params).catch(showError);
+}
+
+function showError(error) {
+  console.error(error);
+  document.querySelector('#app').textContent =
+    `Start fehlgeschlagen. Bitte Streckendaten und WebGPU oder WebGL2 prüfen. ${String(error)}`;
+}
+
+async function startGame(a) {
   var e;
   var t;
+  const life = new AbortController();
+  const { signal } = life;
   let n = document.querySelector(`#app`);
-  let r = new Input();
+  let r = input;
+  r.clear();
+  ACTION_LABELS.reset = 'Reset';
   let i = document.createElement(`canvas`);
   i.id = `scene`;
   document.body.prepend(i);
-  let a = new URLSearchParams(location.search);
   let o = a.get(`start`);
   const saved = (key) => {
     try {
@@ -67,7 +105,7 @@ export function keyLabel(e) {
   let c = city ? new City(await (await loadStageFile('schlieren.json')).json(), season)
     : o === `test` ? undefined : new Stage(await (await loadStageFile(`road.json`)).json(), season);
   let l = o === `kerns` ? 0 : o === `frutt` ? 3 : 2;
-  let [u] = await Promise.all([createView(i, s, c, season), RAPIER.init()]);
+  let [u] = await Promise.all([createView(i, s, c, season, signal), (physicsReady ??= RAPIER.init())]);
   let d = new Vehicle(c, o === `kehren` ? 16995 : c?.checkpoints[l]?.distance, s, season);
   let f = a.get(`surface`);
   if (f && Object.hasOwn(SURFACES, f)) {
@@ -77,7 +115,18 @@ export function keyLabel(e) {
   let p = new CarAudio(s, VEHICLES[s].limiter);
   let m = new Run(city ? 'free' : (t = a.get(`mode`)) === `drift` || t === `time` ? t : `free`, d);
   let h = new FixedClock();
-  let g = (function (e, t, n, r, i, a, o, s, c, l) {
+  let disposed = false;
+  function leave(params) {
+    if (disposed) return;
+    disposed = true;
+    life.abort();
+    p.close();
+    u.dispose();
+    d.dispose();
+    i.remove();
+    restart(params);
+  }
+  let g = (function (e, t, n, r, i, a, o, s, c, l, params, leave) {
     let u = Math.ceil((t.spec.limiter + 350) / 1000);
     let [d, ...f] = t.spec.name.split(` `);
     let p = 0;
@@ -96,7 +145,7 @@ export function keyLabel(e) {
       frutt: summer ? `Melchsee-Frutt · Seenweg` : `Melchsee-Frutt · Winterweg`,
       test: `Übungsplatz`,
     };
-    let b = new URLSearchParams(location.search).get(`start`);
+    let b = params.get(`start`);
     let x = b && Object.hasOwn(y, b) ? b : `stockalp`;
     let S = x === `test`;
     let C = s.mode === `time`;
@@ -356,10 +405,10 @@ export function keyLabel(e) {
       if (!E.open && (e.code === n.bindings.throttle || e.code === `ArrowUp`)) {
         oe();
       }
-    });
-    window.addEventListener(`blur`, () => a.setVolume(0));
+    }, { signal });
+    window.addEventListener(`blur`, () => a.setVolume(0), { signal });
     v(`start-route`).onclick = () => {
-      let e = new URLSearchParams(location.search);
+      let e = new URLSearchParams(params);
       e.set(`mode`, v(`mode`).value);
       e.set(`season`, v(`season`).value);
       try {
@@ -373,7 +422,9 @@ export function keyLabel(e) {
       } else {
         e.delete(`surface`);
       }
-      location.search = e.toString();
+      be();
+      endLesson();
+      leave(e);
     };
     let ce = t.surface;
     function le() {
@@ -679,9 +730,9 @@ export function keyLabel(e) {
           fe();
         }
       },
-      true,
+      { capture: true, signal },
     );
-    window.addEventListener(`blur`, Ce);
+    window.addEventListener(`blur`, Ce, { signal });
     E.oncancel = (e) => {
       e.preventDefault();
       we();
@@ -868,7 +919,7 @@ export function keyLabel(e) {
   })(n, d, r, u.backend, u.label, p, u.quality, m, u.stats, () => {
     m.reset(d);
     u.reset();
-  });
+  }, a, leave);
   let _ = performance.now();
   let v = 0;
   let y = 0;
@@ -879,6 +930,7 @@ export function keyLabel(e) {
   let w = r.sample();
   let work = 0;
   function T(e) {
+    if (disposed) return;
     const began = performance.now();
     let t = C ? 0 : Math.max(0, (e - _) / 1000);
     _ = e;
@@ -928,13 +980,25 @@ export function keyLabel(e) {
     requestAnimationFrame(T);
   }
   // Nach einem Tabwechsel ist die lange Pause kein Hänger.
-  document.addEventListener(`visibilitychange`, () => (_ = performance.now()));
+  document.addEventListener(`visibilitychange`, () => (_ = performance.now()), { signal });
   if (a.has('debug')) {
     window.rally = { vehicle: d, view: u, input: r, audio: p, run: m, stalls, season };
   }
   requestAnimationFrame(T);
-})().catch((e) => {
-  console.error(e);
-  document.querySelector(`#app`).textContent =
-    `Start fehlgeschlagen. Bitte Streckendaten und WebGPU oder WebGL2 prüfen. ${String(e)}`;
-});
+}
+
+// An embedded page receives keys only after a click into it.
+function focusHint() {
+  const hint = document.createElement('button');
+  hint.id = 'focus-hint';
+  hint.innerHTML = matchMedia('(pointer: coarse)').matches
+    ? '<strong>Racing Rally</strong>Zum Fahren brauchst du eine Tastatur oder ein Gamepad.'
+    : '<strong>Zum Fahren hier klicken</strong>Pfeiltasten oder Gamepad · Auto, Strecke und Jahreszeit unter «Setup»';
+  const close = () => hint.remove();
+  hint.onclick = close;
+  window.addEventListener('keydown', close, { once: true });
+  document.body.append(hint);
+}
+
+if (embedded) focusHint();
+startGame(initialParams()).catch(showError);

@@ -35,7 +35,7 @@ const MODELS = import.meta.glob('../assets/vehicles/*/model.glb', {
 // Aufgewirbelter Schotterstaub, nur bei trockenem Sommerwetter.
 const DUST = { color: 0xbba88b, size: 0.17, rate: 26, minSlip: 0.12, rise: 0.55 };
 
-export async function createView(e, t, n, season = 'winter') {
+export async function createView(e, t, n, season = 'winter', signal) {
   const summer = season === 'summer';
   let r = new WebGPURenderer({
     canvas: e,
@@ -265,7 +265,7 @@ export async function createView(e, t, n, season = 'winter') {
     a.aspect = innerWidth / innerHeight;
     a.updateProjectionMatrix();
   };
-  window.addEventListener(`resize`, v);
+  window.addEventListener(`resize`, v, { signal });
   v();
   let y = new Vector3(0, 1, 0);
   let b = new Vector3();
@@ -281,6 +281,12 @@ export async function createView(e, t, n, season = 'winter') {
     label: o.label,
     suspend() {
       E = false;
+    },
+    // Release the graphics context, otherwise a few restarts exhaust the browser's limit.
+    dispose() {
+      const gl = r.backend.gl;
+      r.dispose();
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
     },
     stats() {
       return {

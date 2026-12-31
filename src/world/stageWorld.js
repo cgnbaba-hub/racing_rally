@@ -73,6 +73,11 @@ export function chevronTexture(e) {
   return r;
 }
 export async function loadStageFile(e) {
+  // Artifacts do not serve .bin files to visitors of a public link, see scripts/artifact.mjs.
+  if (globalThis.PACKED_ASSETS?.includes(e)) {
+    const { base64 } = await (await fetch(`./stage/${e}.json`)).json();
+    return new Response(Uint8Array.from(atob(base64), (char) => char.charCodeAt(0)));
+  }
   let t = await fetch(assetUrl(`/stage/${e}`));
   if (!t.ok) {
     throw Error(`${e} ${t.status}`);
@@ -205,7 +210,7 @@ function createRoad(scene, points, snowTexture, summer) {
   return (distance, range, override) => {
     for (const chunk of chunks) {
       const { from, to, road, verges, surface } = chunk;
-      const visible = to >= distance - 100 && from <= distance + range + 90;
+      const visible = to >= distance - range - 90 && from <= distance + range + 90;
       if (visible) {
         road.material = roadMaterial(override ?? surface);
         if (!road.parent) scene.add(road, verges);
