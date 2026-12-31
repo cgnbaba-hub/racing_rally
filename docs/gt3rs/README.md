@@ -1,5 +1,11 @@
 # Porsche 911 GT3 RS im Spiel
 
+[Zehn Ansichten als Bild öffnen](Porsche-10-Ansichten.jpg) · [3D-Prüfpaket herunterladen](Porsche-911-GT3-RS.zip)
+
+Im ZIP liegen **Porsche.html** zum Drehen und Zoomen, ein **GLB** zum Importieren und zehn einzelne JPGs. Falls GitHub die ZIP-Seite zeigt, oben rechts **Download raw file** wählen. Entpacken und `Porsche.html` im Browser öffnen. Der Betrachter verwendet das High-Modell aus Commit `81b956d` mit separater Studiobeleuchtung. Das GLB übernimmt keine Studioumgebung. Der Betrachter und der GLB-Export sind für die Modellprüfung bestimmt und werden im Spiel nicht geladen.
+
+## Spielvergleich
+
 Die Screenshots beruhen auf `4fafa8e`. Der spätere Hauptbranch-Stand `5cf27ad` ergänzt Klangbänke und lässt die dargestellte Geometrie unverändert. Für die abschliessende Messfahrt wurden beide Offline-Versionen auf diesem neueren Stand gebaut. Beide Versionen stehen im Sommer am Kesslerplatz in Schlieren. Der Vergleich zeigt gerenderte Spielbilder in Chromium mit WebGL2. Für die Detailansichten wurde in temporären Builds die Kamera relativ zum Fahrzeug gesetzt und die Bedienoberfläche ausgeblendet. Die feste Verfolgerkamera zeigt den Blick nach dem Rücksetzen. Die Ansichten der Grafikstufen zeigen am Computer die Verfolgerkamera nach dem Rücksetzen bei Low und Medium sowie die schräge Startansicht bei High. Das Handyprofil hat 844 × 390 CSS-Pixel bei Faktor 1,5 und emuliert Touch.
 
 Die Vorlage zeigt das Heck eines blauen 911 mit zwei getrennten Rückleuchten. Sie belegt weder Variante noch Baujahr zweifelsfrei. Der Entwurf kombiniert das sichtbare Heck mit dem Radstand und den Aussenmassen des GT3 RS aus dem Projekt. Die Front, die Felgen und die Sitzgeometrie sind Annahmen. Der Flügel steht höher als in der Vorlage. Lack und Glas verwenden eine errechnete, statische Spiegelung. Der Innenraum hat vereinfachte Sitze, Gurte, Lenkrad und Armaturenbrett.
