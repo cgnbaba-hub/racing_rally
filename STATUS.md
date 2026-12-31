@@ -34,3 +34,10 @@ Der frühere TypeScript-Stand ist wieder verfügbar. Die aktive Version bleibt d
 - Zurückgewonnene Dateien lesbar umbenennen oder mit dem Originalquellcode zusammenführen.
 
 Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik geändert hat.
+
+## Grafik und freies Fahren in Schlieren
+
+- Alle acht Fahrzeuge verwenden eigene prozedurale Karosserien, Heckleuchten, Schriftzüge und Räder. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der GT3-RS-Flügel reicht im Modell bis etwa 1,51 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
+- Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke und höchstens 40 Meshes pro Fahrzeug ohne browserabhängige Texturen. Das ist kein Bildratentest.
+- Bergstrecke und Übungsplatz haben detailliertere Oberflächen. Auf der Etappe kommen differenzierte Böschungen, Felsen und Dächer hinzu.
+- Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start auf der Zürcherstrasse. Brücken und Unterführungen sind vereinfacht.

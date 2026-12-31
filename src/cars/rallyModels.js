@@ -15,13 +15,32 @@ import {
   SRGBColorSpace,
   TorusGeometry,
 } from 'three/webgpu';
-import { mergeByMaterial } from './models.js';
+import { detailWheel, rearBadge, roundOutlet } from './detail.js';
 
 const TYRE_WIDTH = 0.22;
 
 // body: [z als Anteil der Länge (-0.5..0.5), Breite (Anteil), Unterkante, Schulter, Deck]
 // cabin: z/x in Metern: [Frontscheibe unten, Dach vorn, Dach hinten, Heckscheibe unten]
 const SHAPES = {
+  yaris: {
+    number: '07',
+    paint: 0xeeeef0,
+    rim: 0xa8aab2,
+    flare: 0.095,
+    flareStyle: 'round',
+    flarePaint: 0xeeeef0,
+    body: [
+      [-0.495, 0.91, 0.27, 0.69, 0.75],
+      [-0.46, 0.97, 0.25, 0.73, 0.81],
+      [-0.34, 1, 0.23, 0.80, 0.87],
+      [-0.18, 0.97, 0.23, 0.81, 0.92],
+      [0.08, 0.95, 0.23, 0.84, 0.96],
+      [0.27, 1, 0.24, 0.87, 0.99],
+      [0.4, 0.97, 0.28, 0.86, 0.965],
+      [0.495, 0.87, 0.33, 0.79, 0.885],
+    ],
+    cabin: { z: [-0.77, -0.19, 1.035, 1.86], low: 0.681, top: 0.545, roof: 1.447, bow: 0.086 },
+  },
   yaris1: {
     number: `33`,
     paint: 0xf2f2ee,
@@ -293,7 +312,7 @@ function buildBody(k) {
 
 function buildFlares(k) {
   const material = k.mat(k.shape.flarePaint);
-  const thick = 0.075;
+  const thick = k.id === 'yaris' ? 0.087 : 0.075;
   for (const c of [-k.zWheel, k.zWheel]) {
     for (const side of [-1, 1]) {
       const inner = [];
@@ -340,7 +359,7 @@ function buildCabin(k) {
   const across = (x, y, zz, bulge) =>
     Array.from({ length: n + 1 }, (_, i) => {
       const s = -1 + (2 * i) / n;
-      return [s * x, y, zz - bulge * (1 - s * s)];
+      return [s * x, y + 0.018 * (1 - s * s), zz - bulge * (1 - s * s)];
     });
   const frontLow = across(low, y0, z0, bow);
   const frontTop = across(top, roof, z1, bow * 0.7);
@@ -438,9 +457,11 @@ function endPanel(k, material, z, x0, x1, y0, y1, slant = 0) {
 }
 
 function numberTexture(text) {
+  if (typeof document === 'undefined') return null;
   const canvas = document.createElement(`canvas`);
   canvas.width = canvas.height = 256;
   const c = canvas.getContext(`2d`);
+  if (!c) return null;
   c.fillStyle = `#f7f8f4`;
   c.fillRect(0, 0, 256, 256);
   c.strokeStyle = `#151a20`;
@@ -459,13 +480,16 @@ function numberTexture(text) {
 
 function buildCommon(k) {
   const { shape, zFront, zRear, halfWidth } = k;
-  const material = new MeshBasicMaterial({ map: numberTexture(shape.number), side: 2 });
+  const texture = numberTexture(shape.number);
+  const material = new MeshBasicMaterial({ map: texture, side: 2 });
   const [z0, z1, z2] = shape.cabin.z;
   const doorZ = k.id === `stratos` ? -0.2 : -0.12;
   for (const side of [-1, 1]) {
-    const plate = k.add(new PlaneGeometry(0.36, 0.32), material, `Door number`);
-    plate.position.set(side * (k.at(doorZ).w + 0.014), 0.55, doorZ);
-    plate.rotation.y = (side * Math.PI) / 2;
+    if (texture) {
+      const plate = k.add(new PlaneGeometry(0.36, 0.32), material, `Door number`);
+      plate.position.set(side * (k.at(doorZ).w + 0.014), 0.55, doorZ);
+      plate.rotation.y = (side * Math.PI) / 2;
+    }
     // Spiegel: bleiben innerhalb der Fahrzeugbreite.
     const mz = z0 + 0.17;
     const my = k.at(z0).deck + 0.1;
@@ -474,9 +498,11 @@ function buildCommon(k) {
     k.box([outer - inner, 0.03, 0.05], [(side * (inner + outer)) / 2, my - 0.03, mz], k.black);
     k.box([0.17, 0.11, 0.11], [side * (outer - 0.085), my, mz], k.paint, `Mirror`);
   }
-  const roofNumber = k.add(new PlaneGeometry(0.38, 0.38), material, `Roof number`);
-  roofNumber.position.set(0, shape.cabin.roof + 0.008, (z1 + z2) / 2 + 0.05);
-  roofNumber.rotation.x = -Math.PI / 2;
+  if (texture) {
+    const roofNumber = k.add(new PlaneGeometry(0.38, 0.38), material, `Roof number`);
+    roofNumber.position.set(0, shape.cabin.roof + 0.021, (z1 + z2) / 2 + 0.05);
+    roofNumber.rotation.x = -Math.PI / 2;
+  }
 
   // Schweller, Stoßfänger, Splitter, Diffusor, Auspuff.
   const sill = k.zWheel - k.archRadius - 0.03;
@@ -492,7 +518,7 @@ function buildCommon(k) {
   k.box([rear.w * 1.8, 0.12, 0.08], [0, rear.bottom + 0.02, k.L / 2 - 0.04], k.black, `Diffuser`);
   k.box([rear.w * 1.9, 0.04, 0.05], [0, rear.bottom + 0.1, zRear], k.black);
   k.box([0.3, 0.09, 0.01], [0, rear.bottom + 0.19, zRear + 0.012], k.metal, `Plate`);
-  k.box([0.11, 0.09, 0.14], [-rear.w * 0.55, rear.bottom - 0.01, k.L / 2 - 0.07], k.metal, `Exhaust`);
+
 }
 
 // Senkrechte Flügelstützen und Endplatten.
@@ -508,6 +534,81 @@ function wing(k, { z, y, span, chord, support, plate, color, tilt = 0.12 }) {
 }
 
 const DETAILS = {
+  yaris(k) {
+    const { zFront, zRear } = k;
+    const red = k.mat(RED);
+    const smoke = k.mat(0x402025, { roughness: 0.22 });
+    const rw = k.at(zRear).w;
+    const rear = zRear + 0.016;
+    const front = zFront - 0.012;
+    k.poly([[-0.67, 0.35, front], [0.67, 0.35, front], [0.55, 0.61, front], [-0.55, 0.61, front]], k.dark, 'Wide trapezoidal radiator intake');
+    for (let i = 0; i < 6; i++) {
+      k.box([1.20 - 0.036 * i, 0.013, 0.014], [0, 0.37 + i * 0.038, front - 0.008], k.black, 'Grille rib');
+    }
+    for (const side of [-1, 1]) {
+      k.poly([
+        [side * 0.31, 0.68, front],
+        [side * 0.62, 0.66, front],
+        [side * 0.76, 0.746, front + 0.125],
+        [side * 0.41, 0.748, front + 0.025],
+      ], k.black, 'Swept headlamp housing');
+      k.poly([
+        [side * 0.36, 0.697, front - 0.005],
+        [side * 0.61, 0.683, front - 0.005],
+        [side * 0.73, 0.728, front + 0.086],
+        [side * 0.6, 0.715, front + 0.029],
+      ], k.lamp, 'Angular LED running light');
+      k.poly([
+        [side * 0.29, 0.648, rear],
+        [side * 0.67, 0.595, rear - 0.012],
+        [side * 0.76, 0.72, rear - 0.09],
+        [side * 0.68, 0.775, rear - 0.016],
+        [side * 0.29, 0.755, rear],
+      ], smoke, 'Wraparound lamp housing');
+      k.poly([
+        [side * 0.27, 0.719, rear + 0.008],
+        [side * 0.66, 0.697, rear + 0.008],
+        [side * 0.735, 0.735, rear - 0.059],
+        [side * 0.67, 0.755, rear + 0.005],
+        [side * 0.27, 0.748, rear + 0.008],
+      ], k.tail, 'Widening tail light blade');
+      k.box([0.18, 0.018, 0.019], [side * 0.52, 0.667, rear + 0.008], k.lamp, 'Reverse light strip');
+      k.box([0.026, 0.11, 0.23], [side * 0.58, 0.318, rear - 0.08], k.black, 'Diffuser strake');
+      const latch = k.box([0.025, 0.097, 0.018], [side * 0.62, 0.556, rear + 0.003], k.metal, 'Tailgate latch');
+      latch.rotation.z = side * 0.12;
+      deckBand(k, k.dark, -1.53, -1.16, flat(side * 0.19), flat(side * 0.42), 0.012);
+      for (let row = 0; row < 5; row++) {
+        const z = -1.49 + 0.07 * row;
+        deckBand(k, k.grey, z, z + 0.014, flat(side * 0.21), flat(side * 0.40), 0.016);
+      }
+    }
+    k.box([rw * 1.8, 0.088, 0.014], [0, 0.711, rear], k.black, 'Black hatch garnish');
+    k.box([rw * 1.64, 0.019, 0.02], [0, 0.735, rear + 0.015], k.tail, 'Connected rear light strip');
+    sideBand(k, red, -1.9, 0.65, ramp(0.46, 0.33), ramp(0.65, 0.58));
+    sideBand(k, k.black, -0.88, 1.94, ramp(0.22, 0.53), ramp(0.36, 0.72), 0.009);
+    sideBand(k, red, 0.74, 1.94, ramp(0.39, 0.73), ramp(0.55, 0.85), 0.012);
+    deckBand(k, red, -1.89, -0.81, ramp(-0.34, -0.51), ramp(-0.13, -0.29));
+    deckBand(k, k.black, -1.89, -0.81, ramp(0.08, 0.27), ramp(0.34, 0.53));
+    // Wrap the side livery across the shoulders, hatch and bumper.
+    for (const side of [-1,1]) {
+      deckBand(k, k.black, 1.842, zRear, ramp(side*0.41,side*0.13), ramp(side*0.61,side*0.42), 0.009);
+      deckBand(k, red, 1.842, zRear, ramp(side*0.56,side*0.38), ramp(side*0.63,side*0.585), 0.014);
+      k.poly([[side*0.38,0.888,rear],[side*0.58,0.888,rear],[side*0.64,0.785,rear],[side*0.51,0.785,rear]],red,'Hatch chevron');
+      k.poly([[side*0.41,0.477,rear],[side*0.709,0.59,rear],[side*0.695,0.412,rear],[side*0.24,0.391,rear]],k.black,'Lower bumper inlay');
+      k.poly([[side*0.43,0.436,rear+0.006],[side*0.708,0.537,rear+0.006],[side*0.699,0.49,rear+0.006],[side*0.29,0.408,rear+0.006]],red,'Lower bumper flash');
+    }
+    k.box([0.40,0.112,0.022],[0,0.515,rear],k.black,'Rally number plate');
+    rearBadge(k.shell,k.paint,'R 07',[0,0.516,rear+0.013],0.066);
+    k.box([0.98,0.031,0.044],[0,0.936,1.862],k.black,'Rear window seal');
+    wing(k, { z: 1.475, y: 1.381, span: 1.31, chord: 0.34, support: 1.275, plate: 0.095, tilt: 0.19 });
+    k.box([1.16, 0.025, 0.062], [0, 1.365, 1.661], k.black, 'Trailing roof spoiler lip');
+    k.box([0.39, 0.014, 0.018], [0, 1.35, 1.697], k.tail, 'High stop lamp');
+    k.box([0.27, 0.025, 0.27], [0, 1.47, 0.48], k.black, 'Roof vent');
+    roundOutlet(k.shell, k.metal, k.dark, 'Rally2 exhaust', [-0.55, 0.323, rear + 0.046], 0.048, 0.01);
+    rearBadge(k.shell, k.metal, 'TOYOTA', [0, 0.669, rear + 0.012], 0.051, 3);
+    rearBadge(k.shell, k.metal, 'GR YARIS', [-0.41, 0.552, rear + 0.013], 0.039);
+    rearBadge(k.shell, k.metal, 'RALLY2', [0.37, 0.552, rear + 0.013], 0.04);
+  },
   yaris1(k) {
     const { L, zFront, zRear, spec } = k;
     const red = k.mat(RED);
@@ -716,61 +817,113 @@ const DETAILS = {
   },
 };
 
+const RALLY_WHEEL_STYLES = {
+  yaris: { spokes: 10, rimRatio: 0.70 },
+  yaris1: { spokes: 6, rimRatio: 0.72, split: true },
+  s1e2: { spokes: 8, rimRatio: 0.69 },
+  deltas4: { spokes: 8, rimRatio: 0.70, split: true },
+  impreza: { spokes: 5, rimRatio: 0.73, split: true },
+  stratos: { spokes: 5, rimRatio: 0.70 },
+};
+
+const RALLY_BADGES = {
+  yaris1: ['TOYOTA', 'GR YARIS', 0.71],
+  s1e2: ['AUDI', 'QUATTRO', 0.705],
+  deltas4: ['LANCIA', 'DELTA S4', 0.60],
+  impreza: ['SUBARU', 'IMPREZA', 0.78],
+  stratos: ['LANCIA', 'STRATOS', 0.686],
+};
+
+const HISTORIC_REAR_LAMPS = {
+  yaris1(k, side, z) {
+    k.poly([[side * 0.39, 0.80, z], [side * 0.68, 0.79, z], [side * 0.76, 0.835, z - 0.10], [side * 0.66, 0.852, z], [side * 0.39, 0.825, z]], k.tail, 'Slim Rally1 tail light');
+    k.box([0.15, 0.018, 0.012], [side * 0.56, 0.77, z + 0.004], k.lamp, 'Rear lens insert');
+  },
+  s1e2(k, side, z) {
+    for (let i = 0; i < 7; i++) {
+      k.box([0.016, 0.12, 0.013], [side * (0.365 + i * 0.056), 0.71, z], k.black, 'Quattro tail lamp rib');
+    }
+    k.box([0.11, 0.049, 0.016], [side * 0.643, 0.752, z + 0.008], k.amber, 'Outer indicator');
+    for (let i = 0; i < 4; i++) {
+      k.box([0.24, 0.017, 0.012], [side * 0.30, 0.493 + i * 0.032, z], k.black, 'Rear valance slot');
+    }
+  },
+  deltas4(k, side, z) {
+    k.box([0.255, 0.033, 0.015], [side * 0.65, 0.718, z], k.lamp, 'Delta S4 reverse lens');
+    for (let i = 0; i < 4; i++) {
+      k.box([0.019, 0.13, 0.015], [side * (0.25 + i * 0.056), 0.466, z], k.black, 'Rear panel vertical grille');
+    }
+  },
+  impreza(k, side, z) {
+    k.box([0.145, 0.043, 0.017], [side * 0.57, 0.747, z], k.lamp, 'Impreza reverse lens');
+    k.box([0.235, 0.012, 0.016], [side * 0.545, 0.792, z + 0.005], k.black, 'Rear lamp divider');
+    const seam = [[side * 0.25, 0.902, z], [side * 0.27, 0.865, z], [side * 0.30, 0.69, z], [side * 0.282, 0.69, z]];
+    k.poly(seam, k.black, 'Boot panel seam');
+  },
+  stratos(k, side, z) {
+    for (let i = 0; i < 6; i++) {
+      k.box([0.015, 0.124, 0.012], [side * (0.079 + i * 0.036), 0.612, z - 0.006], k.grey, 'Stratos rear mesh rib');
+    }
+  },
+};
+
+function addHistoricRearDetails(k) {
+  const [make, model, height] = RALLY_BADGES[k.id];
+  const z = k.zRear + 0.025;
+  rearBadge(k.shell, k.metal, make, [0, height, z], 0.047, 3);
+  rearBadge(k.shell, k.metal, model, [0, height - 0.065, z], 0.031, 2);
+  const rear = k.at(k.zRear);
+  const outlets = {
+    yaris1: [-0.53, 0.53],
+    s1e2: [-0.44],
+    deltas4: [-0.36, 0.36],
+    impreza: [-0.54],
+    stratos: [-0.51, 0.51],
+  }[k.id];
+  for (const x of outlets) roundOutlet(k.shell, k.metal, k.dark, 'Rear exhaust', [x, rear.bottom - 0.017, z + 0.013], 0.045, 0.013);
+  for (const side of [-1, 1]) {
+    HISTORIC_REAR_LAMPS[k.id](k, side, z);
+    k.box([0.13, 0.023, 0.015], [side * rear.w * 0.86, rear.bottom + 0.17, z], k.tail, 'Rear bumper reflector');
+    const x = side * (k.at(0.41).w + 0.014);
+    const handle = k.box([0.024, 0.026, 0.118], [x, k.at(0.41).shoulder - 0.047, 0.41], k.black, 'Door handle');
+    handle.rotation.y = side * 0.035;
+  }
+}
+
 function buildWheels(k) {
   const { spec, root, wr, shape } = k;
-  const tyre = k.mat(0x17181b, { roughness: 0.95, metalness: 0 });
-  const rim = k.mat(shape.rim, { metalness: 0.6, roughness: 0.35 });
+  const materials = {
+    tyre: k.mat(0x17181b, { roughness: 0.95, metalness: 0 }),
+    rim: k.mat(shape.rim, { metalness: 0.6, roughness: 0.35 }),
+    dark: k.dark,
+    metal: k.grey,
+    caliper: k.mat(k.id === 'impreza' ? 0xc8a04c : 0x8c4540),
+  };
   const wheels = [];
   for (const z of [-spec.wheelbase / 2, spec.wheelbase / 2]) {
     for (const side of [-1, 1]) {
       const wheel = new Group();
-      wheel.name = `${z < 0 ? `Front` : `Rear`} ${side < 0 ? `left` : `right`} wheel`;
-      wheel.position.set((side * spec.track) / 2, wr, z);
-      wheel.rotation.order = `YXZ`;
+      wheel.name = `Wheel_${z < 0 ? 'F' : 'R'}${side < 0 ? 'L' : 'R'}`;
+      wheel.position.set(side * spec.track / 2, wr, z);
+      wheel.rotation.order = 'YXZ';
       root.add(wheel);
       wheels.push(wheel);
-      const disc = (radius, width, material, x = 0, open = false) => {
-        const mesh = k.add(new CylinderGeometry(radius, radius, width, 24, 1, open), material, ``, wheel);
-        mesh.rotation.z = Math.PI / 2;
-        mesh.position.x = x;
-        return mesh;
-      };
-      disc(wr, TYRE_WIDTH, tyre);
-      const face = side * (TYRE_WIDTH / 2 + 0.002);
-      disc(wr * 0.68, 0.006, k.black, face);
-      const lip = k.add(new TorusGeometry(wr * 0.67, wr * 0.045, 6, 24), rim, ``, wheel);
-      lip.rotation.y = Math.PI / 2;
-      lip.position.x = face + side * 0.004;
-      for (let i = 0; i < 6; i++) {
-        const a = (i * Math.PI) / 3;
-        const spoke = k.box(
-          [0.014, wr * 0.11, wr * 0.58],
-          [face + side * 0.008, Math.sin(a) * wr * 0.34, Math.cos(a) * wr * 0.34],
-          rim,
-          `Spoke`,
-          wheel,
-        );
-        spoke.rotation.x = -a;
-      }
-      disc(wr * 0.15, 0.02, rim, face + side * 0.012);
+      detailWheel(wheel, materials, wr, TYRE_WIDTH, side, { ...RALLY_WHEEL_STYLES[k.id], blocks: true });
     }
   }
   return wheels;
 }
 
-export function buildRallyCar(id, spec) {
-  if (!SHAPES[id]) {
-    throw Error(`Unknown rally car ${id}`);
-  }
+export function buildRallyCar(id, spec, batch) {
+  if (!SHAPES[id]) throw Error(`Unknown rally car ${id}`);
   const k = makeKit(id, spec);
   buildBody(k);
   buildFlares(k);
   buildCabin(k);
   buildCommon(k);
   DETAILS[id](k);
+  if (id !== 'yaris') addHistoricRearDetails(k);
   const wheels = buildWheels(k);
-  for (const group of [k.shell, ...wheels]) {
-    mergeByMaterial(group);
-  }
+  for (const group of [k.shell, ...wheels]) batch(group);
   return { root: k.root, wheels, shell: k.shell };
 }
