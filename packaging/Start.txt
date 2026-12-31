@@ -37,3 +37,7 @@ gegenlenken. Die Lenkhilfe im Setup unterstützt beim Gegenlenken.
 Grafik auf Automatisch lassen. Bleibt das Bild trotzdem hängen, mit T die
 Telemetrie öffnen: Dort stehen Anzahl, Dauer, Ursache und Ort der Hänger.
 Die Datenquellen stehen in ATTRIBUTION.md.
+
+Schlieren ausprobieren
+Esc → Startort → Schlieren · Freies Fahren → Jahreszeit → Sommer → Fahrt starten.
+Mit R kommst du auf eine nahe Strasse zurück. Die Karte zeigt Norden oben.

@@ -14,6 +14,8 @@
 
 `src/stage.js` baut aus den Querschnitten Tangente, Seitenrichtung und Normale. Die Kontaktsuche prüft Segmente nahe der zuletzt erreichten Station, damit sie in einer Kehre nicht auf die benachbarte Strasse springt. Die Höhen der vier Kontaktpunkte bestimmen Federweg und Dämpfung. Für Kollisionen erhält Rapier ein durchgängiges Dreiecksband mit Seitenwänden. Sichtbare Geländekacheln dürfen ihre Detailstufe unabhängig davon wechseln.
 
+In Schlieren ersetzt `src/city.js` die lineare Etappe. Ein Raster von 48 m grenzt die Suche nach der nächsten Strassenkante pro Rad ein. Die Kontaktfläche ist eben. Rapier begrenzt die Fahrt mit Gebäudewänden und Randkollisionen. `src/world/cityWorld.js` kombiniert Fassaden und Strassensegmente in gemeinsamen Geometrien. `src/cityMap.js` verschiebt einen Ausschnitt der einmal gezeichneten Strassenkarte. Dieser Start ist ausschliesslich für freies Fahren vorgesehen.
+
 `src/vehicle.js` bestimmt Lenkanschlag, Gegenlenkhilfe, Drehmomentverteilung und Traktionsgrenze. Pro Tick werden Antriebsstrang und Radrotation in acht Teilschritten berechnet. `src/tyre.js` begrenzt Längs- und Seitenkraft gemeinsam im Reibungskreis. `src/surfaces.js` enthält Reibwert, Rollwiderstand, Geräusch und Partikel. `src/seasons.js` legt Streckenprofil und Reifenfaktoren fest. Ein Belag im Setup überschreibt das Profil an allen Rädern. Die gemittelten Reifenkräfte und Radlasten greifen am Kontaktpunkt an. Rapier integriert den starren Körper einmal pro Tick, einschliesslich Luftkräften und ESP-Giermoment.
 
 ## Daten und Ausgabe

@@ -4,6 +4,8 @@
 
 Die [Funktionsübersicht](STATUS.md) beschreibt die JavaScript-Version auf GitHub. Sie enthält bereits acht Fahrzeuge und eine feste Wahl zwischen Sommer und Winter. Der [Paketplan](ARBEITSPAKETE.md) beschreibt die Abnahme je Modul.
 
+**Schlieren ZH** ist als ebener Stadtausschnitt mit freiem Fahren, Strassenkarte und Rücksetzen spielbar. Den Verlauf mehrstöckiger Kreuzungen, tatsächliche Gebäudehöhen, Tramtrassen und lokale Fassaden vor Ort abgleichen. Der Horizont ist stilisiert.
+
 ### Nachgewiesene Streckenprüfung
 
 Die 94 Eingabedateien des ursprünglichen Exports wurden anhand ihrer SHA-256-Werte geprüft. Aus dem vorhandenen Rohdatenbestand liessen sich die vier Laufzeitdateien und das Quellenverzeichnis mit GDAL 3.10.3 bytegleich neu erzeugen. Ein erneuter Abruf aktueller OSM- und swisstopo-Daten kann abweichen.
@@ -26,7 +28,7 @@ Die Abweichung zur Mittellinie wurde einmal pro Simulationssekunde erfasst. Die 
 
 ## Spätere Ausbaustufen
 
-- Weitere Alpenpässe und Strecken im Kanton Zürich einschliesslich Zürich Stadt und Schlieren
+- Weitere Alpenpässe und Strecken im Kanton Zürich einschliesslich Zürich Stadt und einer Erweiterung des Ausschnitts von Schlieren
 - Weitere Rallye-, Super- und Hypercars, LKW und Panzer
 - Schadensmodell, Lenkrad mit Force Feedback und Multiplayer
 - Dynamische Wetter- und Tageszeitwechsel

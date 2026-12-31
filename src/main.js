@@ -1,3 +1,5 @@
+import { City } from './city.js';
+import { cityMap } from './cityMap.js';
 import { Input, SteeringLesson } from './input.js';
 import { SEASONS } from './seasons.js';
 import { StallLog } from './stalls.js';
@@ -61,17 +63,19 @@ export function keyLabel(e) {
   const season = [a.get(`season`), saved(`rally.season`)].find((id) => id && Object.hasOwn(SEASONS, id)) ?? `winter`;
   const stalls = new StallLog();
   let s = (e = a.get(`car`)) && Object.hasOwn(VEHICLES, e) ? e : `yaris`;
-  let c = o === `test` ? undefined : new Stage(await (await loadStageFile(`road.json`)).json(), season);
+  const city = o === 'schlieren';
+  let c = city ? new City(await (await loadStageFile('schlieren.json')).json(), season)
+    : o === `test` ? undefined : new Stage(await (await loadStageFile(`road.json`)).json(), season);
   let l = o === `kerns` ? 0 : o === `frutt` ? 3 : 2;
   let [u] = await Promise.all([createView(i, s, c, season), RAPIER.init()]);
-  let d = new Vehicle(c, o === `kehren` ? 16995 : c?.checkpoints[l].distance, s, season);
+  let d = new Vehicle(c, o === `kehren` ? 16995 : c?.checkpoints[l]?.distance, s, season);
   let f = a.get(`surface`);
   if (f && Object.hasOwn(SURFACES, f)) {
     d.override = d.surface = f;
     d.reset();
   }
   let p = new CarAudio(s, VEHICLES[s].limiter);
-  let m = new Run((t = a.get(`mode`)) === `drift` || t === `time` ? t : `free`, d);
+  let m = new Run(city ? 'free' : (t = a.get(`mode`)) === `drift` || t === `time` ? t : `free`, d);
   let h = new FixedClock();
   let g = (function (e, t, n, r, i, a, o, s, c, l) {
     let u = Math.ceil((t.spec.limiter + 350) / 1000);
@@ -85,6 +89,7 @@ export function keyLabel(e) {
     const assistNames = { abs: `ABS`, esp: `ESP`, tc: `Traktionskontrolle`, steer: `Lenkhilfe` };
     let v = (e) => document.getElementById(e);
     let y = {
+      schlieren: 'Schlieren · Freies Fahren',
       kerns: `Kerns · ganze Etappe`,
       stockalp: `Stöckalp · Bergstrasse`,
       kehren: `Kehren · ab km 17`,
@@ -98,7 +103,7 @@ export function keyLabel(e) {
     if (C) {
       ACTION_LABELS.reset = `Neustart`;
     }
-    let w =
+    let w = city ? 'Schlieren' :
       x === `kehren`
         ? `Kehren`
         : x === `stockalp`
@@ -108,7 +113,7 @@ export function keyLabel(e) {
             : x === `kerns`
               ? `Kerns`
               : `Übungsplatz`;
-    let T =
+    let T = city ? 'FREIES FAHREN' :
       x === `kehren`
         ? `BERGSTRASSE`
         : x === `frutt`
@@ -133,7 +138,8 @@ export function keyLabel(e) {
       <button id="tel">${icon(`graph`)}<span>Telemetrie</span><kbd></kbd></button>
       <button id="open">${icon(`settings`)}<span>Setup</span><kbd></kbd></button>
     </nav>
-    <section id="stage" aria-label="Etappenfortschritt" ${S && s.mode === `free` ? `hidden` : ``}>
+    ${city ? '<section id="city-map"><canvas id="streets" width="480" height="262"></canvas><span>N ↑</span><strong id="street">Schlieren</strong></section>' : ''}
+    <section id="stage" aria-label="Etappenfortschritt" ${city || (S && s.mode === `free`) ? `hidden` : ``}>
       <div ${S ? `hidden` : ``}>
       <div class="stage-head"><span id="stage-status">ETAPPE</span><strong id="stage-km">0,0 km</strong><span id="stage-left">— km übrig</span></div>
       <div class="stage-track"><span id="stage-fill"></span></div>
@@ -182,7 +188,7 @@ export function keyLabel(e) {
     <div class="readout"><strong id="gear">1</strong><b id="speed">0</b><span>KM/H</span><small id="rev"></small></div>`;
     })(u, t.spec.shiftUp / 1000)}</aside>
     <footer id="keys"></footer>
-    <div id="attribution" ${S ? `hidden` : ``}>© OpenStreetMap contributors · © swisstopo</div>
+    <div id="attribution" ${S ? `hidden` : ``}>© OpenStreetMap contributors${city ? ' · ODbL' : ' · © swisstopo'}</div>
     <section id="telemetry" hidden>
       <div class="line"><b>Radtelemetrie</b><small id="perf"></small></div>
       <table><thead><tr><th>Rad</th><th>Belag</th><th>Schlupf</th><th>Winkel</th><th>Fₓ N</th><th>Fᵧ N</th><th>Last N</th></tr></thead><tbody id="rows"></tbody></table>
@@ -238,10 +244,11 @@ export function keyLabel(e) {
         <label>Deadzone<input id="zone" type="range" max="65"><output id="dead"></output></label>
         <div id="mapping"></div><button id="defaults">Standardbelegung</button>
       </details>
-      <details><summary>Strecke & Quellen</summary><p>Die Auffahrt ist eine Fahrsimulation, die Beläge sind fiktiv verteilt. Sperrungen und Verkehrsregeln gelten weiterhin. Der befahrbare Weg auf dem letzten Abschnitt ist dafür fiktiv verbreitert. Keine Live-Daten. Der Übungsplatz bleibt frei verfügbar.</p>
+      <details><summary>Strecke & Quellen</summary><p>Schlieren ist eine ebene Simulation nach OSM mit fiktiven Verkehrsregeln. Die Auffahrt ist eine Fahrsimulation, die Beläge sind fiktiv verteilt. Sperrungen und Verkehrsregeln gelten weiterhin. Der befahrbare Weg auf dem letzten Abschnitt ist dafür fiktiv verbreitert. Keine Live-Daten. Der Übungsplatz bleibt frei verfügbar.</p>
       <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> · © swisstopo (swissALTI3D und SWISSIMAGE). Fahrzeugdaten von Toyota Gazoo Racing, Porsche, Pagani und Vehicle Dynamics International. Fahrparameter teilweise geschätzt. Generiertes Hintergrundpanorama und Baumtextur. Three.js · Rapier · Barlow.</p></details>
       <div class="line buttons"><button id="reset">${C ? `Neustart` : `Zurücksetzen`}</button><button id="resume">Weiterfahren</button></div>
     </dialog>`;
+    const updateMap = city ? cityMap(t.stage, v('streets'), v('street')) : null;
     let E = v(`panel`);
     let D = v(`ground`);
     let O = (e) => v(e);
@@ -291,6 +298,15 @@ export function keyLabel(e) {
       te();
     };
     let ne = v(`mode`);
+    const startSelect = v('start');
+    function syncMode() {
+      const urban = startSelect.value === 'schlieren';
+      if (urban) ne.value = 'free';
+      ne.disabled = urban;
+      v('ghost-row').hidden = ne.value !== 'time';
+    }
+    startSelect.onchange = syncMode;
+    syncMode();
     ne.onchange = () => {
       v(`ghost-row`).hidden = ne.value !== `time`;
     };
@@ -352,7 +368,7 @@ export function keyLabel(e) {
       e.set(`car`, v(`car`).value);
       let n = v(`start`).value;
       e.set(`start`, n);
-      if (t.override && (!S || n === `test`)) {
+      if (t.override && season === v('season').value && city === (n === 'schlieren') && (!S || n === 'test')) {
         e.set(`surface`, t.override);
       } else {
         e.delete(`surface`);
@@ -758,7 +774,8 @@ export function keyLabel(e) {
         if (ce !== t.surface) {
           le();
         }
-        if (!S && t.stage) {
+        if (city) updateMap(t);
+        else if (!S && t.stage) {
           let e = Math.max(0, t.distance);
           let n = t.stage.length;
           let r = Math.max(0, n - e);

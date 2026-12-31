@@ -876,3 +876,32 @@ dialog .buttons {
 #steer-status {
   color: #ffc679;
 }
+
+#city-map {
+  position: absolute;
+  left: var(--edge);
+  top: calc(var(--edge) + 68px);
+  width: clamp(170px, 17vw, 285px);
+  background: #0c1e2eef;
+  border: 1px solid #ffffff47;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px #0a152533;
+  pointer-events: none;
+}
+#streets { display: block; width: 100%; }
+#city-map span {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  background: #0a1727;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+#street { display: block; padding: 7px 12px; font-size: 14px; }
+#app:has(#telemetry:not([hidden])) #city-map { display: none; }
+@media (max-height: 610px) {
+  #city-map { top: 70px; width: 146px; }
+  #street { font-size: 11px; padding: 4px 6px; }
+}
