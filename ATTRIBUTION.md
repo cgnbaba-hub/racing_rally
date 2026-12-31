@@ -64,3 +64,7 @@ Die Player in `Motoren.html` enthalten eigene Synthese aus dem Spiel. Externe Vi
 ## Prüfmaterial zum Porsche
 
 `docs/gt3rs/Porsche-10-Ansichten.jpg` und die zehn JPGs im [Prüfpaket](docs/gt3rs/Porsche-911-GT3-RS.zip) sind eigene Renderings des High-Modells aus `81b956d` mit neutraler Studiobeleuchtung. Die Bildtafel wurde mit ImageMagick zusammengesetzt. Das Paket enthält ausserdem einen eigenen Offline-Betrachter, eine Anleitung und den GLB-Export des eigenen Modells mit den fünf vorgesehenen Baugruppen. Der Betrachter nutzt Three.js r188 und OrbitControls, der Export den GLTFExporter von Three.js (MIT, Lizenztext im ZIP). Für diese eigenen Darstellungen und den Modell-Export wurde keine separate Lizenz vergeben. Es sind keine externen 3D-Dateien oder Referenzbilder enthalten.
+
+## Formstudie des 992
+
+[Quellenverzeichnis](docs/gt3rs/REFERENZEN.md), [Blender-Kurven](docs/gt3rs/992-Konturen.blend) und [Zeichnung](docs/gt3rs/992-Konturen.png) sind eigene Projektarbeiten ohne gesonderte Lizenz. Das Bild wurde mit Blender 4.3.2 aus den eigenen Kurven gerendert. Als Orientierung dienten Porsche AG, GT3 RS Studioaufnahmen zur Premiere 2022 und Datenblatt S22_3515_en, sowie die Radpositionen aus dem Projekt. Die Bildquellen und Modellvorschauen im Verzeichnis sind externe Verweise. Es wurden keine fremden Modelle, Fotos oder Texturen in die Dateien aufgenommen. Für die verlinkten Inhalte gelten die Bedingungen der jeweiligen Rechteinhaber.

@@ -57,6 +57,8 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 
 ## Einzelabnahme des Porsche
 
+Der erste Entwurf wurde abgelehnt. Für die nächste Version ist der [992 GT3 RS mit den Daten von 2022](docs/gt3rs/REFERENZEN.md) festgelegt. Die Blender-Konturstudie und ein Exporttest mit dem bisherigen Modell liegen vor. Die folgenden Angaben beschreiben den bisherigen Spielstand.
+
 Der [Bildvergleich](docs/gt3rs/README.md) zeigt die neue Karosserie am Kesslerplatz. Das Modell enthält eine gerundete Aussenhaut, Radkästen, getrennte Rückleuchten, eine getönte Verglasung mit vereinfachtem Innenraum sowie Y-Speichen mit Bremsscheiben. Die vier Radmittelpunkte folgen der gemeinsamen Spurweite der Simulation. Vorne und hinten wird wie in der Physik derselbe Abrollradius verwendet.
 
 | Stufe | Dreiecke inkl. Räder | Meshes | Lack |

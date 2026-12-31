@@ -1,5 +1,7 @@
 # Porsche 911 GT3 RS im Spiel
 
+**Bisheriger Entwurf** · Die neue [Formvorlage des 992 mit Blender-Datei und Werksfotos](REFERENZEN.md) ersetzt die alte Bildreferenz. Alle Spielbilder und das ZIP unten zeigen noch den ersten Entwurf.
+
 [Zehn Ansichten als Bild öffnen](Porsche-10-Ansichten.jpg) · [3D-Prüfpaket herunterladen](Porsche-911-GT3-RS.zip)
 
 Im ZIP liegen **Porsche.html** zum Drehen und Zoomen, ein **GLB** zum Importieren und zehn einzelne JPGs. Falls GitHub die ZIP-Seite zeigt, oben rechts **Download raw file** wählen. Entpacken und `Porsche.html` im Browser öffnen. Der Betrachter verwendet das High-Modell aus Commit `81b956d` mit separater Studiobeleuchtung. Das GLB übernimmt keine Studioumgebung. Der Betrachter und der GLB-Export sind für die Modellprüfung bestimmt und werden im Spiel nicht geladen.
