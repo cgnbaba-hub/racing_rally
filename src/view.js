@@ -20,6 +20,7 @@ import { VEHICLES } from './cars/specs.js';
 import { createWorld } from './world/world.js';
 import { SURFACES } from './surfaces.js';
 import { QualityControl } from './quality.js';
+import { TouchControls } from './touch.js';
 import { POSE_TICKS, ghostPosition, ghostRotation } from './run.js';
 export const UP = new Vector3(0, 1, 0);
 export const tmpMatrix = new Matrix4();
@@ -253,7 +254,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
   let p = 0;
   let m = true;
   let h = `isWebGPUBackend` in r.backend ? `WebGPU` : `WebGL2`;
-  let g = new QualityControl(navigator.hardwareConcurrency, devicePixelRatio);
+  let g = new QualityControl(navigator.hardwareConcurrency, devicePixelRatio, TouchControls.preferred);
   g.viewport(innerWidth, innerHeight);
   let _ = g.profile.pixelRatio;
   let v = () => {

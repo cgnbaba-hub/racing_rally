@@ -60,6 +60,8 @@ export class Input {
   activeGamepad = null;
   activeGamepadIndex = null;
   selectedGamepadIndex = null;
+  // Written by the on-screen controls, see touch.js.
+  touch = { steer: 0, throttle: 0, brake: 0, handbrake: 0 };
   gas = 0;
   brakePressure = 0;
   heldKeys = new Set();
@@ -166,8 +168,8 @@ export class Input {
 
   // Digitale Tasten (Tastatur, ZR/ZL) weich einblenden.
   pedals(state, dt) {
-    const digitalGas = this.keyHeld('throttle') || this.switchPro;
-    const digitalBrake = this.keyHeld('brake') || this.switchPro;
+    const digitalGas = this.keyHeld('throttle') || this.switchPro || this.touch.throttle > 0;
+    const digitalBrake = this.keyHeld('brake') || this.switchPro || this.touch.brake > 0;
     this.gas = digitalGas ? Math.min(state.throttle, this.gas + dt / 0.19) : state.throttle;
     this.brakePressure = digitalBrake ? Math.min(state.brake, this.brakePressure + dt / 0.095) : state.brake;
     return { ...state, throttle: this.gas, brake: this.brakePressure };
@@ -281,12 +283,13 @@ export class Input {
       this.resetActivePad();
     }
     this.gamepadHeld = held;
+    const { touch } = this;
     const key = (action) => Number(this.keyHeld(action));
     return {
-      steer: clamp(steer + key('right') - key('left'), -1, 1),
-      throttle: Math.max(key('throttle'), throttle),
-      brake: Math.max(key('brake'), brake),
-      handbrake: Math.max(key('handbrake'), handbrake),
+      steer: clamp(steer + key('right') - key('left') + Math.sign(touch.steer) * Math.abs(touch.steer) ** 1.3, -1, 1),
+      throttle: Math.max(key('throttle'), throttle, touch.throttle),
+      brake: Math.max(key('brake'), brake, touch.brake),
+      handbrake: Math.max(key('handbrake'), handbrake, touch.handbrake),
     };
   }
 

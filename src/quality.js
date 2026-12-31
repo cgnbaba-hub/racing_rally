@@ -22,7 +22,10 @@ export class QualityControl {
   slow = 0;
   good = 0;
 
-  constructor(cores, pixelRatio) {
+  // Phones have few CSS pixels but dense screens, so the ratio may be higher within the same pixel budget.
+  constructor(cores, pixelRatio, compact = false) {
+    this.ratioScale = compact ? 1.7 : 1;
+    this.minimumScale = compact ? 0.7 : 0.5;
     this.dpr = Number.isFinite(pixelRatio) ? Math.max(0.45, pixelRatio) : 1;
     this.initial = !Number.isFinite(cores) || cores < 4 ? 'low' : 'medium';
     this.current = this.initial;
@@ -59,8 +62,8 @@ export class QualityControl {
     this.good = fps > 58.5 ? this.good + WINDOW : 0;
     if (this.slow >= 1.5) {
       this.slow = 0;
-      this.scale = clamp(this.scale - (fps < 35 ? 0.2 : 0.1), 0.5, 1);
-      if (this.scale <= 0.5 && this.current === 'medium') this.current = 'low';
+      this.scale = clamp(this.scale - (fps < 35 ? 0.2 : 0.1), this.minimumScale, 1);
+      if (this.scale <= this.minimumScale && this.current === 'medium') this.current = 'low';
     } else if (this.good >= 20 && this.scale < 1) {
       this.good = 0;
       this.scale = Math.min(1, this.scale + 0.05);
@@ -69,6 +72,6 @@ export class QualityControl {
 
   get profile() {
     const { ratio, pixels, ...rest } = PROFILES[this.current];
-    return { ...rest, pixelRatio: Math.min(ratio, this.dpr, Math.sqrt(pixels / this.area)) * this.scale };
+    return { ...rest, pixelRatio: Math.min(ratio * this.ratioScale, this.dpr, Math.sqrt(pixels / this.area)) * this.scale };
   }
 }

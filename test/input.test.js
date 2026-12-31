@@ -4,6 +4,7 @@ import { Input, SteeringLesson } from '../src/input.js';
 import { QualityControl } from '../src/quality.js';
 import { StallLog } from '../src/stalls.js';
 import { parseReport } from '../src/switchPro.js';
+import { steerFrom } from '../src/touch.js';
 
 let pads = [];
 const stored = new Map();
@@ -134,4 +135,26 @@ test('Hänger werden mit Ursache gezählt, Tabwechsel nicht', () => {
   assert.equal(log.count, 0);
   log.frame(2.5, 0.01, 'km 3,1');
   assert.match(log.text, /1 Hänger.*2,5 s.*Browser\/Grafik.*km 3,1/);
+});
+
+test('Touch: Lenkfeld, Pedale und Loslassen', () => {
+  assert.equal(steerFrom(100, 0, 200), 0);
+  assert.equal(steerFrom(0, 0, 200), -1);
+  assert.equal(steerFrom(500, 0, 200), 1);
+  const input = new Input();
+  Object.assign(input.touch, { steer: -1, throttle: 1, handbrake: 1 });
+  const state = input.sample();
+  assert.deepEqual([state.steer, state.throttle, state.brake, state.handbrake], [-1, 1, 0, 1]);
+  assert.ok(input.pedals(state, 1 / 120).throttle < 0.1, 'Gas wird weich eingeblendet');
+  Object.assign(input.touch, { steer: 0, throttle: 0, handbrake: 0 });
+  assert.equal(input.sample().steer, 0);
+});
+
+test('Handys rendern schärfer, bleiben aber im Pixelbudget', () => {
+  const phone = new QualityControl(8, 3, true);
+  phone.viewport(844, 390);
+  assert.ok(phone.profile.pixelRatio > 1.5);
+  assert.ok(844 * 390 * phone.profile.pixelRatio ** 2 <= 1050000 + 1);
+  for (let i = 0; i < 30 * 60; i++) phone.frame(1 / 30);
+  assert.ok(phone.profile.pixelRatio >= 0.9);
 });

@@ -48,6 +48,8 @@ Der nächste Build leert `dist/`. Sichere eigene Exporte vorher. Die [Geodaten-P
 | Telemetrie | T | X |
 | Setup und Pause | Esc | + |
 
+**Handy und Tablet:** Links auf dem Lenkfeld wischen, rechts Gas, Bremse und Handbremse halten. **R** wechselt im Stand die Fahrtrichtung, **↺** setzt das Auto zurück. Querformat ist am bequemsten.
+
 Die Pfeiltasten bleiben immer verfügbar. Die Gamepad-Belegung hängt vom Browser ab. Beim **Nintendo Switch Pro Controller** zuerst in macOS per Bluetooth koppeln, dann im aktiven Spielfenster ZR drücken. Unter **Controller prüfen** den grünen Punkt und die Rohwerte beobachten. Bei falscher Lenkung **Lenkung einlernen** wählen, den Stick loslassen und nacheinander ganz links und rechts halten. Die Kalibrierung gilt für das gespeicherte Eingabeprofil. Nach Gerätewechsel bei Bedarf erneut einlernen. Falls keine Achse reagiert, bietet **Switch Pro direkt verbinden** in unterstützten Browsern die Geräteauswahl über WebHID. Separate Pedalachsen beim Switch Pro leer lassen.
 
 **T** zeigt pro Rad Belag, Schlupf, Schräglaufwinkel, Kräfte und Radlast. Bei Hängern sind Backend, Grafikstufe, FPS, Auflösung, Kilometer und die Dauer des letzten Hängers hilfreich. Die Zuordnung zu Spiel oder Browser/Grafik ist eine Schätzung. Für Vergleichsfahrten zuerst Automatisch und dann Low wählen.

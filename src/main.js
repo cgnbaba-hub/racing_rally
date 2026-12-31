@@ -4,6 +4,7 @@ import { Input, SteeringLesson } from './input.js';
 import { SEASONS } from './seasons.js';
 import { StallLog } from './stalls.js';
 import { SwitchProReader } from './switchPro.js';
+import { TouchControls } from './touch.js';
 import { VEHICLES } from './cars/specs.js';
 import { Stage } from './stage.js';
 import { loadStageFile } from './world/stageWorld.js';
@@ -32,6 +33,7 @@ export const ICONS = {
   settings: `M3 6h6m4 0h8M3 18h11m4 0h3M3 12h2m4 0h12M9 4v4h4V4zM5 10v4h4v-4zM14 16v4h4v-4z`,
   snow: `M12 2v20 M3 7l18 10 M3 17 21 7 M9 4l3 3 3-3 M9 20l3-3 3 3 M3 11l4-1-1-4 M18 18l-1-4 4-1 M6 18l1-4-4-1 M18 6l-1 4 4 1`,
   road: `M8 3 3 21M16 3l5 18M12 3v4m0 3v4m0 3v4`,
+  full: `M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5`,
   close: `M5 5l14 14M19 5 5 19`,
 };
 export function icon(e) {
@@ -47,7 +49,9 @@ const embedded = window.top !== window;
 const START_KEY = 'rally.start';
 // One input for all rides keeps the controller connection and learned steering.
 const input = new Input();
+const touch = new TouchControls(input);
 let physicsReady;
+let soundOn = false;
 
 function initialParams() {
   if (location.search) return new URLSearchParams(location.search);
@@ -120,6 +124,7 @@ async function startGame(a) {
     if (disposed) return;
     disposed = true;
     life.abort();
+    soundOn = p.enabled;
     p.close();
     u.dispose();
     d.dispose();
@@ -185,6 +190,7 @@ async function startGame(a) {
     <nav>
       <button id="cam">${icon(`camera`)}<span>Verfolger</span><kbd></kbd></button>
       <button id="tel">${icon(`graph`)}<span>Telemetrie</span><kbd></kbd></button>
+      <button id="full" aria-label="Vollbild" ${document.fullscreenEnabled ? '' : 'hidden'}>${icon('full')}</button>
       <button id="open">${icon(`settings`)}<span>Setup</span><kbd></kbd></button>
     </nav>
     ${city ? '<section id="city-map"><canvas id="streets" width="480" height="262"></canvas><span>N ↑</span><strong id="street">Schlieren</strong></section>' : ''}
@@ -406,7 +412,10 @@ async function startGame(a) {
         oe();
       }
     }, { signal });
+    // On phones only a finished touch counts as the gesture that may start audio.
+    window.addEventListener('touchend', () => E.open || oe(), { signal });
     window.addEventListener(`blur`, () => a.setVolume(0), { signal });
+    if (soundOn) oe();
     v(`start-route`).onclick = () => {
       let e = new URLSearchParams(params);
       e.set(`mode`, v(`mode`).value);
@@ -608,6 +617,7 @@ async function startGame(a) {
     function Ce() {
       if (!E.open) {
         n.clear();
+        touch.release();
         fe();
         v(`active-tier`).textContent = `${r} · ${o.level.toUpperCase()}`;
         E.showModal();
@@ -754,6 +764,12 @@ async function startGame(a) {
       l();
       le();
       we();
+    };
+    v('full').onclick = () => {
+      const change = document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      change.catch(() => (v('full').hidden = true));
     };
     v(`cam`).onclick = ue;
     v(`tel`).onclick = de;
@@ -938,6 +954,8 @@ async function startGame(a) {
       stalls.frame(t, work, `${season === `summer` ? `Sommer` : `Winter`}, km ${(d.distance / 1000).toFixed(1).replace(`.`, `,`)}`);
     }
     let n = r.sample();
+    if (touch.visible && r.gamepadHeld.size) touch.show(false);
+    touch.root.hidden = m.finished;
     g.actions(n);
     let i = 0;
     if ((C = g.paused())) {
@@ -991,8 +1009,8 @@ async function startGame(a) {
 function focusHint() {
   const hint = document.createElement('button');
   hint.id = 'focus-hint';
-  hint.innerHTML = matchMedia('(pointer: coarse)').matches
-    ? '<strong>Racing Rally</strong>Zum Fahren brauchst du eine Tastatur oder ein Gamepad.'
+  hint.innerHTML = TouchControls.preferred
+    ? '<strong>Zum Fahren tippen</strong>Links wischen zum Lenken, rechts Gas und Bremse. Quer halten ist am bequemsten.'
     : '<strong>Zum Fahren hier klicken</strong>Pfeiltasten oder Gamepad · Auto, Strecke und Jahreszeit unter «Setup»';
   const close = () => hint.remove();
   hint.onclick = close;
@@ -1000,5 +1018,5 @@ function focusHint() {
   document.body.append(hint);
 }
 
-if (embedded) focusHint();
+if (embedded || TouchControls.preferred) focusHint();
 startGame(initialParams()).catch(showError);

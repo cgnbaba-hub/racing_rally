@@ -43,4 +43,8 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 
 ## Artifact
 
-`npm run artifact` legt alle Dateien für ein claude.ai-Artifact in `dist/artifact` ab. Auto, Strecke, Modus und Jahreszeit wechseln ohne Neuladen der Seite. Geprüft in einem Sandbox-Rahmen mit gesperrten externen Anfragen, darunter 22 Neustarts hintereinander. Die direkte Switch-Pro-Verbindung (WebHID) ist eingebettet gesperrt, die normale Gamepad-Schnittstelle nicht zwingend. Touch-Steuerung fehlt.
+`npm run artifact` legt alle Dateien für ein claude.ai-Artifact in `dist/artifact` ab. Auto, Strecke, Modus und Jahreszeit wechseln ohne Neuladen der Seite. Geprüft in einem Sandbox-Rahmen mit gesperrten externen Anfragen, darunter 22 Neustarts hintereinander. Die direkte Switch-Pro-Verbindung (WebHID) ist eingebettet gesperrt, die normale Gamepad-Schnittstelle nicht zwingend.
+
+## Handy
+
+`src/touch.js` blendet auf Touch-Geräten ein Lenkfeld, Gas, Bremse, Handbremse, Rückwärtsgang und Zurücksetzen ein. Tastatur oder Gamepad blenden sie wieder aus, die nächste Berührung holt sie zurück. Geprüft mit echten Mehrfinger-Ereignissen in Chromium bei 390×664, 412×839, 750×342 und 568×320 Pixeln, auch im Artifact-Rahmen. Auf einem echten iPhone oder Android-Gerät sind Bildrate, Ton und Lenkgefühl noch nicht geprüft.
