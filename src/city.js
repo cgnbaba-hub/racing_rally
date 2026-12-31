@@ -34,9 +34,8 @@ export class City {
         }
       }
     }
-    // Kesslerplatz, on Badenerstrasse heading east towards the centre.
-    this.spawn = this.segments.find((s) => s.road.id === 383292791 && s.index === 0)
-      ?? this.nearest({ x: -635, z: -46 }, true)?.segment;
+    // Bus stop Kesslerplatz (OpenStreetMap relation 1273001), heading east towards the centre.
+    this.spawn = this.nearest({ x: -700.8, z: -55.5 }, true)?.segment;
     if (!this.spawn) throw Error('No usable city roads');
   }
   nearest({ x, z }, recovery = false) {
