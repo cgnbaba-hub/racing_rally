@@ -1,3 +1,4 @@
+import { createCityWorld } from './world/cityWorld.js';
 import {
   BoxGeometry,
   Color,
@@ -57,7 +58,7 @@ export async function createView(e, t, n, season = 'winter') {
     opacity: 0.24,
     depthWrite: false,
   });
-  let d = await createWorld(i, n, season);
+  let d = await (n?.city ? createCityWorld : createWorld)(i, n, season);
   let f = (function (e) {
     let t = new InstancedMesh(
       new BoxGeometry(1, 1, 1),
@@ -269,7 +270,7 @@ export async function createView(e, t, n, season = 'winter') {
   let y = new Vector3(0, 1, 0);
   let b = new Vector3();
   let x = new Vector3();
-  let S = n ? 0.23 : 1;
+  let S = n ? 0.78 : 1;
   let C = 0;
   let w = false;
   let T = ``;

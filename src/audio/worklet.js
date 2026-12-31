@@ -1,6 +1,6 @@
 import { EngineSynth } from './engine.js';
 
-// Das Worklet wird als Text aus der Klasse erzeugt, damit es auch in der einzelnen Offline-Datei läuft.
+// Serialize the worklet so it also runs from the single-file offline build.
 const source = () => `
 const EngineSynth = ${EngineSynth.toString()};
 registerProcessor('engine', class extends AudioWorkletProcessor {

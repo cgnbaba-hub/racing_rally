@@ -1,4 +1,4 @@
-import { groundTexture } from './ground.js';
+import { groundRandom, groundTexture, roadTexture } from './ground.js';
 import {
   BoxGeometry,
   BufferGeometry,
@@ -7,6 +7,7 @@ import {
   CylinderGeometry,
   Float32BufferAttribute,
   Group,
+  IcosahedronGeometry,
   InstancedMesh,
   Mesh,
   MeshBasicMaterial,
@@ -102,6 +103,119 @@ export function addInstances(e, t, n, r) {
   e.add(i);
   return i;
 }
+const ROAD_ROUGHNESS = { dry: 0.88, wet: 0.48, gravel: 0.98, snow: 0.94, slush: 0.73, ice: 0.42 };
+
+function createRoad(scene, points, snowTexture, summer) {
+  const roadMaterials = new Map();
+  const roadMaterial = (surface) => {
+    if (!roadMaterials.has(surface)) {
+      roadMaterials.set(surface, new MeshStandardMaterial({
+        map: roadTexture(surface, !summer),
+        roughness: ROAD_ROUGHNESS[surface],
+        color: SURFACES[surface].color,
+        vertexColors: true,
+      }));
+    }
+    return roadMaterials.get(surface);
+  };
+
+  const vergeMap = summer ? groundTexture('grass') : snowTexture.clone();
+  vergeMap.wrapS = vergeMap.wrapT = MirroredRepeatWrapping;
+  vergeMap.repeat.set(1, 1);
+  const vergeMaterial = new MeshStandardMaterial({ map: vergeMap, roughness: 0.98, vertexColors: true });
+  const vergeColors = (summer
+    ? [0x8c8067, 0xbab298, 0xc8c49e, 0xe0dcb0, 0xabb283, 0x99997b, 0x959579]
+    : [0xa8a9ab, 0xbac0c5, 0xd5dde2, 0xfefcff, 0xe7eef2, 0xc3ced8, 0xa6b4c2]
+  ).map((color) => new Color(color));
+  const chunks = [];
+
+  // Split at material changes as well as spatial chunk boundaries to keep wet, icy
+  // and loose surfaces distinct without shader branches or per-frame texture uploads.
+  for (let first = 0; first < points.length - 1;) {
+    const surface = points[first].surface;
+    let last = first + 1;
+    while (last < points.length - 1 && last - first < 80 && points[last].surface === surface) last++;
+    const road = { positions: [], uvs: [], indices: [], colors: [] };
+    const verges = { positions: [], uvs: [], indices: [], colors: [] };
+
+    for (let index = first; index <= last; index++) {
+      const point = points[index];
+      const { x, y, z, width, side, distance } = point;
+      const length = index - first;
+      const sunFacing = side.z * Math.sin(distance * 0.055);
+      const longitudinalShade = 0.93 + Math.sin(distance * 0.075) * 0.029 + Math.sin(distance * 0.031) * 0.027;
+      for (const direction of [-1, 1]) {
+        const offset = direction * width / 2;
+        road.positions.push(x + offset * side.x, y, z + offset * side.z);
+        road.uvs.push((direction + 1) / 2, distance / 15);
+        const shade = longitudinalShade + direction * sunFacing * 0.016;
+        road.colors.push(shade, shade, shade);
+
+        const variation = Math.sin(distance * 0.42 + direction * 1.9) * 0.045
+          + Math.sin(distance * 0.11 + direction) * 0.065;
+        const ridge = (summer ? 0.11 : 0.32) + variation;
+        const bend = Math.sin(distance * 0.22 + direction * 1.75) * 0.19;
+        const crossSection = [
+          [-0.035, -0.02], [0.28, 0.015], [0.57 + bend * 0.5, ridge * 0.48],
+          [1.08 + bend, ridge], [2.1 + bend, ridge * 0.73],
+          [3.7, -0.19], [Math.max(4.8, 7.4 - width / 2), -1.42],
+        ];
+        crossSection.forEach(([width, height], i) => {
+          const lateral = offset + direction * width;
+          verges.positions.push(x + lateral * side.x, y + height, z + lateral * side.z);
+          verges.uvs.push(width / 4.6, distance / 8);
+          const color = vergeColors[i];
+          const shade = 0.9 + variation + 0.06 * Math.sin(distance * 0.31 + i);
+          verges.colors.push(color.r * shade, color.g * shade, color.b * shade);
+        });
+      }
+
+      if (!length) continue;
+      const row = (length - 1) * 2;
+      road.indices.push(row, row + 1, row + 2, row + 1, row + 3, row + 2);
+      for (let side = 0; side < 2; side++) {
+        for (let column = 0; column < 6; column++) {
+          const v = (length - 1) * 14 + side * 7 + column;
+          if (side === 0) {
+            verges.indices.push(v + 1, v, v + 14, v + 15, v + 1, v + 14);
+          } else {
+            verges.indices.push(v, v + 1, v + 14, v + 1, v + 15, v + 14);
+          }
+        }
+      }
+    }
+
+    const mesh = (data, material) => {
+      const geometry = makeGeometry(data.positions, data.uvs, data.indices);
+      geometry.setAttribute('color', new Float32BufferAttribute(data.colors, 3));
+      const result = new Mesh(geometry, material);
+      result.receiveShadow = true;
+      return result;
+    };
+    chunks.push({
+      from: points[first].distance,
+      to: points[last].distance,
+      surface,
+      road: mesh(road, roadMaterial(surface)),
+      verges: mesh(verges, vergeMaterial),
+    });
+    first = last;
+  }
+
+  return (distance, range, override) => {
+    for (const chunk of chunks) {
+      const { from, to, road, verges, surface } = chunk;
+      const visible = to >= distance - 100 && from <= distance + range + 90;
+      if (visible) {
+        road.material = roadMaterial(override ?? surface);
+        if (!road.parent) scene.add(road, verges);
+      } else if (road.parent) {
+        scene.remove(road, verges);
+      }
+    }
+  };
+}
+
 export async function createStageWorld(e, t, n, r, season = 'winter') {
   const summer = season === 'summer';
   let [i, a, o] = await Promise.all([
@@ -194,6 +308,11 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     };
     let f = new BoxGeometry(1, 1, 1);
     let p = new CylinderGeometry(0.5, 0.5, 1, 8);
+    const stone = new IcosahedronGeometry(0.5);
+    const stoneColors = (summer
+      ? [0x77776a, 0x9a9686, 0x9c886a, 0x7b8167]
+      : [0xb9c4cc, 0x929eaa, 0xdce0e2, 0x7d8690]
+    ).map((color) => ({ color: new Color(color) }));
     let m = {
       reflector: new MeshStandardMaterial({
         color: 15132639,
@@ -237,6 +356,18 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       gateStripe: [f, m.reflector],
       gateTop: [f, m.darkSteel],
     };
+    stoneColors.forEach((material, index) => { h[`stone${index}`] = [stone, material]; });
+    const scatter = groundRandom(7561);
+    for (let distance = i + 4; distance < a - 5; distance += 6 + scatter() * 9) {
+      const point = u(distance);
+      const side = scatter() > 0.5 ? 1 : -1;
+      const verge = l(point, side, point.width / 2 + 1.78 + scatter() * 1.5);
+      const size = 0.15 + scatter() ** 2 * (point.y > 1350 ? 0.82 : 0.56);
+      const material = Math.floor(scatter() * stoneColors.length);
+      const height = (summer ? 0.005 : 0.065) + size * 0.22;
+      c(`stone${material}`, distance, verge.x, point.y + height, verge.z,
+        size * 1.4, size * 0.79, size, scatter() * Math.PI, (scatter() - 0.5) * 0.6);
+    }
     for (let e = i + 16; e < a - 6; e += 27) {
       let t = u(e);
       for (let n of [-1, 1]) {
@@ -390,7 +521,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       roughness: 0.62,
     });
     for (let e of o) {
-      for (let t of [f, p]) {
+      for (let t of [f, p, stone]) {
         let n = [...e.batches].filter(([e]) => h[e][0] === t);
         let r = n.reduce((e, [, t]) => e + t.length, 0);
         if (!r) {
@@ -427,145 +558,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       }
     };
   })(e, t.points, t.checkpoints);
-  let c = (function (e, t, n) {
-    let r = document.createElement(`canvas`);
-    r.width = r.height = 1024;
-    let i = r.getContext(`2d`);
-    i.drawImage(n.image, 0, 0, 1024, 1024);
-    if (!summer) {
-      i.fillStyle = `rgba(68,86,107,0.19)`;
-      i.fillRect(0, 0, 1024, 1024);
-    }
-    for (let e of [340, 684]) {
-      let t = i.createLinearGradient(e - 100, 0, e + 100, 0);
-      for (let [e, n] of [
-        [0, 0],
-        [0.25, 0.1],
-        [0.33, 0.3],
-        [0.4, 0.2],
-        [0.6, 0.2],
-        [0.68, 0.28],
-        [0.8, 0.1],
-        [1, 0],
-      ]) {
-        t.addColorStop(e, summer ? `rgba(28,27,25,${n})` : `rgba(35,55,79,${n})`);
-      }
-      i.fillStyle = t;
-      i.fillRect(e - 100, 0, 200, 1024);
-    }
-    let a = i.createLinearGradient(0, 0, 1024, 0);
-    for (let [e, t] of [
-      [0, 0.36],
-      [0.1, 0.05],
-      [0.25, 0],
-      [0.75, 0],
-      [0.9, 0.05],
-      [1, 0.36],
-    ]) {
-      a.addColorStop(e, summer ? `rgba(70,62,44,${t})` : `rgba(32,66,104,${t})`);
-    }
-    i.fillStyle = a;
-    i.fillRect(0, 0, 1024, 1024);
-    let o = 71;
-    let s = () => (o = (o * 16807) % 2147483647) / 2147483647;
-    for (let e = 0; e < 10000; e++) {
-      let e = s() * 1024;
-      let t = Math.abs(Math.abs(e - 512) - 172) < 54;
-      i.fillStyle = s() > 0.5 ? `rgba(255,255,255,0.16)` : `rgba(57,75,92,0.10)`;
-      i.fillRect(e, s() * 1024, 1 + s() * 3, t ? 4 + s() * 21 : s() * 4);
-    }
-    let c = new CanvasTexture(r);
-    c.colorSpace = SRGBColorSpace;
-    c.anisotropy = 4;
-    c.wrapT = MirroredRepeatWrapping;
-    let l = new MeshStandardMaterial({
-      map: c,
-      roughness: 0.77,
-      vertexColors: true,
-    });
-    let u = summer ? groundTexture('grass') : n.clone();
-    u.wrapS = u.wrapT = MirroredRepeatWrapping;
-    u.repeat.set(1, 1);
-    let d = new MeshStandardMaterial({
-      map: u,
-      roughness: 0.96,
-      side: 2,
-    });
-    let f = [];
-    for (let t = 0; t < e.points.length - 1; t += 80) {
-      let n = [];
-      let r = [];
-      let i = [];
-      let a = [];
-      let o = [];
-      let s = [];
-      let c = [];
-      let u = e.points.slice(t, t + 80 + 1);
-      u.forEach((e, t) => {
-        let l = new Color(SURFACES[e.surface].color);
-        for (let t of [-1, 1]) {
-          let i = t * e.side.x;
-          let c = t * e.side.z;
-          let u = e.width / 2;
-          n.push(e.x + u * i, e.y, e.z + u * c);
-          r.push((t + 1) / 2, e.distance / 8);
-          a.push(l.r, l.g, l.b);
-          let d = (summer ? 0.3 : 0.45) + Math.sin(e.distance * 0.8 + t) * 0.075 + Math.sin(e.distance * 0.3) * 0.07;
-          for (let [t, n] of [
-            [-0.03, -0.015],
-            [0.32, 0.06],
-            [0.57, d],
-            [1.1, d + 0.09],
-            [2, 0.22],
-            [3.1, -0.12],
-            [3.5, -4],
-          ]) {
-            o.push(e.x + (u + t) * i, e.y + n, e.z + (u + t) * c);
-            s.push(t / 4, e.distance / 6);
-          }
-        }
-        if (!t) {
-          return;
-        }
-        let u = (t - 1) * 2;
-        i.push(u, u + 1, u + 2, u + 1, u + 3, u + 2);
-        for (let e = 0; e < 13; e++) {
-          if (e === 6) {
-            continue;
-          }
-          let n = (t - 1) * 14 + e;
-          c.push(n, n + 1, n + 14, n + 1, n + 15, n + 14);
-        }
-      });
-      let p = makeGeometry(n, r, i);
-      p.setAttribute(`color`, new Float32BufferAttribute(a, 3));
-      let m = new Mesh(p, l);
-      let h = new Mesh(makeGeometry(o, s, c), d);
-      m.receiveShadow = h.receiveShadow = true;
-      f.push({
-        center: u[Math.floor(u.length / 2)].distance,
-        road: m,
-        edges: h,
-      });
-    }
-    let p;
-    return (e, n, r) => {
-      if (p !== r) {
-        l.vertexColors = r === undefined;
-        l.color.set(r ? SURFACES[r].color : 16777215);
-        l.needsUpdate = true;
-        p = r;
-      }
-      for (let { center: r, road: i, edges: a } of f) {
-        let o = Math.abs(r - e) < n + 180;
-        if (o && !i.parent) {
-          t.add(i, a);
-        } else if (!o && i.parent) {
-          t.remove(i, a);
-        }
-      }
-    };
-  })(t, e, n);
+  const updateRoad = createRoad(e, t.points, n, summer);
   let l = new Int16Array(a);
   let { size: u, atlasSize: d } = i;
   if (l.length !== i.tiles.length * 2690) {
@@ -579,19 +572,23 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
   let h = m.data;
   let g = new Uint8Array(d ** 2);
   for (let e = 0; e < h.length; e += 4) {
-    let t = h[e] * 0.3 + h[e + 1] * 0.55 + h[e + 2] * 0.15;
-    g[e / 4] = +(t < 91 && h[e + 1] > h[e] * 0.92 && h[e + 1] > h[e + 2] * 0.98);
-    let n = h[e + 2] > h[e] * 1.25 && h[e + 1] > h[e] * 1.15 ? 155 + t * 0.35 : 146 + Math.min(99, t * 0.87);
+    const red = h[e];
+    const green = h[e + 1];
+    const blue = h[e + 2];
+    const luminance = red * 0.3 + green * 0.55 + blue * 0.15;
+    const forest = luminance < 91 && green > red * 0.92 && green > blue * 0.98;
+    g[e / 4] = +forest;
     if (summer) {
-      // Das Luftbild ist eine Sommeraufnahme und wird nur aufgehellt.
-      h[e] = 255 * (h[e] / 255) ** 0.78;
-      h[e + 1] = 255 * (h[e + 1] / 255) ** 0.76;
-      h[e + 2] = 255 * (h[e + 2] / 255) ** 0.86;
+      h[e] = 255 * (red / 255) ** 0.84;
+      h[e + 1] = 255 * (green / 255) ** 0.79;
+      h[e + 2] = 255 * (blue / 255) ** 0.92;
       continue;
     }
-    h[e] = n - 12;
-    h[e + 1] = n;
-    h[e + 2] = n + 15;
+    const water = blue > red * 1.31 && green > red * 1.12 && luminance < 120;
+    const snow = 151 + Math.min(91, luminance * 0.76) - (forest ? 27 : 0);
+    h[e] = water ? 63 + luminance * 0.26 : snow - 9;
+    h[e + 1] = water ? 84 + luminance * 0.32 : snow;
+    h[e + 2] = water ? 103 + luminance * 0.39 : snow + 12;
   }
   p.putImageData(m, 0, 0);
   o.dispose();
@@ -604,6 +601,14 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
   });
   let y = new Vector3(-24, 18, -12).normalize();
   let b = new BoxGeometry();
+  // The short sides of each mapped footprint form the gables.
+  const pitchedRoof = makeGeometry(
+    [-0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 1, 0,
+       0.5, 0, -0.5, 0.5, 0, 0.5, 0.5, 1, 0],
+    [0, 0, 0, 1, 0, 0.5, 1, 0, 1, 1, 1, 0.5],
+    [0, 1, 2, 3, 5, 4, 0, 2, 3, 2, 5, 3, 1, 4, 2, 4, 5, 2, 0, 3, 1, 3, 4, 1],
+  ).toNonIndexed();
+  pitchedRoof.computeVertexNormals();
   let x = (function () {
     let e = document.createElement(`canvas`);
     e.width = 256;
@@ -632,7 +637,8 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     });
   })();
   let S = new MeshStandardMaterial({
-    color: summer ? 0x6d5146 : 15922943,
+    color: summer ? 0x665346 : 0xe0e9f1,
+    roughness: 0.9,
   });
   r.colorSpace = SRGBColorSpace;
   let C = new PlaneGeometry();
@@ -641,7 +647,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     alphaTest: 0.43,
     side: 2,
   });
-  let budget = Infinity;
+  let budget = 2;
   let pending = false;
   let T = i.tiles.map(([n, r, a, o], s) => {
     let c = new Group();
@@ -712,9 +718,9 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       if (e < n || e >= n + u || a < r || a >= r + u) {
         continue;
       }
-      let i = 4 + Math.min(6, o * 0.28);
+      let i = 4 + Math.min(6, s * 0.36);
       E.push([e, t + i / 2 - 1.5, a, o, i + 3, s, c]);
-      D.push([e, t + i + 0.1, a, o + 0.9, 0.55, s + 0.9, c]);
+      D.push([e, t + i - 0.12, a, o + 0.85, Math.min(4.7, s * 0.29), s + 0.85, c]);
     }
     let k = t.points.filter((e) => e.x > n - 14 && e.x < n + u + 14 && e.z > r - 14 && e.z < r + u + 14);
     for (let e = 0; e < 270; e++) {
@@ -731,15 +737,25 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       ) {
         continue;
       }
-      let u = 6 + T() * 12;
-      let p = T() * Math.PI;
-      for (let e of [p, p + Math.PI / 2]) {
-        O.push([i, c + u * 0.42, s, u * 0.49, u, 1, e]);
+      const height = (4 + T() ** 0.78 * 15) * Math.min(1, (2040 - c) / 450);
+      const width = height * (0.36 + T() * 0.22);
+      const angle = T() * Math.PI;
+      for (const yaw of [angle, angle + Math.PI / 2]) {
+        O.push([i, c + height * 0.43, s, width, height, 1, yaw]);
       }
     }
     let ee = addInstances(c, C, w, O);
+    if (ee) {
+      const shade = new Color();
+      for (let instance = 0; instance < O.length; instance += 2) {
+        const light = 0.69 + T() * 0.31;
+        shade.setRGB(light, light, light * (summer ? 0.92 : 1.04));
+        ee.setColorAt(instance, shade);
+        ee.setColorAt(instance + 1, shade.multiplyScalar(0.86));
+      }
+    }
     addInstances(c, b, x, E);
-    addInstances(c, b, S, D);
+    addInstances(c, pitchedRoof, S, D);
     return (t, i) => {
       let a = Math.hypot(n + u / 2 - t.x, r + u / 2 - t.z);
       if (a >= i.distance) {
@@ -783,7 +799,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       }
       budget = 2;
       s(t, n.distance);
-      c(t, n.distance, r);
+      updateRoad(t, n.distance, r);
     }
   };
 }

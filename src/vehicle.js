@@ -176,7 +176,9 @@ export class Vehicle {
 
   reset(distance = this.distance) {
     const { spec, body } = this;
-    const pose = this.stage?.pose(clamp(distance, 3, this.stage.length - 6));
+    const pose = this.stage?.city
+      ? this.stage.pose(this.resets ? this.position : null, this.rotation)
+      : this.stage?.pose(clamp(distance, 3, this.stage.length - 6));
     this.distance = pose?.distance ?? 0;
     this.finished = false;
     this.parked = !!pose;
@@ -363,7 +365,10 @@ export class Vehicle {
     this.speed = Math.hypot(local.x, local.z);
     this.forwardSpeed = -local.z;
     this.drift = Math.atan2(local.x, Math.max(0.5, Math.abs(local.z)));
-    if (this.stage) this.followStage(input, up);
+    if (this.stage?.city) {
+      this.distance += this.speed * STEP;
+      if (up.y < 0.35 || this.position.y < -1) this.reset();
+    } else if (this.stage) this.followStage(input, up);
   }
 
   // Radlast, Schräglaufwinkel und Haftung eines Rads für diesen Physikschritt.

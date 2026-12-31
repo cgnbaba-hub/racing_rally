@@ -2,6 +2,16 @@
 
 Fahre von Kerns über Stöckalp und Melchsee-Frutt bis zum Tannensee. Der Start ohne Parameter ist in Stöckalp mit dem Toyota GR Yaris Rally2. Beim ersten Aufruf ist Winter eingestellt. Für den Porsche oder Pagani empfiehlt sich zum Einstieg **Esc → Jahreszeit → Sommer → Fahrt starten**. Bei fest gewähltem Belag vorher auf **Streckenprofil** zurückstellen.
 
+## Freies Fahren in Schlieren
+
+Wähle **Esc → Startort → Schlieren · Freies Fahren → Fahrt starten**. Du startest auf der Zürcherstrasse. Die Karte zeigt Norden oben, die Fahrtrichtung und den aktuellen Strassennamen. Du kannst frei abbiegen. **R** setzt das Auto auf eine nahe Strasse zurück. Für eine erste Fahrt auf trockenem Asphalt wähle Sommer und das Streckenprofil. Im Winter ist die Strasse nass, abseits der Fahrbahn liegt Schnee.
+
+Der rund 2,1 × 1,7 km grosse Ausschnitt basiert auf OpenStreetMap. Die Stadt ist eben, auch an Brücken und Unterführungen. Gebäude und rote Kartenränder begrenzen die Fahrt. Bäume und Laternen sind Kulisse. Die Höhen, Fassaden, das Hintergrundpanorama und die Strassenbreiten sind vereinfacht. Es gibt hier keine Zeitnahme oder vorgegebene Route.
+
+## Hörproben
+
+Öffne `Motoren.html` im ZIP für den [Vergleich der acht synthetischen Motoren](SOUND.md). Im Spiel ändert **C** neben der Kamera auch die Klangperspektive.
+
 ## Start
 
 Ein fertiges Spielpaket ganz entpacken und `Racing-Rally.html` im aktuellen Chrome oder Edge öffnen. Einmal ins Spiel klicken und den Ton einschalten. Für die Grafik braucht es WebGPU oder WebGL2. Für den optionalen [Mac-Start](packaging/Start.txt) mit lokalem Server gehören `Mac-Start.command` und die HTML-Datei in denselben Ordner. Das Skript benötigt Perl mit IO::Socket::INET und Port 8765. Der lokale Server und der direkte Dateistart verwenden getrennte Browserspeicher.
@@ -48,7 +58,7 @@ Im Setup lädt **Fahrt starten** Fahrzeug, Jahreszeit, Start und Modus neu. **We
 
 | Parameter | Werte |
 | --- | --- |
-| `start` | `kerns` ab km 0, `stockalp` ab km 12,960, `kehren` ab km 16,995, `frutt` ab km 20,697 oder `test` für den Übungsplatz |
+| `start` | `schlieren` für die Stadt, `kerns` ab km 0, `stockalp` ab km 12,960, `kehren` ab km 16,995, `frutt` ab km 20,697 oder `test` für den Übungsplatz |
 | `season` | `winter` oder `summer`. Die Wahl im Setup wird lokal gespeichert. |
 | `car` | `yaris` Rally2, `yaris1` Rally1, `s1e2` Audi Sport quattro, `deltas4` Lancia Delta S4, `impreza` Subaru WRC ’97, `stratos` Lancia Stratos HF, `gt3rs` Porsche 911 oder `huayra` Pagani |
 | `surface` | Optional fester Belag mit `dry`, `wet`, `gravel`, `slush`, `snow` oder `ice` |

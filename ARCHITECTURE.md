@@ -6,13 +6,15 @@
 2. Pro `requestAnimationFrame` liest `Input.sample()` Tastatur und Gamepad. Optional liefert `src/switchPro.js` Berichte des Nintendo-Geräts über WebHID. `src/input.js` normalisiert Achsen und Tasten. Die Pedalrampen laufen im Physiktakt. Das Setup pausiert die Simulation.
 3. `FixedClock.advance()` in `src/run.js` übernimmt höchstens 100 ms pro Bild. Es führt ganze Schritte von 1/120 s aus und behält den Rest zur Interpolation. Ein Hänger von zwei Sekunden löst damit höchstens zwölf Nachholschritte aus. Im Zeitfahren kann die simulierte Dauer von der Echtzeit abweichen.
 4. `Run.step()` startet im Zeitfahren mit dem ersten Gasbefehl. Es ruft `Vehicle.step()` auf, aktualisiert Sektoren oder Driftwertung und erfasst die Zielankunft.
-5. `src/view.js` interpoliert Position und Orientierung zwischen zwei Physikständen. Es setzt Radknoten, Kamera, Ghost, Spuren und Partikel. Das HUD wird während der Fahrt frühestens nach 32 ms erneuert. Der Ton erhält Drehzahl, Gas, Gang, Schaltunterbrechung, Tempo, Schlupf, Belag und den stärksten Aufprall des Bilds.
+5. `src/view.js` interpoliert Position und Orientierung zwischen zwei Physikständen. Es setzt Radknoten, Kamera, Ghost, Spuren und Partikel. Das HUD wird während der Fahrt frühestens nach 32 ms erneuert. Der Ton erhält Kameraperspektive, Drehzahl, Gas, Gang, Schaltunterbrechung, Tempo, Schlupf, Belag und den stärksten Aufprall des Bilds.
 
 ## Kräfte und Strecke
 
 `src/cars/specs.js` führt das Basistrio und `rallySpecs.js` zusammen. Werte unter `estimated` sind Modellannahmen. Name, Modell, Motorstimme und Fahrzeugwahl verwenden dieselbe Fahrzeug-ID. Ein GLB verändert nur die Darstellung.
 
 `src/stage.js` baut aus den Querschnitten Tangente, Seitenrichtung und Normale. Die Kontaktsuche prüft Segmente nahe der zuletzt erreichten Station, damit sie in einer Kehre nicht auf die benachbarte Strasse springt. Die Höhen der vier Kontaktpunkte bestimmen Federweg und Dämpfung. Für Kollisionen erhält Rapier ein durchgängiges Dreiecksband mit Seitenwänden. Sichtbare Geländekacheln dürfen ihre Detailstufe unabhängig davon wechseln.
+
+In Schlieren ersetzt `src/city.js` die lineare Etappe. Ein Raster von 48 m grenzt die Suche nach der nächsten Strassenkante pro Rad ein. Die Kontaktfläche ist eben. Rapier begrenzt die Fahrt mit Gebäudewänden und Randkollisionen. `src/world/cityWorld.js` kombiniert Fassaden und Strassensegmente in gemeinsamen Geometrien. `src/cityMap.js` verschiebt einen Ausschnitt der einmal gezeichneten Strassenkarte. Dieser Start ist ausschliesslich für freies Fahren vorgesehen.
 
 `src/vehicle.js` bestimmt Lenkanschlag, Gegenlenkhilfe, Drehmomentverteilung und Traktionsgrenze. Pro Tick werden Antriebsstrang und Radrotation in acht Teilschritten berechnet. `src/tyre.js` begrenzt Längs- und Seitenkraft gemeinsam im Reibungskreis. `src/surfaces.js` enthält Reibwert, Rollwiderstand, Geräusch und Partikel. `src/seasons.js` legt Streckenprofil und Reifenfaktoren fest. Ein Belag im Setup überschreibt das Profil an allen Rädern. Die gemittelten Reifenkräfte und Radlasten greifen am Kontaktpunkt an. Rapier integriert den starren Körper einmal pro Tick, einschliesslich Luftkräften und ESP-Giermoment.
 
