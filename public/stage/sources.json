@@ -1,0 +1,482 @@
+{
+  "osm": [
+    {
+      "file": "kerns.osm",
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=8.275,46.889,8.31,46.908",
+      "sha256": "47a5805dcd9616c5dc87526f63bbf2f786d15c725695075fce9eb8d16a8dc3f1",
+      "timestamp": null
+    },
+    {
+      "file": "north.osm",
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=8.268,46.860,8.317,46.890",
+      "sha256": "70390a908168cf0bd07804dc28ca872bc65e15236c367dfadc1131a0022f6834",
+      "timestamp": null
+    },
+    {
+      "file": "middle.osm",
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=8.26,46.810,8.327,46.862",
+      "sha256": "7b260923be5b1008e9421b939997a4f3de88b71d81933eb25465ca24feadabe9",
+      "timestamp": null
+    },
+    {
+      "file": "south.osm",
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=8.25,46.760,8.313,46.812",
+      "sha256": "ce3936c9c73b88c0b6a80bc0ce88664a1b3b46124418e5af0f1bcf999663dc89",
+      "timestamp": null
+    }
+  ],
+  "alti": [
+    {
+      "file": "swissalti3d_2022_2662-1180_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2662-1180/swissalti3d_2022_2662-1180_2_2056_5728.tif",
+      "sha256": "6b985c8ea9b3dcf4bbea40cfef8ec626491ae402b945c017c26363c88097e368"
+    },
+    {
+      "file": "swissalti3d_2022_2662-1181_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2662-1181/swissalti3d_2022_2662-1181_2_2056_5728.tif",
+      "sha256": "492238aaf3cb8baa4d7dc74204794966959f4596268ae27090c2ac41b1beb65e"
+    },
+    {
+      "file": "swissalti3d_2022_2662-1182_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2662-1182/swissalti3d_2022_2662-1182_2_2056_5728.tif",
+      "sha256": "277e4ac79b2b1ab0fca357bc5f34eff2bfbd49817c768c36d25d0412327b88e0"
+    },
+    {
+      "file": "swissalti3d_2025_2663-1179_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2025_2663-1179/swissalti3d_2025_2663-1179_2_2056_5728.tif",
+      "sha256": "f8b8b89549a2c19c73d8e02feab665405617c1258e4270a66e61f311106141b2"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1180_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1180/swissalti3d_2022_2663-1180_2_2056_5728.tif",
+      "sha256": "bffe27c6bdb08ff9616d988b5d037ca097dcf6190c04cebe8c2ef5c8c134a7b0"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1181_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1181/swissalti3d_2022_2663-1181_2_2056_5728.tif",
+      "sha256": "017f0e66cc386db4f5221ded1c56da6514af928f497264f6c0915850e35d4c08"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1182_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1182/swissalti3d_2022_2663-1182_2_2056_5728.tif",
+      "sha256": "9a613d4132c9f01a796024266f8737f6d7e861d38fd530a325173e9613039b43"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1183_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1183/swissalti3d_2022_2663-1183_2_2056_5728.tif",
+      "sha256": "10c8e0b8419bb51d2c0acf488064f9d2b7f70d5b9f6e080aab6193481431dfa1"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1184_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1184/swissalti3d_2022_2663-1184_2_2056_5728.tif",
+      "sha256": "e138213d5a0e800606e7bf0435a42282a0316babf9749f6a129c8eb8585e560e"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1185_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1185/swissalti3d_2022_2663-1185_2_2056_5728.tif",
+      "sha256": "8774dcaacfbc6a3d232e2439e621ca844361f3f3dbe2b97721bc55e7632f183e"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1190_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1190/swissalti3d_2022_2663-1190_2_2056_5728.tif",
+      "sha256": "1bc53318fc252ee8e5fd21e2d229af8128bea6233a3b023ec00906fefb32a6c2"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1191_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1191/swissalti3d_2022_2663-1191_2_2056_5728.tif",
+      "sha256": "c9df4f73b651be0d90c3395cb31f34f4603e6a71e75199b7f8145bb638f454ae"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1192_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1192/swissalti3d_2022_2663-1192_2_2056_5728.tif",
+      "sha256": "e44b8a62e5008ce38df2b1b852875772cfb4d231376403d1981be22a20f54e35"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1193_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1193/swissalti3d_2022_2663-1193_2_2056_5728.tif",
+      "sha256": "85037ee3f9af4e4a5bbb8c4c91ea41b1215eaf3b35e0121e8bbda3042f6453a6"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1194_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1194/swissalti3d_2022_2663-1194_2_2056_5728.tif",
+      "sha256": "b5b795747b9b151414da69fe798ba07ffafdd139e89861eb3a270a3c4015408d"
+    },
+    {
+      "file": "swissalti3d_2022_2663-1195_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2663-1195/swissalti3d_2022_2663-1195_2_2056_5728.tif",
+      "sha256": "577c84bfcbf95dcbd72c0c6db1e22e0fdbc6cf18d0111f9924cef805aa84d513"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1179_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1179/swissalti3d_2022_2664-1179_2_2056_5728.tif",
+      "sha256": "6b8ed05caa98c9cae1cc4010475af96454242f01815a6574edf4eb7b2f67c4cc"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1180_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1180/swissalti3d_2022_2664-1180_2_2056_5728.tif",
+      "sha256": "6e64d5c72e4590b6e5056c10f76b4e9032dff0708be66661038115d83cbe5e69"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1181_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1181/swissalti3d_2022_2664-1181_2_2056_5728.tif",
+      "sha256": "45efeea48f0ba5ed7069f383b5e378069fb8d3a3938b66ab2081281878132166"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1182_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1182/swissalti3d_2022_2664-1182_2_2056_5728.tif",
+      "sha256": "e75bebfc44fadb268f9583d871415ea0215ff58b24177391c0eb4f720ad461d4"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1183_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1183/swissalti3d_2022_2664-1183_2_2056_5728.tif",
+      "sha256": "839bb3212654d0e8fa8743c0f453bb48f1d93a2f63663dd8053bbca24994b0cb"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1184_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1184/swissalti3d_2022_2664-1184_2_2056_5728.tif",
+      "sha256": "75545d393d64f9235c04564614c266b651ad2c01c0ead9288da42a0882dd99c2"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1185_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1185/swissalti3d_2022_2664-1185_2_2056_5728.tif",
+      "sha256": "83e13e732dc318367553471e691a2e70ce9d0c9c44818439973ad5efe66c2849"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1186_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1186/swissalti3d_2022_2664-1186_2_2056_5728.tif",
+      "sha256": "18eca0062fb67624d5b17a818802f907c82a2754989f16932eb179cb8968f33b"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1187_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1187/swissalti3d_2022_2664-1187_2_2056_5728.tif",
+      "sha256": "1cd47cc6f9a70a0c61f5f9c12c8e42fabae11a8b5d53debf97c559b205bf2619"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1188_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1188/swissalti3d_2022_2664-1188_2_2056_5728.tif",
+      "sha256": "bca30ddc034a4b1b8744ded6ef16b80c3a0e7780f5c7ebe4da0bc0b6e95b0f0b"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1189_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1189/swissalti3d_2022_2664-1189_2_2056_5728.tif",
+      "sha256": "c1406574e1c8964779cd4deafa829bb415b89c815595f116469b2a81bd40dfda"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1190_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1190/swissalti3d_2022_2664-1190_2_2056_5728.tif",
+      "sha256": "38d9be568684ecc14e98b8c94b5df76a0bd36c2f27c7eb491148cdbe07e4123b"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1191_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1191/swissalti3d_2022_2664-1191_2_2056_5728.tif",
+      "sha256": "a05768610187f2b5c04c68836094cff37acbf0f9fd36bc96509cf3fa02268960"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1192_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1192/swissalti3d_2022_2664-1192_2_2056_5728.tif",
+      "sha256": "6581f00ac7a09fa4e42bbe990c6ea0f9ac25b24948c6a5dca1f6a9a8ee63ba1f"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1193_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1193/swissalti3d_2022_2664-1193_2_2056_5728.tif",
+      "sha256": "aeedacb31482711f630866432aca1f8a3cf78cc8d21d0f1cbef4b8ed7518be5b"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1194_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1194/swissalti3d_2022_2664-1194_2_2056_5728.tif",
+      "sha256": "4244e8610968dba86999218db3b1f1048415147bb0d24449c4adb52f2a1ccbff"
+    },
+    {
+      "file": "swissalti3d_2022_2664-1195_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2664-1195/swissalti3d_2022_2664-1195_2_2056_5728.tif",
+      "sha256": "f519018a38b2a21efae124127c39673bcb1335cd1286c7b7ec4892761a4fd1ce"
+    },
+    {
+      "file": "swissalti3d_2025_2665-1179_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2025_2665-1179/swissalti3d_2025_2665-1179_2_2056_5728.tif",
+      "sha256": "8b74fa29b50a3906c4caaf589a3069e474c1107903394f5a49b8c5a4a90b7d82"
+    },
+    {
+      "file": "swissalti3d_2022_2665-1180_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2665-1180/swissalti3d_2022_2665-1180_2_2056_5728.tif",
+      "sha256": "3bd0221f30209bf6e63ba7595dab165026b69dccce8b5ed10b3a07822f859e90"
+    },
+    {
+      "file": "swissalti3d_2022_2665-1181_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2665-1181/swissalti3d_2022_2665-1181_2_2056_5728.tif",
+      "sha256": "7fa4a213ac9e28796a35f67b8e694253e4e6c70e8eb38889fa615bdc6c6c5d37"
+    },
+    {
+      "file": "swissalti3d_2022_2665-1185_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2665-1185/swissalti3d_2022_2665-1185_2_2056_5728.tif",
+      "sha256": "b53d9e536299e94af99c896984ffe4db9ad76c3bc650ec465e6274aaad562bae"
+    },
+    {
+      "file": "swissalti3d_2022_2665-1186_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2665-1186/swissalti3d_2022_2665-1186_2_2056_5728.tif",
+      "sha256": "133dfb6d062efb6212eace84f390febde7b219b8fc2214363c95fed23cbb7565"
+    },
+    {
+      "file": "swissalti3d_2022_2665-1187_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2665-1187/swissalti3d_2022_2665-1187_2_2056_5728.tif",
+      "sha256": "8f025baff0cfb58d6b00752b00dbb0b118ec16851f015865673cf5607651959e"
+    },
+    {
+      "file": "swissalti3d_2022_2665-1188_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2665-1188/swissalti3d_2022_2665-1188_2_2056_5728.tif",
+      "sha256": "aa7ada6d1aebe7bfb6b46d880223c7e7039c3440be5a20008fe92fc8aa36ba3c"
+    },
+    {
+      "file": "swissalti3d_2022_2665-1189_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2665-1189/swissalti3d_2022_2665-1189_2_2056_5728.tif",
+      "sha256": "5c5ad351d1b1d195bb49f51f34a4c814166dc546aab6774abfa5d3357408c6b9"
+    },
+    {
+      "file": "swissalti3d_2022_2665-1190_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2665-1190/swissalti3d_2022_2665-1190_2_2056_5728.tif",
+      "sha256": "10b71bbf5a19614a55254b85b61f7beaa792173cc0a5437c0f3da4f25b4171f7"
+    },
+    {
+      "file": "swissalti3d_2025_2666-1179_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2025_2666-1179/swissalti3d_2025_2666-1179_2_2056_5728.tif",
+      "sha256": "2155b05b96f22ffcfe4d76c4ad34b6b8a55e97fa4c5534ce7aef3770d1dddad7"
+    },
+    {
+      "file": "swissalti3d_2025_2666-1180_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2025_2666-1180/swissalti3d_2025_2666-1180_2_2056_5728.tif",
+      "sha256": "dca4dc836019cd0849644a8cb16ac01a3e5515030d2aea75c030ac5afdafd2f8"
+    },
+    {
+      "file": "swissalti3d_2022_2666-1181_2_2056_5728.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2022_2666-1181/swissalti3d_2022_2666-1181_2_2056_5728.tif",
+      "sha256": "0ce1d37edac93b8a6f26f4ebba26a90ec22e9d35ac7f420f1eccfba363a206ec"
+    }
+  ],
+  "photo": [
+    {
+      "file": "swissimage-dop10_2024_2662-1180_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2662-1180/swissimage-dop10_2024_2662-1180_2_2056.tif",
+      "sha256": "0785057ad5b6ac04c7a407f166d559f34abd6f70c633331e3a2dbaa9e4c99381"
+    },
+    {
+      "file": "swissimage-dop10_2024_2662-1181_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2662-1181/swissimage-dop10_2024_2662-1181_2_2056.tif",
+      "sha256": "017f7d3fde552c4897f9e346ee40a090aae7b03b276e2ebea3e1b8dcac6546f9"
+    },
+    {
+      "file": "swissimage-dop10_2021_2662-1182_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2662-1182/swissimage-dop10_2021_2662-1182_2_2056.tif",
+      "sha256": "6ee06e7b0e3b56f71e5e1ac512c98790389775a32ca08de8d051be388d6c247a"
+    },
+    {
+      "file": "swissimage-dop10_2021_2663-1179_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2663-1179/swissimage-dop10_2021_2663-1179_2_2056.tif",
+      "sha256": "2c6b507f04ab43f2cf5fc6b37bc2ebfad3152df00b0adafe0a7ffd664dc225db"
+    },
+    {
+      "file": "swissimage-dop10_2024_2663-1180_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2663-1180/swissimage-dop10_2024_2663-1180_2_2056.tif",
+      "sha256": "32cfebb8ee344f372ba41928e5e1f99c54c71d81beaa3c632a33447d8a5797e1"
+    },
+    {
+      "file": "swissimage-dop10_2024_2663-1181_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2663-1181/swissimage-dop10_2024_2663-1181_2_2056.tif",
+      "sha256": "a980f6ae034ba4d794b28b398321572b68cb5021df84a5a4280fe12ac0106ea5"
+    },
+    {
+      "file": "swissimage-dop10_2021_2663-1182_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2663-1182/swissimage-dop10_2021_2663-1182_2_2056.tif",
+      "sha256": "5344a28c90045ec9aa7c8809c9154e2b6f0522eb199a773994d05c8871e73227"
+    },
+    {
+      "file": "swissimage-dop10_2021_2663-1183_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2663-1183/swissimage-dop10_2021_2663-1183_2_2056.tif",
+      "sha256": "2a8d40ca704a396c97aaee6dbaec3bda255e5863b493eeef6a62d277d0936175"
+    },
+    {
+      "file": "swissimage-dop10_2021_2663-1184_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2663-1184/swissimage-dop10_2021_2663-1184_2_2056.tif",
+      "sha256": "d1ffc0fce65b0b44b216a9e0189568cafae50a658c1dd3bf87a56c8f89d5e34f"
+    },
+    {
+      "file": "swissimage-dop10_2021_2663-1185_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2663-1185/swissimage-dop10_2021_2663-1185_2_2056.tif",
+      "sha256": "4050aea387a2065ecb98c1122c104ae52451b21c3c60a642a9f662a63c0b1eff"
+    },
+    {
+      "file": "swissimage-dop10_2024_2663-1190_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2663-1190/swissimage-dop10_2024_2663-1190_2_2056.tif",
+      "sha256": "d23c04aeecb8ef2e2f46350330ad37c824c11d721d3e233f671fafcf0a44e734"
+    },
+    {
+      "file": "swissimage-dop10_2024_2663-1191_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2663-1191/swissimage-dop10_2024_2663-1191_2_2056.tif",
+      "sha256": "3cce95c55c1e08a2e5602aea402e24338cd657c357c1470f890d0961877587d8"
+    },
+    {
+      "file": "swissimage-dop10_2024_2663-1192_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2663-1192/swissimage-dop10_2024_2663-1192_2_2056.tif",
+      "sha256": "6476a2a56a0b5cd5cea12813ca44a31ddc527c11fdfd03139bc76eb91f7b0232"
+    },
+    {
+      "file": "swissimage-dop10_2024_2663-1193_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2663-1193/swissimage-dop10_2024_2663-1193_2_2056.tif",
+      "sha256": "7dac41fd6893b9134cdc6a87931baeb71888f3fe45ed3b5b4575cc046c200840"
+    },
+    {
+      "file": "swissimage-dop10_2024_2663-1194_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2663-1194/swissimage-dop10_2024_2663-1194_2_2056.tif",
+      "sha256": "0d31cd346a81498230e00d1cec3f7df07b5400d86219cfff4c127f4d75b67dea"
+    },
+    {
+      "file": "swissimage-dop10_2024_2663-1195_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2663-1195/swissimage-dop10_2024_2663-1195_2_2056.tif",
+      "sha256": "b662a562d7ebc8115d2bd52810fad1b7ed1ef162ac1a08c7df164907fc593ad1"
+    },
+    {
+      "file": "swissimage-dop10_2021_2664-1179_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2664-1179/swissimage-dop10_2021_2664-1179_2_2056.tif",
+      "sha256": "ff9c941a95707bbf1582bf2c9d2544717ac926ff625a52a88ab6d3f5a327e0d3"
+    },
+    {
+      "file": "swissimage-dop10_2024_2664-1180_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2664-1180/swissimage-dop10_2024_2664-1180_2_2056.tif",
+      "sha256": "92b5657309ff93643feb9dde833cf97127a28a998e9a82314621df883874463d"
+    },
+    {
+      "file": "swissimage-dop10_2024_2664-1181_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2664-1181/swissimage-dop10_2024_2664-1181_2_2056.tif",
+      "sha256": "b33775265d9c6df6ff8eda97560e3060474e308f3b3f522deeb6436beef2047f"
+    },
+    {
+      "file": "swissimage-dop10_2021_2664-1182_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2664-1182/swissimage-dop10_2021_2664-1182_2_2056.tif",
+      "sha256": "c9cc81dc965e779672636c4b0afb184bee26228a11ee620ea85d260382e53f4e"
+    },
+    {
+      "file": "swissimage-dop10_2021_2664-1183_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2664-1183/swissimage-dop10_2021_2664-1183_2_2056.tif",
+      "sha256": "604ec94e39d6963f552ac6e72625ef3defb8cb2d2577f1bd60d9644bff6ecdcb"
+    },
+    {
+      "file": "swissimage-dop10_2021_2664-1184_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2664-1184/swissimage-dop10_2021_2664-1184_2_2056.tif",
+      "sha256": "620d423d11ba0d4ac781e8bb11ce639eef2b054bc3d0531ed07d20cd071e2dd5"
+    },
+    {
+      "file": "swissimage-dop10_2021_2664-1185_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2664-1185/swissimage-dop10_2021_2664-1185_2_2056.tif",
+      "sha256": "ccf02f78c7a28b84688aa9a54dde310b7b89626b6d341b7792588662e616b5de"
+    },
+    {
+      "file": "swissimage-dop10_2021_2664-1186_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2664-1186/swissimage-dop10_2021_2664-1186_2_2056.tif",
+      "sha256": "85bcf109db4f76113dfd2b866183a3e222983b9d1125fc76177e762dfad4905a"
+    },
+    {
+      "file": "swissimage-dop10_2021_2664-1187_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2664-1187/swissimage-dop10_2021_2664-1187_2_2056.tif",
+      "sha256": "b6ec1d9bcbd12f21d9f00b6ffe01da6597ab3a7820e92a74852dff4cd2a60002"
+    },
+    {
+      "file": "swissimage-dop10_2021_2664-1188_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2664-1188/swissimage-dop10_2021_2664-1188_2_2056.tif",
+      "sha256": "3e1b5e826f4472ce2f967d36a7140ed902222dfb0933ae24abef4542d65769cc"
+    },
+    {
+      "file": "swissimage-dop10_2024_2664-1189_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2664-1189/swissimage-dop10_2024_2664-1189_2_2056.tif",
+      "sha256": "6df5a1a8fa4a588da8ddab79f3fe8026df0e6e0e9f5ec1c48bd8f5a62abe984f"
+    },
+    {
+      "file": "swissimage-dop10_2024_2664-1190_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2664-1190/swissimage-dop10_2024_2664-1190_2_2056.tif",
+      "sha256": "2a6c7680938f881b3ca2ff43bd7d502299eebbf351d0c526c98208532280ad93"
+    },
+    {
+      "file": "swissimage-dop10_2024_2664-1191_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2664-1191/swissimage-dop10_2024_2664-1191_2_2056.tif",
+      "sha256": "8f19e531651c4f1d5435281d38b4be40b626f005b2227c2f0c7e198ed52f04ea"
+    },
+    {
+      "file": "swissimage-dop10_2024_2664-1192_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2664-1192/swissimage-dop10_2024_2664-1192_2_2056.tif",
+      "sha256": "536b6aa59bce0b75d2f8d3a47d5f47ed9458de27be6a49c6a2267564695be519"
+    },
+    {
+      "file": "swissimage-dop10_2024_2664-1193_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2664-1193/swissimage-dop10_2024_2664-1193_2_2056.tif",
+      "sha256": "8b40d104dfa3a4270a2fef03a09782aa7ce4b5e2c11790e3e9cebddea9ea502d"
+    },
+    {
+      "file": "swissimage-dop10_2024_2664-1194_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2664-1194/swissimage-dop10_2024_2664-1194_2_2056.tif",
+      "sha256": "07e498606aec6bacde635413181b522ea6961730d1ecd7cc692984d5d37110bd"
+    },
+    {
+      "file": "swissimage-dop10_2024_2664-1195_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2664-1195/swissimage-dop10_2024_2664-1195_2_2056.tif",
+      "sha256": "7eafdc696a2657645dfabf4483beeb7588888130df1eb926ca189e3499877584"
+    },
+    {
+      "file": "swissimage-dop10_2021_2665-1179_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2665-1179/swissimage-dop10_2021_2665-1179_2_2056.tif",
+      "sha256": "87889b88b2749dc1733251bca7d709081333329879f1d99b88f3a2bede597597"
+    },
+    {
+      "file": "swissimage-dop10_2024_2665-1180_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2665-1180/swissimage-dop10_2024_2665-1180_2_2056.tif",
+      "sha256": "1e965d75a2442d68174c96c62cc360b8854df17ebf3485590fcc87510abb81bf"
+    },
+    {
+      "file": "swissimage-dop10_2024_2665-1181_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2665-1181/swissimage-dop10_2024_2665-1181_2_2056.tif",
+      "sha256": "f7b1bff24408a273da43dece7aaba2ae323f5d69b66d92409d0a2cda75b69141"
+    },
+    {
+      "file": "swissimage-dop10_2021_2665-1185_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2665-1185/swissimage-dop10_2021_2665-1185_2_2056.tif",
+      "sha256": "ce79171737d9c4bfe960d628e669ead07fe44e90528f2b54faaf06cb4426e5f3"
+    },
+    {
+      "file": "swissimage-dop10_2021_2665-1186_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2665-1186/swissimage-dop10_2021_2665-1186_2_2056.tif",
+      "sha256": "d1ca95856da1c9c76cd96d95627d847b3e89e0458bb64037410d6ca1a6de67f1"
+    },
+    {
+      "file": "swissimage-dop10_2021_2665-1187_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2665-1187/swissimage-dop10_2021_2665-1187_2_2056.tif",
+      "sha256": "4472a136a9988a45d245ea7d4a87ffce11155af943769c472cae98eaa253e0d6"
+    },
+    {
+      "file": "swissimage-dop10_2021_2665-1188_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2665-1188/swissimage-dop10_2021_2665-1188_2_2056.tif",
+      "sha256": "d5f6be92300c16a0e8ac0e6868f65be2a94dd16a92ca3b1f569fb8cc743f10e6"
+    },
+    {
+      "file": "swissimage-dop10_2024_2665-1189_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2665-1189/swissimage-dop10_2024_2665-1189_2_2056.tif",
+      "sha256": "e2d469e4f534c2ed491bb16ed98e54401842ba4ac080f9f9620a0243547e362d"
+    },
+    {
+      "file": "swissimage-dop10_2024_2665-1190_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2024_2665-1190/swissimage-dop10_2024_2665-1190_2_2056.tif",
+      "sha256": "4723dff421aeb80a90fb3e57096eaebf5f6940d0680d6febb4f5d428e60c1a09"
+    },
+    {
+      "file": "swissimage-dop10_2021_2666-1179_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2666-1179/swissimage-dop10_2021_2666-1179_2_2056.tif",
+      "sha256": "fdaa0776008ea0c1acb753dd1b1c2b72c30c04579a67ec3913eb9b56dda5d0b3"
+    },
+    {
+      "file": "swissimage-dop10_2021_2666-1180_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2666-1180/swissimage-dop10_2021_2666-1180_2_2056.tif",
+      "sha256": "a508ad9283e7b8b2a3cc33bf022a75ac815fb6fcaffad12431d39d7173cdb49f"
+    },
+    {
+      "file": "swissimage-dop10_2021_2666-1181_2_2056.tif",
+      "url": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2021_2666-1181/swissimage-dop10_2021_2666-1181_2_2056.tif",
+      "sha256": "dec7e597cb7567b450f94cdf5c88bb3b11217b4f9bd047464899259400639481"
+    }
+  ]
+}

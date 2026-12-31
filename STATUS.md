@@ -2,7 +2,13 @@
 
 ## Herkunft des Codes
 
-Der ursprüngliche Quellcode lag nicht vor. Er wurde aus der fertigen `Racing-Rally.html` zurückgewonnen. `main.js`, `view.js`, `run.js`, `world/world.js`, `world/stageWorld.js` und `cars/models.js` tragen deshalb noch kurze, maschinell erzeugte Variablennamen. Physik, Strecke, Eingabe, Grafikautomatik und Klang sind neu geschrieben.
+Für die Rekonstruktion lag der ursprüngliche TypeScript-Quellcode damals nicht vor. Er wurde aus der fertigen `Racing-Rally.html` zurückgewonnen. `main.js`, `view.js`, `run.js`, `world/world.js`, `world/stageWorld.js` und `cars/models.js` tragen deshalb noch kurze, maschinell erzeugte Variablennamen. Physik, Strecke, Eingabe, Grafikautomatik und Klang sind neu geschrieben.
+
+## Übergabe des ursprünglichen Projekts
+
+Der frühere TypeScript-Stand ist wieder verfügbar. Die aktive Version bleibt das rekonstruierte JavaScript-Projekt mit den nachfolgenden Erweiterungen. Das ursprüngliche [Quellenverzeichnis](public/stage/sources.json), die [Geodaten-Pipeline](tools/README.md) und die Prüfungen der Streckendaten sind wieder im Projekt. Der frühere automatische Fahrer wurde für die aktuelle Physik und beide Jahreszeiten angepasst.
+
+[Architektur](ARCHITECTURE.md) · [Entscheidungen](DECISIONS.md) · [Arbeitspakete und GitHub-Ablauf](ARBEITSPAKETE.md) · [Fahrplan und Prüfergebnisse](ROADMAP.md)
 
 ## Erledigt
 

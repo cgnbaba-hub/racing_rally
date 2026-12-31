@@ -1,32 +1,74 @@
 # Racing Rally · Melchsee-Frutt
 
-Rallye im Browser auf der Strecke Kerns – Stöckalp – Melchsee-Frutt – Tannensee, im Winter und im Sommer. Three.js (WebGPU, sonst WebGL2) und Rapier, reines JavaScript.
+Fahre von Kerns über Stöckalp und Melchsee-Frutt bis zum Tannensee. Der Start ohne Parameter ist in Stöckalp mit dem Toyota GR Yaris Rally2. Beim ersten Aufruf ist Winter eingestellt. Für den Porsche oder Pagani empfiehlt sich zum Einstieg **Esc → Jahreszeit → Sommer → Fahrt starten**. Bei fest gewähltem Belag vorher auf **Streckenprofil** zurückstellen.
 
-```bash
-npm install
-npm run dev       # Entwicklung
-npm test          # Physik, Eingabe, Klang, Grafikautomatik
-npm run offline   # dist/offline/Racing-Rally.html, läuft per Doppelklick ohne Server
+## Start
+
+Ein fertiges Spielpaket ganz entpacken und `Racing-Rally.html` im aktuellen Chrome oder Edge öffnen. Einmal ins Spiel klicken und den Ton einschalten. Für die Grafik braucht es WebGPU oder WebGL2. Für den optionalen [Mac-Start](packaging/Start.txt) mit lokalem Server gehören `Mac-Start.command` und die HTML-Datei in denselben Ordner. Das Skript benötigt Perl mit IO::Socket::INET und Port 8765. Der lokale Server und der direkte Dateistart verwenden getrennte Browserspeicher.
+
+Für die Entwicklung empfehlen wir Node.js 24 mit npm. Die aktive Spielversion verwendet JavaScript, Vite, Three.js und Rapier.
+
+```sh
+npm ci
+npm run dev
 ```
 
-## Aufbau
+Öffne die von Vite angezeigte Adresse. Für Tests und die Weitergabe des Spiels gibt es folgende Befehle.
 
-| Pfad | Inhalt |
+| Befehl | Ergebnis |
 | --- | --- |
-| `src/vehicle.js`, `src/tyre.js` | Fahrphysik mit 120 Schritten pro Sekunde, Antrieb, Fahrhilfen, Reifenmodell |
-| `src/stage.js`, `src/seasons.js` | Strecke, Beläge und Reifen je Jahreszeit |
-| `src/input.js`, `src/switchPro.js` | Tastatur, Gamepad, Einlernen der Lenkung, direkter Zugriff auf den Switch Pro |
-| `src/audio/` | Motorklang: `engine.js` rechnet, `voices.js` beschreibt die Motoren |
-| `src/cars/` | Fahrzeugdaten und Modelle |
-| `src/world/`, `src/view.js` | Landschaft, Kamera, Effekte |
-| `src/quality.js`, `src/stalls.js` | Grafikstufen, Protokoll der Hänger |
-| `scripts/` | Offline-Datei, Hörproben, Hänger-Messung, Sommertexturen |
+| `npm test` | Automatische Tests ohne Grafik |
+| `npm run build` | Browser-Build in `dist/` |
+| `npm run offline` | Neuer Build samt `dist/offline/Racing-Rally.html`, Mac-Starter und Hinweisen |
+| `node tools/drive.mjs 0 yaris winter` | Prüffahrt der ganzen Etappe mit Zeitnahme und Ghost |
+| `node scripts/render-sounds.mjs --check` | Motorpegel und Frequenzanteile aller acht Fahrzeuge |
 
-Adressparameter: `season` (winter, summer), `car`, `start`, `mode`, `surface`, `debug`.
+Der nächste Build leert `dist/`. Sichere eigene Exporte vorher. Die [Geodaten-Pipeline](tools/README.md) wird nur für neue Streckendaten gebraucht.
 
-## Eigene Aufnahmen und Modelle
+## Steuerung
 
-- `assets/audio/<Fahrzeug>/load_1000.wav` bis `load_8000.wav` und `coast_1000.wav` bis `coast_8000.wav` ersetzen die Synthese. Es braucht je mindestens eine Datei, saubere Schleifen bei konstanter Drehzahl.
-- `assets/vehicles/<Fahrzeug>/model.glb` ersetzt das eingebaute Modell.
+| Aktion | Tastatur | Switch Pro mit Standardbelegung |
+| --- | --- | --- |
+| Gas / Bremse | ↑ / ↓ oder W / S | ZR / ZL |
+| Lenken | ← / → oder A / D | Stick horizontal oder Steuerkreuz |
+| Handbremse | Leertaste | B |
+| Vorwärts / rückwärts unter 1 m/s | X | L |
+| Kamera wechseln | C | A |
+| Zurücksetzen | R | Y |
+| Telemetrie | T | X |
+| Setup und Pause | Esc | + |
 
-Stand der Arbeit und offene Punkte: [STATUS.md](STATUS.md). Quellen und Rechte: [ATTRIBUTION.md](ATTRIBUTION.md).
+Die Pfeiltasten bleiben immer verfügbar. Die Gamepad-Belegung hängt vom Browser ab. Beim **Nintendo Switch Pro Controller** zuerst in macOS per Bluetooth koppeln, dann im aktiven Spielfenster ZR drücken. Unter **Controller prüfen** den grünen Punkt und die Rohwerte beobachten. Bei falscher Lenkung **Lenkung einlernen** wählen, den Stick loslassen und nacheinander ganz links und rechts halten. Die Kalibrierung gilt für das gespeicherte Eingabeprofil. Nach Gerätewechsel bei Bedarf erneut einlernen. Falls keine Achse reagiert, bietet **Switch Pro direkt verbinden** in unterstützten Browsern die Geräteauswahl über WebHID. Separate Pedalachsen beim Switch Pro leer lassen.
+
+**T** zeigt pro Rad Belag, Schlupf, Schräglaufwinkel, Kräfte und Radlast. Bei Hängern sind Backend, Grafikstufe, FPS, Auflösung, Kilometer und die Dauer des letzten Hängers hilfreich. Die Zuordnung zu Spiel oder Browser/Grafik ist eine Schätzung. Für Vergleichsfahrten zuerst Automatisch und dann Low wählen.
+
+## Strecke und Modi
+
+Im Setup lädt **Fahrt starten** Fahrzeug, Jahreszeit, Start und Modus neu. **Weiterfahren** setzt die bisherige Fahrt fort. Die folgenden Parameter lassen sich an die Spieladresse anhängen, etwa `?start=stockalp&season=summer&car=gt3rs&mode=drift`.
+
+| Parameter | Werte |
+| --- | --- |
+| `start` | `kerns` ab km 0, `stockalp` ab km 12,960, `kehren` ab km 16,995, `frutt` ab km 20,697 oder `test` für den Übungsplatz |
+| `season` | `winter` oder `summer`. Die Wahl im Setup wird lokal gespeichert. |
+| `car` | `yaris` Rally2, `yaris1` Rally1, `s1e2` Audi Sport quattro, `deltas4` Lancia Delta S4, `impreza` Subaru WRC ’97, `stratos` Lancia Stratos HF, `gt3rs` Porsche 911 oder `huayra` Pagani |
+| `surface` | Optional fester Belag mit `dry`, `wet`, `gravel`, `slush`, `snow` oder `ice` |
+| `mode` | `free` freies Fahren, `time` Zeitfahren, `drift` Punkte sammeln |
+
+- **Zeitfahren** startet beim Gasgeben. Mit `?start=test&mode=time` den 400-m-Sprint fahren, dann mit R neu starten und langsamer fahren, um den Ghost zu sehen. Auf der Etappe setzt R im Zeitfahren zum gewählten Start zurück. Die Uhr zählt Simulationszeit.
+- **Drift** zählt ab 18 km/h und 10–70° Driftwinkel bei ausreichender Vorwärtsbewegung. Die Kombo erhöht sich alle zwei Sekunden bis ×5. Eine Kollision oder mehr als 0,75 Sekunden Unterbrechung beendet sie.
+- **Freies Fahren** hat keine Uhr. R setzt auf der Strecke zur Fahrbahnmitte zurück. Die Kameras sind Verfolger, Motorhaube und Cockpit.
+
+Die Etappe ist 24,054 km lang. Die einspurige Fruttstrasse ist im Spiel auf rund 4,5 m ausgelegt. Breite, Beläge und der für die Rallye verbreiterte Weg ab Melchsee-Frutt sind Annahmen. Die Szene sagt nichts über reale Freigaben oder Strassenzustände aus.
+
+## Eigene Modelle und Aufnahmen
+
+Ersetze `<id>` durch den Wert aus der Fahrzeugtabelle. Dateien vor dem Build ablegen und den Entwicklungsserver neu starten. Nur eigene oder lizenzierte Medien verwenden. Die lokalen Medienordner sind von Git ausgeschlossen.
+
+- **Modell** unter `assets/vehicles/<id>/model.glb`. Einheiten in Metern, +Y oben, −Z vorwärts, +X rechts. Ursprung auf dem Boden mittig zwischen den Achsen. Genau fünf direkte Szenenkinder mit Geometrie anlegen, `Body`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`. Radknoten mit neutraler Rotation und Skalierung 1, Pivot im Nabenzentrum. Räder drehen um X und lenken um Y. Die Prüfung erlaubt 9 cm Abstand von der Sollposition aus halber Spurweite, Radradius und halbem Radstand. Maximal 150.000 Dreiecke insgesamt, eingebettete Texturen bis 2048 × 2048 Pixel. Bei fehlendem oder ungültigem GLB bleibt ein prozeduraler Platzhalter.
+- **Motorklang** unter `assets/audio/<id>/load_1000.wav` bis `load_8000.wav` für Last und `coast_1000.wav` bis `coast_8000.wav` für Schub. Drehzahlstufen in 1000er-Schritten, nahtlos bei konstanter Drehzahl. Mindestens eine verwendbare Datei pro Lastzustand ist erforderlich. Der mitgelieferte Klang ist ein synthetischer Platzhalter. `node scripts/render-sounds.mjs` erzeugt Hörproben der Synthese unter `dist/sounds/`.
+
+Bei eigenen WAVs und GLBs den Offline-Export ohne Netzwerk testen. Vite kann grössere Dateien separat ausgeben. Der Einzeldatei-Export bettet das Streckenpaket und die Testtexturen ein, er sammelt separate Medien aus `dist/assets/` nicht nachträglich ein.
+
+## Projektunterlagen
+
+[Stand](STATUS.md) · [Architektur](ARCHITECTURE.md) · [Entscheidungen](DECISIONS.md) · [Arbeitspakete und GitHub-Ablauf](ARBEITSPAKETE.md) · [Roadmap](ROADMAP.md) · [Quellen und Rechte](ATTRIBUTION.md)

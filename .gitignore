@@ -2,3 +2,10 @@ node_modules/
 dist/
 *.local
 .DS_Store
+
+# Offline source data, generated caches and private media
+tools/raw/
+__pycache__/
+assets/vehicles/
+assets/audio/
+.env*
