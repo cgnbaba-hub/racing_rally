@@ -9,7 +9,7 @@ const MIME = {
   '.webp': 'image/webp',
 };
 const assets = {};
-for (const folder of ['stage', 'test'])
+for (const folder of ['engines', 'stage', 'test'])
   for (const name of readdirSync(join('public', folder)))
     assets[`/${folder}/${name}`] =
       `data:${MIME[extname(name)]};base64,` + readFileSync(join('public', folder, name)).toString('base64');

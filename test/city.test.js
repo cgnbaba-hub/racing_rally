@@ -14,7 +14,7 @@ test('Schlieren has a paved launch, side streets, off-road grip and building col
     const car = new Vehicle(stage, 0, 'yaris', season);
     const run = new Run('free', car);
     const start = car.position.clone();
-    assert.equal(stage.contact(start).street, 'Zürcherstrasse');
+    assert.equal(stage.contact(start).street, 'Badenerstrasse');
     assert.equal(car.surface, season === 'summer' ? 'dry' : 'wet');
     assert.ok(stage.segments.some((s) => s.road.name === 'Badenerstrasse'));
     assert.equal(stage.contact({x: 1049, z: 849}).surface, season === 'summer' ? 'gravel' : 'snow');

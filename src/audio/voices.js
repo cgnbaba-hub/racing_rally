@@ -37,7 +37,7 @@ export const VOICES = {
   gt3rs: {
     fire: even(6), bank: [0, 1, 0, 1, 0, 1], runner: [0, 0.15, 0.25, 0.4, 0.1, 0.3], pipe: [2.0, 2.1],
     pulse: 0.108, rasp: 0.37, drive: 1.42, intake: 1.18, tone: [[410, 0.95, 5.5], [1180, 1.15, 6], [2550, 1.1, 4.5]], reflection: 0.26, intakeHz: 1240, airHz: 4150,
-    cutoff: 9900, turbo: 0, surge: 0, pops: 0.12, whine: 0.12, blower: 0, gain: 1.13,
+    cutoff: 9900, turbo: 0, surge: 0, pops: 0.12, whine: 0.12, blower: 0, gain: 1.13, recorded: 0.72,
   },
   huayra: {
     fire: even(12), bank: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],

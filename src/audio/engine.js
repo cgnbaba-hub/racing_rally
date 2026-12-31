@@ -53,7 +53,13 @@ export class EngineSynth {
     this.bangHoldoff = 0;
     this.wasLoaded = false;
     this.wasCut = false;
+    this.grains = null;
     this.angles = { turbo: 0, gear: 0, blower: 0, flutter: 0 };
+  }
+
+  // Recorded engine cycles replace the computed exhaust. Turbo, gears and bangs stay computed.
+  useGrains(grains) {
+    this.grains = grains;
   }
 
   random() {
@@ -182,12 +188,17 @@ export class EngineSynth {
       }
 
       const white = this.random() * 2 - 1;
+      const rev = Math.min(1.1, this.rpm / this.limiter);
       this.bangRing += (this.bang - this.bangRing) * (1 - bangRingDecay);
       const bang = 0.68 * (this.bang - this.bangRing) + this.bang * white * 0.43;
       this.bang *= bangDecay;
 
       let exhaust = 0;
-      for (const bank of banks) {
+      if (this.grains) {
+        const level = (0.34 + 0.66 * this.load) * (0.5 + 0.5 * rev) + 0.12 * idle;
+        const stutter = limiting && load > 0.25 ? this.strength[0] : 1;
+        exhaust = this.grains.next(this.phase, crank / 2, this.rpm, this.load) * level * stutter * voice.recorded + bang * 0.5;
+      } else for (const bank of banks) {
         const wave = bank.incoming[n] + bang / banks.length;
         bank.incoming[n] = 0;
         const returned = bank.pipe[(n - bank.delay) & mask];
@@ -198,17 +209,21 @@ export class EngineSynth {
         bank.last = inside;
         exhaust += inside * 0.52 + change * 1.65;
       }
-      exhaust += this.filter(this.exhaustAir, white) * flow * voice.rasp * (0.28 + 0.26 * this.load);
+      if (!this.grains) exhaust += this.filter(this.exhaustAir, white) * flow * voice.rasp * (0.28 + 0.26 * this.load);
 
-      let y = Math.tanh(exhaust * voice.drive * 0.52);
-      for (const tone of this.tone) y = this.filter(tone, y);
-      this.lowpass[0] += (y - this.lowpass[0]) * closing;
-      this.lowpass[1] += (this.lowpass[0] - this.lowpass[1]) * closing;
-      exhaust = this.lowpass[1] * 0.55;
+      let y = 0;
+      if (!this.grains) {
+        y = Math.tanh(exhaust * voice.drive * 0.52);
+        for (const tone of this.tone) y = this.filter(tone, y);
+        this.lowpass[0] += (y - this.lowpass[0]) * closing;
+        this.lowpass[1] += (this.lowpass[0] - this.lowpass[1]) * closing;
+        exhaust = this.lowpass[1] * 0.55;
+      }
 
-      const rev = Math.min(1.1, this.rpm / this.limiter);
       let induction = this.filter(this.intakeBand, flow * (0.9 + 0.28 * white) + white * 0.15)
         * voice.intake * (0.06 + 0.24 * rev * rev) * (this.load + 0.65 * Math.max(0, this.tipIn));
+      // The recording already contains most of the intake noise.
+      if (this.grains) induction *= 0.3;
       let transmission = 0;
       const angle = this.angles;
       if (voice.whine) {

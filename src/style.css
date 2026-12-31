@@ -932,7 +932,8 @@ dialog .buttons {
 }
 
 .switches { flex-wrap: wrap; }
-#full { display: none; }
+#full,
+#mute { display: none; }
 
 #touch { display: none; }
 .touch #touch:not([hidden]) {
@@ -1005,7 +1006,9 @@ dialog .buttons {
 .touch .vehicle,
 .touch nav kbd,
 .touch nav span { display: none; }
-.touch #full { display: flex; }
+.touch #full,
+.touch #mute { display: flex; }
+#mute[aria-pressed='false'] { color: #ffb4bc; }
 .touch nav { gap: 6px; top: 8px; right: 8px; }
 .touch nav button { width: 44px; height: 44px; padding: 0; }
 .touch aside {

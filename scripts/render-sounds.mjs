@@ -1,15 +1,24 @@
 // Rechnet Hörproben aller Motoren als WAV nach dist/sounds: Leerlauf, Hochdrehen durch die Gänge, Gaswegnehmen.
 // Mit --check werden nur Pegel und Zündordnung ausgegeben.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { EngineSynth } from '../src/audio/engine.js';
+import { decodeEngine, GrainPlayer } from '../src/audio/grains.js';
 import { VOICES } from '../src/audio/voices.js';
 import { VEHICLES } from '../src/cars/specs.js';
 
 const RATE = 48000;
 const BLOCK = 128;
 
-export function render(id, seconds, control) {
+const banks = {};
+function bank(id) {
+  const file = new URL(`../public/engines/${id}.json`, import.meta.url);
+  banks[id] ??= existsSync(file) ? decodeEngine(JSON.parse(readFileSync(file, 'utf8'))) : false;
+  return banks[id];
+}
+
+export function render(id, seconds, control, recorded = true) {
   const synth = new EngineSynth(VOICES[id], RATE, VEHICLES[id].limiter);
+  if (recorded && bank(id)) synth.useGrains(new GrainPlayer(bank(id), RATE, () => synth.random()));
   const out = new Float32Array(Math.floor((seconds * RATE) / BLOCK) * BLOCK);
   for (let i = 0; i < out.length; i += BLOCK) {
     synth.target = { gear: 1, cut: false, ...control(i / RATE) };

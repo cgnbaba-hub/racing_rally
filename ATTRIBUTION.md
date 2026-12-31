@@ -43,7 +43,7 @@ Alle Werte unter `estimated` in `src/cars/specs.js` sind Modellannahmen, insbeso
 
 ## Ton und Lichteffekte
 
-Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`). Es sind keine Aufnahmen oder Musikstücke enthalten. Zündfolge und Zylinderzahl entsprechen der Bauart, Rohrlängen, Resonanzen und Pegel sind gestalterische Annahmen. Beleuchtung, Partikel und Reifenspuren entstehen im eigenen Code. Für später eingebrachte Aufnahmen und Modelle müssen die jeweiligen Rechte und Quellen ergänzt werden. Der optionale lokale Starter ist eigener Code und verwendet das vorhandene Perl mit seinen Standardmodulen.
+Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`). Ausnahme ist die Klangbank des Porsche 911 GT3 RS (`public/engines/gt3rs.json`): Sie stammt aus vier mit ElevenLabs Sound Effects v3 erzeugten Klängen, die mit `scripts/engine-grains.py` in Motorzyklen zerlegt wurden. Es sind keine Aufnahmen eines echten Porsche und keine Musikstücke enthalten. Zündfolge und Zylinderzahl entsprechen der Bauart, Rohrlängen, Resonanzen und Pegel sind gestalterische Annahmen. Beleuchtung, Partikel und Reifenspuren entstehen im eigenen Code. Für später eingebrachte Aufnahmen und Modelle müssen die jeweiligen Rechte und Quellen ergänzt werden. Der optionale lokale Starter ist eigener Code und verwendet das vorhandene Perl mit seinen Standardmodulen.
 
 ## Schlieren
 

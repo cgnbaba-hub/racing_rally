@@ -4,6 +4,7 @@ import { Input, SteeringLesson } from './input.js';
 import { SEASONS } from './seasons.js';
 import { StallLog } from './stalls.js';
 import { SwitchProReader } from './switchPro.js';
+import { releasePlayback } from './audio/session.js';
 import { TouchControls } from './touch.js';
 import { VEHICLES } from './cars/specs.js';
 import { Stage } from './stage.js';
@@ -29,6 +30,8 @@ export const ACTION_LABELS = {
 };
 export const ICONS = {
   camera: `M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0`,
+  sound: `M4 9v6h4l5 4V5L8 9z M17 8.5a5 5 0 0 1 0 7 M19.5 6a8.5 8.5 0 0 1 0 12`,
+  mute: `M4 9v6h4l5 4V5L8 9z M17 9.5l5 5 M22 9.5l-5 5`,
   graph: `M2 12h5l3-9 4 18 3-9h5`,
   settings: `M3 6h6m4 0h8M3 18h11m4 0h3M3 12h2m4 0h12M9 4v4h4V4zM5 10v4h4v-4zM14 16v4h4v-4z`,
   snow: `M12 2v20 M3 7l18 10 M3 17 21 7 M9 4l3 3 3-3 M9 20l3-3 3 3 M3 11l4-1-1-4 M18 18l-1-4 4-1 M6 18l1-4-4-1 M18 6l-1 4 4 1`,
@@ -143,7 +146,7 @@ async function startGame(a) {
     const assistNames = { abs: `ABS`, esp: `ESP`, tc: `Traktionskontrolle`, steer: `Lenkhilfe` };
     let v = (e) => document.getElementById(e);
     let y = {
-      schlieren: 'Schlieren · Freies Fahren',
+      schlieren: 'Schlieren · Kesslerplatz',
       kerns: `Kerns · ganze Etappe`,
       stockalp: `Stöckalp · Bergstrasse`,
       kehren: `Kehren · ab km 17`,
@@ -190,6 +193,7 @@ async function startGame(a) {
     <nav>
       <button id="cam">${icon(`camera`)}<span>Verfolger</span><kbd></kbd></button>
       <button id="tel">${icon(`graph`)}<span>Telemetrie</span><kbd></kbd></button>
+      <button id="mute" aria-label="Ton"></button>
       <button id="full" aria-label="Vollbild" ${document.fullscreenEnabled ? '' : 'hidden'}>${icon('full')}</button>
       <button id="open">${icon(`settings`)}<span>Setup</span><kbd></kbd></button>
     </nav>
@@ -369,9 +373,13 @@ async function startGame(a) {
       l();
       le();
     };
-    let re = 35;
+    // Phone speakers are weak, so they start louder and keep their own setting.
+    const volumeKey = TouchControls.preferred ? 'rally.volume.phone' : 'rally.volume';
+    const defaultVolume = TouchControls.preferred ? 85 : 35;
+    let re = defaultVolume;
+    let audible = re;
     try {
-      let e = localStorage.getItem(`rally.volume`);
+      let e = localStorage.getItem(volumeKey);
       if (e && +e >= 0 && +e <= 100) {
         re = Number(e);
       }
@@ -381,7 +389,10 @@ async function startGame(a) {
       ie.textContent =
         (re ? (a.enabled ? `Ton an` : `Ton aktivieren`) : `Ton aus`) +
         ` · ${a.source}`;
-      ie.setAttribute(`aria-pressed`, String(a.enabled && !!re));
+      const on = a.enabled && !!re;
+      ie.setAttribute(`aria-pressed`, String(on));
+      v('mute').innerHTML = icon(on ? 'sound' : 'mute');
+      v('mute').setAttribute('aria-pressed', String(on));
     }
     function oe() {
       if (re && !a.enabled) {
@@ -390,21 +401,23 @@ async function startGame(a) {
     }
     function se(e) {
       re = e;
+      if (e) audible = e;
       O(`volume`).value = String(e);
       v(`vol`).textContent = `${e} %`;
       a.setVolume(e / 100);
       ae();
       try {
-        localStorage.setItem(`rally.volume`, String(e));
+        localStorage.setItem(volumeKey, String(e));
       } catch {}
     }
+    a.onstate = ae;
     se(re);
     O(`volume`).oninput = () => {
       se(+O(`volume`).value);
       oe();
     };
-    ie.onclick = () => {
-      se(re && a.enabled ? 0 : re || 35);
+    v('mute').onclick = ie.onclick = () => {
+      se(re && a.enabled ? 0 : re || audible);
       oe();
     };
     window.addEventListener(`keydown`, (e) => {
@@ -412,9 +425,20 @@ async function startGame(a) {
         oe();
       }
     }, { signal });
-    // On phones only a finished touch counts as the gesture that may start audio.
-    window.addEventListener('touchend', () => E.open || oe(), { signal });
-    window.addEventListener(`blur`, () => a.setVolume(0), { signal });
+    // On phones only a finished touch counts as the gesture that may start audio. A call or
+    // the lock screen may have interrupted it, so every touch checks again.
+    const gesture = (event) => {
+      if (E.open || event.target.closest?.('#mute, #sound')) return;
+      a.setVolume(re / 100);
+      if (re) a.enable().then(ae);
+    };
+    for (const type of ['touchend', 'click']) window.addEventListener(type, gesture, { signal, capture: true });
+    // Phone browsers report blur for pickers and toolbars although the game stays visible.
+    window.addEventListener(`blur`, () => touch.visible || a.setVolume(0), { signal });
+    document.addEventListener('visibilitychange', () => {
+      a.setVolume(document.hidden ? 0 : re / 100);
+      if (document.hidden) releasePlayback();
+    }, { signal });
     if (soundOn) oe();
     v(`start-route`).onclick = () => {
       let e = new URLSearchParams(params);

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { EngineSynth } from '../src/audio/engine.js';
+import { decodeEngine, GrainPlayer } from '../src/audio/grains.js';
 import { VOICES } from '../src/audio/voices.js';
 import { VEHICLES } from '../src/cars/specs.js';
 import { amplitude, render, rms } from '../scripts/render-sounds.mjs';
@@ -85,4 +87,24 @@ test('the engine class runs outside its module, as it does in the AudioWorklet',
   const out = new Float32Array(4800);
   for (let i = 0; i < 4800 - 128; i += 128) synth.process(out.subarray(i, i + 128));
   assert.ok(rms(out) > 0.02);
+});
+
+test('recorded engine cycles follow any engine speed without gaps or clipping', () => {
+  for (const [id, voice] of Object.entries(VOICES)) {
+    if (!voice.recorded) continue;
+    const bank = decodeEngine(JSON.parse(readFileSync(new URL(`../public/engines/${id}.json`, import.meta.url), 'utf8')));
+    assert.ok(bank.cycles.every(([at], i) => !i || at > bank.cycles[i - 1][0] || !bank.cycles[i - 1][1]), id);
+    const player = new GrainPlayer(bank, RATE, Math.random);
+    assert.ok(player.starts.every((starts) => starts.length > 20), id);
+    for (const share of [0.12, 0.4, 0.7, 0.98]) {
+      const rpm = share * VEHICLES[id].limiter;
+      const sound = render(id, 2, () => ({ rpm, load: 1, gear: 3 })).subarray(RATE * 0.5);
+      const order = voice.fire.length / 2;
+      const firing = amplitude(sound, (order * rpm) / 60);
+      assert.ok(firing > 3 * amplitude(sound, ((order + 0.23) * rpm) / 60), `${id} ${rpm}`);
+      const parts = Array.from({ length: 15 }, (_, i) => rms(sound.subarray(i * 4800, (i + 1) * 4800)));
+      assert.ok(Math.min(...parts) > 0.45 * Math.max(...parts), `${id} ${rpm} schwankt: ${parts.map((v) => v.toFixed(3))}`);
+      assert.ok(sound.every((v) => Number.isFinite(v) && Math.abs(v) < 0.99), id);
+    }
+  }
 });

@@ -4,7 +4,7 @@ Fahre von Kerns über Stöckalp und Melchsee-Frutt bis zum Tannensee. Der Start 
 
 ## Freies Fahren in Schlieren
 
-Wähle **Esc → Startort → Schlieren · Freies Fahren → Fahrt starten**. Du startest auf der Zürcherstrasse. Die Karte zeigt Norden oben, die Fahrtrichtung und den aktuellen Strassennamen. Du kannst frei abbiegen. **R** setzt das Auto auf eine nahe Strasse zurück. Für eine erste Fahrt auf trockenem Asphalt wähle Sommer und das Streckenprofil. Im Winter ist die Strasse nass, abseits der Fahrbahn liegt Schnee.
+Wähle **Esc → Startort → Schlieren · Kesslerplatz → Fahrt starten**. Du startest am Kesslerplatz auf der Badenerstrasse Richtung Zentrum. Die Karte zeigt Norden oben, die Fahrtrichtung und den aktuellen Strassennamen. Du kannst frei abbiegen. **R** setzt das Auto auf eine nahe Strasse zurück. Für eine erste Fahrt auf trockenem Asphalt wähle Sommer und das Streckenprofil. Im Winter ist die Strasse nass, abseits der Fahrbahn liegt Schnee.
 
 Der rund 2,1 × 1,7 km grosse Ausschnitt basiert auf OpenStreetMap. Die Stadt ist eben, auch an Brücken und Unterführungen. Gebäude und rote Kartenränder begrenzen die Fahrt. Bäume und Laternen sind Kulisse. Die Höhen, Fassaden, das Hintergrundpanorama und die Strassenbreiten sind vereinfacht. Es gibt hier keine Zeitnahme oder vorgegebene Route.
 

@@ -24,3 +24,15 @@ Die Einzeldateien liegen unter `dist/sounds/`, der Vergleich unter `dist/Motoren
 Die Pegel, Impulsfrequenzen, das Verhalten bei Lastwechseln und die Kameramischung sind technisch prüfbar. Resonanzen, Mischungsverhältnisse und Verzögerungen sind Schätzungen. Ähnlichkeit mit realen Fahrzeugen lässt sich aus diesen Tests nicht ableiten. Die Klänge bleiben synthetische Platzhalter.
 
 Zum Abgleich helfen eigene oder zur Nutzung freigegebene Aufnahmen mit Fahrzeugvariante, Mikrofonposition und möglichst bekannter Drehzahl. Ideal sind Leerlauf, gleichmässiges Beschleunigen im selben Gang und Gaswegnehmen ohne Sprache oder Musik. Für direkt abspielbare Schleifen gilt die [WAV-Konvention im README](README.md).
+
+## Klangbank aus Motorzyklen
+
+Der 911 GT3 RS spielt keine berechneten Auspuffimpulse mehr, sondern kurze Stücke einer Klangbank. `scripts/engine-grains.py` verfolgt die Zündfrequenz in einem Klang, markiert jeden Motorzyklus (720 Grad) und speichert ausgewählte Abschnitte für Last und Schub. `src/audio/grains.js` überblendet im Spiel phasengleich zufällige Zyklen mit ähnlicher Drehzahl. Turbo, Getriebe, Fehlzündungen und Kameraperspektive kommen weiterhin aus `engine.js`. Bis die Klangbank geladen ist oder falls sie fehlt, läuft der berechnete Motor.
+
+```sh
+python3 scripts/engine-grains.py gt3rs 6 load:hochdrehen.mp3:1.4-3.3 coast:auslaufen.mp3:4.0-6.2
+```
+
+Danach in `voices.js` beim Fahrzeug `recorded` als Pegel setzen. Dasselbe Skript verarbeitet auch echte Aufnahmen. Gut sind 5 bis 15 Sekunden Hochdrehen unter Last, Gaswegnehmen und Leerlauf ohne Musik, Sprache und Wind.
+
+Das Ausgangsmaterial des GT3 RS ist KI-erzeugt und reicht bis rund 7000/min, darüber wird es höher abgespielt. Wie nah der Klang am echten Fahrzeug liegt, ist nicht gemessen und nicht angehört.

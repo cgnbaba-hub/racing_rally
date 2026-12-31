@@ -48,3 +48,9 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 ## Handy
 
 `src/touch.js` blendet auf Touch-Geräten ein Lenkfeld, Gas, Bremse, Handbremse, Rückwärtsgang und Zurücksetzen ein. Tastatur oder Gamepad blenden sie wieder aus, die nächste Berührung holt sie zurück. Geprüft mit echten Mehrfinger-Ereignissen in Chromium bei 390×664, 412×839, 750×342 und 568×320 Pixeln, auch im Artifact-Rahmen. Auf einem echten iPhone oder Android-Gerät sind Bildrate, Ton und Lenkgefühl noch nicht geprüft.
+
+## Ton am Handy und Klangbank
+
+- `src/audio/session.js` meldet den Ton auf iPhones als Wiedergabe an, damit ihn der Stummschalter nicht unterdrückt. Oben gibt es auf Touch-Geräten einen Tonknopf. Geprüft mit iPhone- und Android-Profil in Chromium samt Artifact-Regeln, nicht auf einem echten iPhone.
+- Der 911 GT3 RS nutzt eine Klangbank (siehe `SOUND.md`), die übrigen sieben Autos den berechneten Motor.
+- Schlieren startet am Kesslerplatz (Badenerstrasse, Einmündung Kesslerstrasse).

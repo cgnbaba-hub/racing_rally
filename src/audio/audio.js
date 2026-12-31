@@ -2,6 +2,9 @@ import { SURFACES } from '../surfaces.js';
 import { clamp } from '../tyre.js';
 import { EngineSynth } from './engine.js';
 import { VOICES } from './voices.js';
+import { assetUrl } from '../assets.js';
+import { decodeEngine, GrainPlayer } from './grains.js';
+import { claimPlayback } from './session.js';
 import { createEngineNode } from './worklet.js';
 
 const LOOP_RPMS = [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000];
@@ -16,6 +19,7 @@ export class CarAudio {
   master = null;
   engine = null;
   recorded = false;
+  sampled = false;
   loops = [];
   tyres = {};
   volume = 1;
@@ -33,7 +37,7 @@ export class CarAudio {
   }
 
   get source() {
-    return this.recorded ? 'Aufnahme' : 'Synthese';
+    return this.recorded ? 'Aufnahme' : this.sampled ? 'Klangbank' : 'Synthese';
   }
 
   glide(param, value, time = 0.035) {
@@ -47,19 +51,33 @@ export class CarAudio {
 
   // Browsers require a user gesture before playing audio.
   async enable() {
+    claimPlayback();
     if (this.context) {
-      await this.context.resume().catch(() => {});
+      await this.resume();
       return this.starting;
     }
-    if (!globalThis.AudioContext) return;
-    this.context = new AudioContext({ latencyHint: 'interactive' });
+    const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+    if (!Context) return;
+    this.context = new Context({ latencyHint: 'interactive' });
+    this.context.onstatechange = () => this.onstate?.();
+    // Resume within the tap itself. Browsers ignore it after waiting for the build.
+    const resumed = this.resume();
     this.starting = this.build();
-    await this.context.resume().catch(() => {});
+    await resumed;
     await this.starting;
     if (this.sample) this.update(this.sample);
   }
 
+  // Without a permitted gesture some browsers leave this promise pending forever.
+  resume() {
+    return Promise.race([
+      this.context.resume().catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 400)),
+    ]);
+  }
+
   close() {
+    this.onstate = null;
     this.engine = this.master = null;
     this.context?.close().catch(() => {});
   }
@@ -85,6 +103,7 @@ export class CarAudio {
       const node = await createEngineNode(context, VOICES[this.id], this.limiter);
       node.connect(this.engineGain);
       this.engine = (state) => node.port.postMessage(state);
+      this.loadCycles((bank) => node.port.postMessage(bank, [bank.samples.buffer]));
     } catch (error) {
       console.warn('AudioWorklet nicht verfügbar, Motorklang läuft im Hauptthread.', error);
       const synth = new EngineSynth(VOICES[this.id], context.sampleRate, this.limiter);
@@ -92,6 +111,23 @@ export class CarAudio {
       node.onaudioprocess = ({ outputBuffer }) => synth.process(outputBuffer.getChannelData(0));
       node.connect(this.engineGain);
       this.engine = (state) => (synth.target = state);
+      this.loadCycles((bank) => synth.useGrains(new GrainPlayer(bank, context.sampleRate, () => synth.random())));
+    }
+  }
+
+  // The computed engine runs until the sound bank has arrived, and stays if it cannot load.
+  async loadCycles(use) {
+    if (!VOICES[this.id].recorded) return;
+    try {
+      const response = await fetch(assetUrl(`/engines/${this.id}.json`));
+      if (!response.ok) throw Error(`HTTP ${response.status}`);
+      const bank = decodeEngine(await response.json());
+      if (!this.engine) return;
+      use(bank);
+      this.sampled = true;
+      this.onstate?.();
+    } catch (error) {
+      console.warn('Klangbank nicht geladen, Motor bleibt berechnet.', error);
     }
   }
 

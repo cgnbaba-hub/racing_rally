@@ -6,7 +6,7 @@ const out = 'dist/artifact';
 const packed = ['height.bin'];
 rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/stage`, { recursive: true });
-for (const folder of ['assets', 'test']) cpSync(`dist/${folder}`, `${out}/${folder}`, { recursive: true });
+for (const folder of ['assets', 'engines', 'test']) cpSync(`dist/${folder}`, `${out}/${folder}`, { recursive: true });
 for (const name of ['ortho.jpg', 'road.json', 'schlieren.json', 'terrain.json'])
   cpSync(`dist/stage/${name}`, `${out}/stage/${name}`);
 for (const name of packed)

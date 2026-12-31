@@ -34,8 +34,9 @@ export class City {
         }
       }
     }
-    this.spawn = this.segments.find((s) => s.road.id === 369103269 && s.index === 6)
-      ?? this.nearest({x: 340, z: -265}, true)?.segment;
+    // Kesslerplatz, on Badenerstrasse heading east towards the centre.
+    this.spawn = this.segments.find((s) => s.road.id === 383292791 && s.index === 0)
+      ?? this.nearest({ x: -635, z: -46 }, true)?.segment;
     if (!this.spawn) throw Error('No usable city roads');
   }
   nearest({ x, z }, recovery = false) {
