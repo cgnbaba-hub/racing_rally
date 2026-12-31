@@ -58,3 +58,45 @@ for (const [id, spec] of Object.entries(VEHICLES)) {
     assert.ok(Math.abs(bounds.max.y - expectedHeight) < 0.08, `height is ${bounds.max.y}`);
   });
 }
+
+test('GT3 RS variants preserve fit, brake pivots, surface normals and the graphics budget', async () => {
+  const base = await loadCar('gt3rs');
+  const spec = VEHICLES.gt3rs;
+  for (const high of [false, true]) {
+    const car = base.variant(high);
+    assert.equal(car.variant(high), car);
+    assert.equal(car.variant(false), base);
+    assert.deepEqual(car.root.children, [car.shell, ...car.wheels]);
+    assert.equal(car.shell.name, 'Body');
+    assert.deepEqual(car.wheels.map(w => w.name), ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']);
+    const names = car.shell.children.flatMap(part => part.name.split(' / '));
+    for (const name of [...identifiers.gt3rs, 'Laminated windscreen', 'Wheel well liner', 'Headlight cover', 'Bucket seat']) {
+      assert.ok(names.includes(name), name);
+    }
+    for (const [i, wheel] of car.wheels.entries()) {
+      assert.ok(wheel.position.equals(base.wheels[i].position));
+      assert.equal(car.calipers[i].parent, wheel);
+      assert.ok(car.calipers[i].position.length() === 0);
+    }
+    let meshes = 0;
+    let triangles = 0;
+    car.root.traverse(part => {
+      if (!part.isMesh) return;
+      meshes++;
+      const {position, normal} = part.geometry.attributes;
+      assert.ok(position.array.every(Number.isFinite));
+      assert.equal(position.count, normal.count);
+      const v = new Vector3();
+      for (let i = 0; i < normal.count; i++) {
+        assert.ok(Math.abs(v.fromBufferAttribute(normal, i).lengthSq() - 1) < 0.001);
+      }
+      triangles += (part.geometry.index?.count ?? position.count) / 3;
+    });
+    assert.ok(meshes <= 40, meshes);
+    assert.ok(triangles <= (high ? 80_000 : 15_000), triangles);
+    const size = new Box3().setFromObject(car.root, true).getSize(new Vector3());
+    assert.ok(Math.abs(size.z - spec.length) < 0.001);
+    assert.ok(Math.abs(size.x - spec.width) < 0.09);
+    assert.ok(Math.abs(size.y - 1.51) < 0.08);
+  }
+});

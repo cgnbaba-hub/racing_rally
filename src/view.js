@@ -48,7 +48,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
   r.shadowMap.type = 1;
   let i = new Scene();
   let a = new PerspectiveCamera(52, 1, 0.06, 1200);
-  let o = await loadCar(t, MODELS[`../assets/vehicles/${t}/model.glb`]);
+  let o = await loadCar(t, MODELS[`../assets/vehicles/${t}/model.glb`], Boolean(n?.city));
   let s = VEHICLES[t];
   let c = o.wheels.map((e) => e.position.y);
   i.add(o.root);
@@ -319,11 +319,23 @@ export async function createView(e, t, n, season = 'winter', signal) {
       }
       T = ee;
       m = false;
+      // Only manual quality changes can cross the geometry tier boundary.
+      if (o.variant) {
+        const next = o.variant(k.post);
+        if (next !== o) {
+          i.remove(o.root);
+          if (l) i.remove(l);
+          l = undefined;
+          o = next;
+          i.add(o.root);
+        }
+      }
       let { position: te, quaternion: ne } = o.root;
       te.lerpVectors(e.previous, e.position, h);
       ne.slerpQuaternions(e.previousRotation, e.rotation, h);
       o.wheels.forEach((t, n) => {
         t.rotation.x = -e.wheels[n].spin;
+        if (o.calipers) o.calipers[n].rotation.x = -t.rotation.x;
         t.rotation.y = n < 2 ? -e.steering : 0;
         t.position.y = c[n] + e.wheels[n].compression;
       });

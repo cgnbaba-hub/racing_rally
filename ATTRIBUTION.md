@@ -54,3 +54,9 @@ Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`)
 Die Fahrbahnmuster, Felsen, Böschungen und Dachformen entstehen im Spiel aus eigenen Zeichenfunktionen und Geometrien. Die Positionen und Grössen der Details sind gestalterische Annahmen. Die Beläge sind keine Messung des aktuellen Strassenzustands.
 
 Die Player in `Motoren.html` enthalten eigene Synthese aus dem Spiel. Externe Videoverweise sind reine Links zum freiwilligen Vergleich. Es wurden keine YouTube-Inhalte eingebunden.
+
+## Porsche-Entwurf nach der blauen Heckansicht
+
+- `src/cars/gt3rs.js` und `src/cars/gtWheels.js` sind eigener Projektcode für dieses private Spiel. Es wurden keine fremden 3D-Dateien, Texturen oder Schriftdateien übernommen. Die Geometrie, die beiden Reflexionstexturen und die Räder werden daraus zur Laufzeit erzeugt. Für die Konstruktion kommen Three.js und die zugehörigen Geometriewerkzeuge unter der oben genannten MIT-Lizenz zum Einsatz. Für den eigenen Entwurf wurde keine separate Weiterverbreitungslizenz vergeben.
+- Die vom Auftraggeber bereitgestellte Heckansicht dient der visuellen Orientierung für Farbe, Heckleuchten, Flügel und Endrohre. Die Vorlage selbst wird weder ausgeliefert noch als Textur verwendet. Abmessungen aus den oben verlinkten Porsche-Daten und `src/cars/specs.js`. Die dargestellte Karosserie ist eine Interpretation, kein lizenziertes Herstellermodell.
+- Die Vergleichsbilder unter `docs/gt3rs/` sind eigene Bildschirmaufnahmen beider Spielstände in Chromium. Sie enthalten die Spielgrafik, die oben genannten Schriften und die Schlieren-Szene auf Basis von © OpenStreetMap contributors (ODbL 1.0). Für die Dokumentation, Bilder und Testergänzungen gilt wie für den eigenen Projektcode der private Projektumfang. Es werden keine zusätzlichen Rechte an Marken oder Drittinhalten vergeben.

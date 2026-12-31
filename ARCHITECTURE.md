@@ -29,3 +29,11 @@ In Schlieren ersetzt `src/city.js` die lineare Etappe. Ein Raster von 48 m grenz
 ## Diagnose
 
 Mit `?debug=1` stellt das Spiel in der Browserkonsole `window.rally` mit `vehicle`, `input`, `view`, `run`, `audio`, `season` und `stalls` bereit. `src/stalls.js` erfasst Bildabstände von 0,25 bis 30 Sekunden. Hat die Arbeit des letzten Spielbilds mehr als die Hälfte des Abstands beansprucht, lautet die Zuordnung „Spiel“, sonst „Browser/Grafik“. Diese Heuristik kann GPU-Wartezeit, Betriebssystem und Speicherbereinigung nicht sicher unterscheiden.
+
+## Detailstufen des Porsche
+
+Für `gt3rs` hat ein gültiges eigenes GLB weiter Vorrang. Sonst erzeugt `src/cars/models.js` die kompakte Variante und hält pro Fahrt höchstens zwei Varianten im Speicher. `src/cars/gt3rs.js` bildet die Aussenhaut aus interpolierten Querschnitten. Tangenten in Längs- und Querrichtung bestimmen die Normalen unabhängig von der lokalen Dichte der Radhäuser. Der Renderer wechselt die Variante an der Grenze zwischen Medium und High. Diese Grenze passiert nur die manuelle Stufenwahl. Beim Wechsel wird ein eventuell vorhandener Ghost mit der neuen Geometrie neu erzeugt.
+
+Low und Medium verwenden eine vorberechnete Lackansicht nach Oberflächennormale (MatCap). High und Ultra verwenden physikalischen Klarlack mit einer statischen Reflexionstextur für Stadt oder Landschaft. Die Reflexion bildet keine konkrete Strasse ab und beeinflusst die Szene ausserhalb des Autos nicht. `src/cars/gtWheels.js` teilt vier Materialien zwischen den Rädern. Der Bremssattel gehört zum lenkenden Radknoten und dreht sich lokal um den negativen Rollwinkel zurück.
+
+Das Modell benötigt keine externen Laufzeitdateien. Vite, Offline-Datei und Artifact enthalten denselben JavaScript-Code.

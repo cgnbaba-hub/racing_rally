@@ -172,18 +172,6 @@ export function detailWheel(group, materials, radius, width, side, { spokes, rim
 }
 
 const ROAD_PROFILES = {
-  gt3rs: {
-    paint: 0xf1efeb, rim: 0x8e242a, caliper: 0xe6ae23,
-    // Stations describe the nose, front wings, doors, wide rear hips and tapered tail.
-    body: [
-      [-0.5, 0.83, 0.28, 0.57], [-0.475, 0.91, 0.24, 0.64], [-0.4, 0.96, 0.23, 0.74],
-      [-0.29, 0.97, 0.22, 0.83], [-0.15, 0.93, 0.22, 0.82], [0, 0.90, 0.21, 0.80],
-      [0.14, 0.97, 0.22, 0.82], [0.27, 1, 0.22, 0.87], [0.39, 0.98, 0.23, 0.85],
-      [0.465, 0.92, 0.27, 0.78], [0.5, 0.83, 0.31, 0.69],
-    ],
-    canopy: [[-1.04, 0.72, 0.8], [-0.57, 0.59, 1.18], [-0.17, 0.535, 1.30], [0.4, 0.52, 1.29], [0.86, 0.56, 1.14], [1.41, 0.64, 0.846]],
-    wheelWidth: [0.275, 0.309], wheel: { spokes: 5, rimRatio: 0.74, split: true, centerLock: true },
-  },
   huayra: {
     paint: 0x9d342a, rim: 0xb1a5a0, caliper: 0xc8442a,
     body: [
@@ -259,10 +247,6 @@ export function buildRoadCar(id, spec, batch) {
     const edge = canopyRows.map((row) => row[side < 0 ? 0 : 12]);
     const lower = edge.map(([x, y, z], i) => [side * Math.max(Math.abs(x), 0.63 + (1 - Math.abs(z)) * 0.034), i === 0 || i === 5 ? y - 0.047 : at(z)[2] - 0.018, z]);
     loft(shell, glass, 'Side window', [lower, edge]);
-    if (id === 'gt3rs') {
-      const band = canopyRows.slice(3).map((row) => row[side < 0 ? 1 : 11].map((v,i) => i===1 ? v+0.008 : v));
-      loft(shell, paint, 'Rear window surround', [band,edge.slice(3),lower.slice(3)]);
-    }
     const pillar = (from, to, thickness, name) => {
       const a = new Vector3(...from);
       const b = new Vector3(...to);
@@ -271,8 +255,8 @@ export function buildRoadCar(id, spec, batch) {
     };
     pillar(edge[2], lower[2], 0.027, 'Glazing pillar');
     pillar(edge[4], lower[4], 0.031, 'Quarter-window pillar');
-    const mirrorY = id === 'huayra' ? 0.96 : 0.92;
-    const mirrorZ = id === 'huayra' ? -0.88 : -0.69;
+    const mirrorY = 0.96;
+    const mirrorZ = -0.88;
     pillar([side * 0.62, 0.76, mirrorZ + 0.12], [side * 0.85, mirrorY, mirrorZ], 0.022, 'Mirror stalk');
     const mirror = box(paint, 'Mirror cap', [side * 0.86, mirrorY, mirrorZ], [0.15, 0.058, 0.12]);
     mirror.rotation.y = -side * 0.24;
@@ -299,60 +283,7 @@ export function buildRoadCar(id, spec, batch) {
   box(carbon, 'Rear diffuser', [0, 0.273, rear - 0.08], [halfWidth * 1.65, 0.13, 0.16]);
   for (const x of [-0.62, -0.38, 0.38, 0.62]) box(carbon, 'Diffuser strake', [x, 0.235, rear - 0.09], [0.025, 0.14, 0.24]);
   box(carbon, 'Front splitter', [0, 0.205, front + 0.12], [halfWidth * 1.72, 0.06, 0.25]);
-  if (id === 'gt3rs') {
-    // The engine cover follows the rear deck and drops toward the light bar.
-    const deck = (x, dz, lift = 0) => [x, at(rear+dz)[2]+0.013+lift, rear+dz];
-    poly(carbon, 'Engine cover recess', [deck(-0.5,-0.735),deck(0.5,-0.735),deck(0.505,-0.28,0.014),deck(-0.505,-0.28,0.014)]);
-    for (let i=-10; i<=10; i++) {
-      const x=i*0.0455;
-      poly(dark, 'Vertical engine vent', [deck(x,-0.72,0.016),deck(x+0.023,-0.72,0.016),deck(x+0.023,-0.303,0.034),deck(x,-0.303,0.034)]);
-    }
-    for (const side of [-1,1]) {
-      box(tail,'Center brake lamp',[side*0.018,0.859,rear-0.496],[0.015,0.025,0.296]).rotation.x=0.21;
-      box(carbon,'Rear vent lip',[side*0.396,0.757,rear-0.151],[0.725,0.04,0.156]).rotation.z=-side*0.04;
-    }
-    const wing = [[-0.90, 1.365, rear - 0.61], [0.90, 1.365, rear - 0.61], [0.90, 1.43, rear - 0.17], [-0.90, 1.43, rear - 0.17]];
-    poly(carbon, 'High swan-neck main wing plane', wing);
-    box(carbon, 'Trailing edge', [0,1.50,rear-0.111],[1.765,0.023,0.038]);
-    poly(carbon, 'Separate adjustable wing flap', [[-0.88, 1.466, rear - 0.29], [0.88, 1.466, rear - 0.29], [0.88, 1.51, rear - 0.11], [-0.88, 1.51, rear - 0.11]]);
-    for (const side of [-1, 1]) {
-      const tip = side * 0.90;
-      poly(carbon, 'Wing endplate', [[tip, 1.34, rear - 0.62], [tip, 1.41, rear - 0.15], [tip, 1.49, rear - 0.094], [tip, 1.48, rear - 0.50]]);
-      const mountProfile = [[0.787, -0.65], [0.82, -0.75], [1.39, -0.71], [1.47, -0.60], [1.49, -0.48], [1.445, -0.42], [1.36, -0.51], [1.355, -0.59]];
-      const mount = [-0.024, 0.024].map((offset) =>
-        mountProfile.map(([y, dz]) => [side * 0.39 + offset, y, rear + dz]),
-      );
-      loft(shell, carbon, 'Swan-neck wing mount', mount, true);
-      for (const face of mount) {
-        poly(carbon, 'Wing mount side', face.slice(0, 3).concat(face.slice(6)));
-        poly(carbon, 'Wing mount elbow', face.slice(2));
-      }
-      for (let i = 0; i < 5; i++) {
-        const fz = front + 0.9 + i * 0.072;
-        box(carbon, 'Fender pressure vent', [side * 0.70, at(fz)[2] + 0.005, fz], [0.21, 0.016, 0.039]).rotation.z = -side * 0.24;
-      }
-      const head = addPart(shell, new CircleGeometry(1, 20), dark, 'Oval headlight housing', [side * 0.637, 0.717, front + 0.27]);
-      head.scale.set(0.139, 0.18, 1);
-      head.rotation.x = 0.78;
-      const optic = addPart(shell, new TorusGeometry(1, 0.095, 6, 24), lamp, 'Oval headlight reflector', [side * 0.637, 0.727, front + 0.264]);
-      optic.scale.set(0.104, 0.141, 0.13);
-      optic.rotation.x = 0.78;
-      for (const dx of [-0.048, 0.048]) {
-        for (const dy of [-0.071, 0.039]) box(lamp, 'Four point headlight', [side * 0.637 + dx, 0.733 + dy, front + 0.244 - dy], [0.02, 0.019, 0.018]);
-      }
-      box(dark, 'Front brake intake', [side * 0.59, 0.37, front + 0.041], [0.35, 0.17, 0.074]);
-      for (let i = 0; i < 3; i++) box(carbon, 'Front intake grille rib', [side * 0.59, 0.319 + i * 0.048, front], [0.32, 0.012, 0.02]);
-      roundOutlet(shell, metal, dark, 'Central GT exhaust', [side * 0.123, 0.274, z + 0.02], 0.055, 0.014);
-      poly(smoked, 'Wraparound tail light', [[side * 0.52, 0.622, z], [side * 0.76, 0.611, z], [side * 0.87, 0.625, rear - 0.15], [side * 0.85, 0.665, rear - 0.15], [side * 0.52, 0.655, z]]);
-      poly(tail, 'Outer tail light blade', [[side * 0.48, 0.639, z + 0.003], [side * 0.76, 0.630, z + 0.003], [side * 0.864, 0.65, rear - 0.14], [side * 0.77, 0.649, z], [side * 0.48, 0.652, z + 0.003]]);
-    }
-    box(smoked, 'Full-width rear lens', [0, 0.642, z], [1.48, 0.039, 0.019]);
-    box(tail, 'Red rear light strip', [0, 0.65, z + 0.013], [1.52, 0.013, 0.011]);
-    box(carbon, 'Lower bumper panel', [0, 0.43, z + 0.002], [1.28, 0.20, 0.022]);
-    for (let i = 0; i < 5; i++) box(dark, 'Rear cooling grille', [0, 0.38 + i * 0.028, z + 0.015], [1.19, 0.013, 0.014]);
-    rearBadge(shell, metal, 'PORSCHE', [0, 0.57, z + 0.013], 0.055, 4);
-    rearBadge(shell, metal, 'GT3 RS', [0, 0.493, z + 0.027], 0.036, 2);
-  } else {
+  {
     box(dark, 'Rear mesh and exhaust backing', [0, 0.468, z], [1.30, 0.34, 0.028]);
     for (let i = 0; i < 7; i++) box(carbon, 'Rear grille slat', [0, 0.34 + i * 0.04, z + 0.017], [1.25, 0.012, 0.012]);
     for (const side of [-1, 1]) {
