@@ -1,3 +1,4 @@
+import { buildGT } from './gt3rs.js';
 import { buildRallyCar } from './rallyModels.js';
 import { buildRoadCar } from './detail.js';
 import { LoadingManager, Mesh, Texture, Vector3 } from 'three/webgpu';
@@ -84,7 +85,7 @@ export function validateModel(e, t) {
     wheels: i,
   };
 }
-export async function loadCar(e, t) {
+export async function loadCar(e, t, urban = false) {
   let n = VEHICLES[e];
   if (t) {
     try {
@@ -107,6 +108,20 @@ export async function loadCar(e, t) {
     } catch (e) {
       console.warn(`Unable to use vehicle GLB`, e);
     }
+  }
+  if (e === 'gt3rs') {
+    const variants = new Map();
+    const variant = (high) => {
+      if (!variants.has(high)) {
+        const car = buildGT(n, high, urban, mergeByMaterial);
+        car.label = t ? 'GLB ungültig · Prozedurales Modell' : 'Prozedurales 3D-Modell';
+        car.variant = variant;
+        car.calipers = car.wheels.map(wheel => wheel.getObjectByName('Brake caliper'));
+        variants.set(high, car);
+      }
+      return variants.get(high);
+    };
+    return variant(false);
   }
   return {
     ...(n.rally ? buildRallyCar(e, n, mergeByMaterial) : buildRoadCar(e, n, mergeByMaterial)),

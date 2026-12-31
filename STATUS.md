@@ -36,10 +36,10 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 
 ## Grafik und freies Fahren in Schlieren
 
-- Alle acht Fahrzeuge verwenden eigene prozedurale Karosserien, Heckleuchten, Schriftzüge und Räder. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der GT3-RS-Flügel reicht im Modell bis etwa 1,51 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
-- Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke und höchstens 40 Meshes pro Fahrzeug ohne browserabhängige Texturen. Das ist kein Bildratentest.
+- Alle acht Fahrzeuge verwenden eigene prozedurale Karosserien, Heckleuchten, Schriftzüge und Räder. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der neue GT3-RS-Flügel reicht an den Endplatten bis etwa 1,54 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
+- Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke auf Low und Medium sowie höchstens 40 Meshes pro Fahrzeug ohne browserabhängige Texturen. Für die detaillierte Porsche-Variante liegt die Obergrenze bei 80 000 Dreiecken. Das ist kein Bildratentest.
 - Bergstrecke und Übungsplatz haben detailliertere Oberflächen. Auf der Etappe kommen differenzierte Böschungen, Felsen und Dächer hinzu.
-- Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start auf der Zürcherstrasse. Brücken und Unterführungen sind vereinfacht.
+- Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start am Kesslerplatz auf der Badenerstrasse. Brücken und Unterführungen sind vereinfacht.
 
 ## Artifact
 
@@ -54,3 +54,16 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 - `src/audio/session.js` meldet den Ton auf iPhones als Wiedergabe an, damit ihn der Stummschalter nicht unterdrückt. Oben gibt es auf Touch-Geräten einen Tonknopf. Geprüft mit iPhone- und Android-Profil in Chromium samt Artifact-Regeln, nicht auf einem echten iPhone.
 - Alle acht Autos nutzen eine Klangbank aus KI-erzeugten Motorklängen (siehe `SOUND.md`). Der berechnete Motor läuft nur, bis sie geladen ist oder wenn sie fehlt.
 - Schlieren startet an der Haltestelle Kesslerplatz (Badenerstrasse, Position aus OpenStreetMap).
+
+## Einzelabnahme des Porsche
+
+Der erste Entwurf wurde abgelehnt. Für die nächste Version ist der [992 GT3 RS mit den Daten von 2022](docs/gt3rs/REFERENZEN.md) festgelegt. Die Blender-Konturstudie und ein Exporttest mit dem bisherigen Modell liegen vor. Die folgenden Angaben beschreiben den bisherigen Spielstand.
+
+Der [Bildvergleich](docs/gt3rs/README.md) zeigt die neue Karosserie am Kesslerplatz. Das Modell enthält eine gerundete Aussenhaut, Radkästen, getrennte Rückleuchten, eine getönte Verglasung mit vereinfachtem Innenraum sowie Y-Speichen mit Bremsscheiben. Die vier Radmittelpunkte folgen der gemeinsamen Spurweite der Simulation. Vorne und hinten wird wie in der Physik derselbe Abrollradius verwendet.
+
+| Stufe | Dreiecke inkl. Räder | Meshes | Lack |
+| --- | ---: | ---: | --- |
+| Low und Medium | 12’396 | 25 | Vorberechnete Reflexion |
+| High und Ultra | 64’374 | 25 | Klarlack und statisches Umgebungsbild |
+
+Die Aufnahmen entstanden auf einem Linux-Rechner unter Chromium mit WebGL2, auch im emulierten Handy-Querformat. Die Messung unter WebGPU auf dem Mac und Tests auf physischen Handys stehen aus. Die Freigabe dieses Entwurfs für weitere Fahrzeuge und die Arbeiten an Stadt, Bergstrecke und Licht stehen ebenfalls aus.

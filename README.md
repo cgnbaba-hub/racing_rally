@@ -8,6 +8,10 @@ Wähle **Esc → Startort → Schlieren · Kesslerplatz → Fahrt starten**. Du 
 
 Der rund 2,1 × 1,7 km grosse Ausschnitt basiert auf OpenStreetMap. Die Stadt ist eben, auch an Brücken und Unterführungen. Gebäude und rote Kartenränder begrenzen die Fahrt. Bäume und Laternen sind Kulisse. Die Höhen, Fassaden, das Hintergrundpanorama und die Strassenbreiten sind vereinfacht. Es gibt hier keine Zeitnahme oder vorgegebene Route.
 
+## Porsche im Vergleich
+
+Wähle im Setup **Porsche 911 GT3 RS**, **Schlieren · Kesslerplatz** und **Sommer**. Low und Medium verwenden das kompakte Modell. High und Ultra zeigen zusätzliche Details und physikalischen Klarlack. [Bilder vor und nach dem Umbau](docs/gt3rs/README.md) zeigen dieselben Kamerapositionen in beiden Versionen.
+
 ## Hörproben
 
 Öffne `Motoren.html` im ZIP für den [Vergleich der acht Motoren](SOUND.md). Im Spiel ändert **C** neben der Kamera auch die Klangperspektive.

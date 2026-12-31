@@ -54,3 +54,17 @@ Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`)
 Die Fahrbahnmuster, Felsen, Böschungen und Dachformen entstehen im Spiel aus eigenen Zeichenfunktionen und Geometrien. Die Positionen und Grössen der Details sind gestalterische Annahmen. Die Beläge sind keine Messung des aktuellen Strassenzustands.
 
 Die Player in `Motoren.html` enthalten eigene Synthese aus dem Spiel. Externe Videoverweise sind reine Links zum freiwilligen Vergleich. Es wurden keine YouTube-Inhalte eingebunden.
+
+## Porsche-Entwurf nach der blauen Heckansicht
+
+- `src/cars/gt3rs.js` und `src/cars/gtWheels.js` sind eigener Projektcode für dieses private Spiel. Es wurden keine fremden 3D-Dateien, Texturen oder Schriftdateien übernommen. Die Geometrie, die beiden Reflexionstexturen und die Räder werden daraus zur Laufzeit erzeugt. Für die Konstruktion kommen Three.js und die zugehörigen Geometriewerkzeuge unter der oben genannten MIT-Lizenz zum Einsatz. Für den eigenen Entwurf wurde keine separate Weiterverbreitungslizenz vergeben.
+- Die vom Auftraggeber bereitgestellte Heckansicht dient der visuellen Orientierung für Farbe, Heckleuchten, Flügel und Endrohre. Die Vorlage selbst wird weder ausgeliefert noch als Textur verwendet. Abmessungen aus den oben verlinkten Porsche-Daten und `src/cars/specs.js`. Die dargestellte Karosserie ist eine Interpretation, kein lizenziertes Herstellermodell.
+- Die Vergleichsbilder unter `docs/gt3rs/` sind eigene Bildschirmaufnahmen beider Spielstände in Chromium. Sie enthalten die Spielgrafik, die oben genannten Schriften und die Schlieren-Szene auf Basis von © OpenStreetMap contributors (ODbL 1.0). Für die Dokumentation, Bilder und Testergänzungen gilt wie für den eigenen Projektcode der private Projektumfang. Es werden keine zusätzlichen Rechte an Marken oder Drittinhalten vergeben.
+
+## Prüfmaterial zum Porsche
+
+`docs/gt3rs/Porsche-10-Ansichten.jpg` und die zehn JPGs im [Prüfpaket](docs/gt3rs/Porsche-911-GT3-RS.zip) sind eigene Renderings des High-Modells aus `81b956d` mit neutraler Studiobeleuchtung. Die Bildtafel wurde mit ImageMagick zusammengesetzt. Das Paket enthält ausserdem einen eigenen Offline-Betrachter, eine Anleitung und den GLB-Export des eigenen Modells mit den fünf vorgesehenen Baugruppen. Der Betrachter nutzt Three.js r188 und OrbitControls, der Export den GLTFExporter von Three.js (MIT, Lizenztext im ZIP). Für diese eigenen Darstellungen und den Modell-Export wurde keine separate Lizenz vergeben. Es sind keine externen 3D-Dateien oder Referenzbilder enthalten.
+
+## Formstudie des 992
+
+[Quellenverzeichnis](docs/gt3rs/REFERENZEN.md), [Blender-Kurven](docs/gt3rs/992-Konturen.blend) und [Zeichnung](docs/gt3rs/992-Konturen.png) sind eigene Projektarbeiten ohne gesonderte Lizenz. Das Bild wurde mit Blender 4.3.2 aus den eigenen Kurven gerendert. Als Orientierung dienten Porsche AG, GT3 RS Studioaufnahmen zur Premiere 2022 und Datenblatt S22_3515_en, sowie die Radpositionen aus dem Projekt. Die Bildquellen und Modellvorschauen im Verzeichnis sind externe Verweise. Es wurden keine fremden Modelle, Fotos oder Texturen in die Dateien aufgenommen. Für die verlinkten Inhalte gelten die Bedingungen der jeweiligen Rechteinhaber.
