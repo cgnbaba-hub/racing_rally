@@ -34,3 +34,7 @@ npm run build
 | `terrain.json` | 365 Kacheln à 192 m mit Ursprung und Pixelversatz im Bildatlas. 598 vereinfachte Gebäudekörper aus OSM-Umrissen. |
 | `height.bin` | Je Kachel 49 × 49 Höhen, danach 17 × 17 Höhen. Dezimeter als vorzeichenbehaftete 16-Bit-Werte, Little Endian, zeilenweise ab Nordwesten. |
 | `ortho.jpg` | SWISSIMAGE-Atlas mit 1920 × 1920 Pixeln. Die Landschaft erhält im Spiel ihre jahreszeitliche Färbung. |
+
+## Stadtgebiet Schlieren
+
+`python3 tools/schlieren.py` lädt bei fehlendem Cache den OSM-Ausschnitt nach `tools/raw/schlieren.osm` und erzeugt `public/stage/schlieren.json`. Der Export nutzt lokale Meterkoordinaten um 8,4475° Ost und 47,396° Nord. Die Spielfläche misst 2100 × 1700 m. Der Stadtmodus verwendet eine Ebene mit Gebäudekollisionen. Brücken und Unterführungen liegen in dieser Fassung auf derselben Höhe. Bei einem neuen Export Startpunkt und Kreuzungen erneut prüfen.
