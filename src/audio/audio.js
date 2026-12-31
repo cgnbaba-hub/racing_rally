@@ -5,8 +5,8 @@ import { VOICES } from './voices.js';
 import { createEngineNode } from './worklet.js';
 
 const LOOP_RPMS = [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000];
-// Eigene Aufnahmen ersetzen die Synthese, sobald sie unter assets/audio/<Fahrzeug>/ liegen:
-// load_1000.wav … load_8000.wav (unter Last) und coast_1000.wav … coast_8000.wav (im Schub).
+// User recordings can replace synthesis: assets/audio/<car>/load_1000.wav through
+// load_8000.wav, and coast_1000.wav through coast_8000.wav.
 const RECORDINGS = import.meta.glob('../../assets/audio/*/*.wav', { eager: true, query: '?url', import: 'default' });
 
 const unit = (value) => clamp(Number.isFinite(value) ? value : 0, 0, 1);
@@ -45,7 +45,7 @@ export class CarAudio {
     if (this.master) this.glide(this.master.gain, this.sample?.paused ? 0 : this.volume);
   }
 
-  // Der Browser erlaubt Ton erst nach einem Klick oder Tastendruck.
+  // Browsers require a user gesture before playing audio.
   async enable() {
     if (this.context) {
       await this.context.resume().catch(() => {});
@@ -111,7 +111,7 @@ export class CarAudio {
     };
     for (const [id, { tone }] of Object.entries(SURFACES))
       this.tyres[id] = channel('bandpass', tone.frequency, tone.q);
-    // Abrollgeräusch: grober Schotter und Schnee sind schon ohne Rutschen zu hören.
+    // Coarse gravel and snow make rolling noise even with no wheel slip.
     this.rolling = channel('lowpass', 520);
     this.wind = channel('lowpass', 950);
     this.crash = channel('lowpass', 240);
@@ -123,6 +123,11 @@ export class CarAudio {
       return id === this.id && LOOP_RPMS.includes(+rpm) ? [{ kind, rpm: +rpm, url }] : [];
     });
     if (!files.some((file) => file.kind === 'load') || !files.some((file) => file.kind === 'coast')) return false;
+    this.recordingFilter = this.context.createBiquadFilter();
+    this.recordingFilter.type = 'lowpass';
+    this.recordingFilter.frequency.value = this.context.sampleRate * 0.49;
+    this.recordingFilter.Q.value = 0;
+    this.recordingGain = this.context.createGain();
     this.loops = await Promise.all(
       files.map(async ({ kind, rpm, url }) => {
         const source = this.context.createBufferSource();
@@ -130,15 +135,16 @@ export class CarAudio {
         source.loop = true;
         const gain = this.context.createGain();
         gain.gain.value = 0;
-        source.connect(gain).connect(this.engineGain);
+        source.connect(gain).connect(this.recordingFilter);
         source.start();
         return { kind, rpm, source, gain: gain.gain };
       }),
     );
+    this.recordingFilter.connect(this.recordingGain).connect(this.engineGain);
     return true;
   }
 
-  // Aufnahmen nach Drehzahl überblenden und auf die genaue Drehzahl stimmen.
+  // Crossfade adjacent recordings and pitch them to the current RPM.
   mixRecordings(rpm, load) {
     for (const kind of ['load', 'coast']) {
       const loops = this.loops.filter((loop) => loop.kind === kind).sort((a, b) => a.rpm - b.rpm);
@@ -159,12 +165,18 @@ export class CarAudio {
   update(sample) {
     this.sample = sample;
     if (!this.master) return;
-    const { rpm, throttle, gear, cut, speed, slip, surface, impact, paused } = sample;
+    const { rpm, throttle, gear, cut, speed, slip, surface, impact, paused, camera } = sample;
     this.glide(this.master.gain, paused ? 0 : this.volume);
     if (paused) return;
     const load = unit(throttle);
-    if (this.recorded) this.mixRecordings(Math.max(1000, rpm), cut ? 0 : load);
-    else this.engine?.({ rpm: Math.max(1000, rpm), load, gear: Math.abs(gear), cut });
+    if (this.recorded) {
+      const cutoff = camera === 2 ? 1950 : camera === 1 ? 7150 : this.context.sampleRate * 0.49;
+      this.glide(this.recordingFilter.frequency, cutoff, 0.085);
+      this.glide(this.recordingGain.gain, camera === 2 ? 0.82 : camera === 1 ? 0.94 : 1, 0.085);
+      this.mixRecordings(Math.max(1000, rpm), cut ? 0 : load);
+    } else {
+      this.engine?.({ rpm: Math.max(1000, rpm), load, gear: Math.abs(gear), cut, camera });
+    }
 
     const moving = Math.min(1, speed / 6);
     const sliding = unit((slip - 0.08) * 1.3) * moving;

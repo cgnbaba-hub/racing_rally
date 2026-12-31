@@ -8,6 +8,10 @@ Wähle **Esc → Startort → Schlieren · Freies Fahren → Fahrt starten**. Du
 
 Der rund 2,1 × 1,7 km grosse Ausschnitt basiert auf OpenStreetMap. Die Stadt ist eben, auch an Brücken und Unterführungen. Gebäude und rote Kartenränder begrenzen die Fahrt. Bäume und Laternen sind Kulisse. Die Höhen, Fassaden, das Hintergrundpanorama und die Strassenbreiten sind vereinfacht. Es gibt hier keine Zeitnahme oder vorgegebene Route.
 
+## Hörproben
+
+Öffne `Motoren.html` im ZIP für den [Vergleich der acht synthetischen Motoren](SOUND.md). Im Spiel ändert **C** neben der Kamera auch die Klangperspektive.
+
 ## Start
 
 Ein fertiges Spielpaket ganz entpacken und `Racing-Rally.html` im aktuellen Chrome oder Edge öffnen. Einmal ins Spiel klicken und den Ton einschalten. Für die Grafik braucht es WebGPU oder WebGL2. Für den optionalen [Mac-Start](packaging/Start.txt) mit lokalem Server gehören `Mac-Start.command` und die HTML-Datei in denselben Ordner. Das Skript benötigt Perl mit IO::Socket::INET und Port 8765. Der lokale Server und der direkte Dateistart verwenden getrennte Browserspeicher.

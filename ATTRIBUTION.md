@@ -52,3 +52,5 @@ Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`)
 ## Details der Bergstrecke und des Übungsplatzes
 
 Die Fahrbahnmuster, Felsen, Böschungen und Dachformen entstehen im Spiel aus eigenen Zeichenfunktionen und Geometrien. Die Positionen und Grössen der Details sind gestalterische Annahmen. Die Beläge sind keine Messung des aktuellen Strassenzustands.
+
+Die Player in `Motoren.html` enthalten eigene Synthese aus dem Spiel. Externe Videoverweise sind reine Links zum freiwilligen Vergleich. Es wurden keine YouTube-Inhalte eingebunden.

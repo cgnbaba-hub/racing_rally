@@ -1,10 +1,6 @@
-// Motorklang aus einem vereinfachten physikalischen Modell: Jeder Zylinder stösst beim Öffnen der
-// Auslassventile einen Druckstoss aus. Die Stösse laufen durch Krümmer und Auspuffrohr, werden am
-// offenen Ende reflektiert und erzeugen so die typischen Resonanzen. Dazu kommen Strömungsrauschen,
-// Ansaugung, Turbolader, Kompressor, Getriebe und Fehlzündungen.
-//
-// WICHTIG: Die Klasse darf nichts ausserhalb von sich selbst verwenden. Ihr Quelltext wird für das
-// AudioWorklet als Text übernommen (siehe worklet.js).
+// Each exhaust valve releases a shaped pressure pulse into its runner and tailpipe.
+// Turbulence, intake pressure, drivetrain noise, and induction form separate layers.
+// The worklet serializes this class into a Blob, so it must have no external dependencies.
 export class EngineSynth {
   constructor(voice, sampleRate, limiter) {
     this.voice = voice;
@@ -17,10 +13,19 @@ export class EngineSynth {
     this.seed = 1;
     this.strength = voice.fire.map(() => 1);
     this.fired = voice.fire.map(() => false);
+    // Lookup the continuous exhaust pulse instead of evaluating three transcendental
+    // functions per active cylinder per sample. The last entry is exactly zero.
+    this.pulse = Float32Array.from({ length: 257 }, (_, i) => {
+      if (i === 256) return 0;
+      const t = i / 256;
+      const blowdown = Math.exp(-7 * t) * (1 - Math.exp(-27 * t)) ** 2;
+      const displacement = Math.sin(Math.PI * t) ** 2;
+      return 1.7 * blowdown + 0.37 * displacement;
+    });
     this.size = 4096;
     this.cursor = 0;
     this.banks = voice.pipe.map((length) => ({
-      // Schallweg hin und zurück bei rund 500 m/s im heissen Abgas.
+      // Round trip at roughly 500 m/s in hot exhaust gas.
       delay: Math.max(8, Math.round(((2 * length) / 500) * sampleRate)),
       incoming: new Float32Array(this.size),
       pipe: new Float32Array(this.size),
@@ -29,18 +34,26 @@ export class EngineSynth {
     }));
     this.runner = voice.runner.map((ms) => Math.round((ms / 1000) * sampleRate));
     this.tone = voice.tone.map(([f, q, db]) => this.peak(f, q, db));
-    this.intakeBand = this.band(420, 0.9);
-    this.turboBand = this.band(5200, 1.6);
+    this.intakeBand = this.band(voice.intakeHz, 0.95);
+    this.exhaustAir = this.band(1450, 0.68);
+    this.turboBand = voice.turbo ? this.band(voice.airHz, 0.76) : null;
+    this.cabinBody = this.peak(180, 0.85, 4);
     this.lowpass = [0, 0];
     this.dc = [0, 0];
+    this.cabin = 0;
+    this.hood = 0;
+    this.cabinLowpass = 0;
+    this.cabinIntake = 0;
     this.spool = 0;
     this.release = 0;
-    this.pop = 0;
+    this.tipIn = 0;
+    this.overrun = 0;
     this.bang = 0;
-    this.bangDecay = 0.99;
+    this.bangRing = 0;
+    this.bangHoldoff = 0;
     this.wasLoaded = false;
+    this.wasCut = false;
     this.angles = { turbo: 0, gear: 0, blower: 0, flutter: 0 };
-    this.level = 0;
   }
 
   random() {
@@ -71,23 +84,38 @@ export class EngineSynth {
     return y;
   }
 
-  // Einmal pro Audioblock: langsame Zustände (Laderdrehzahl, Schubbetrieb).
+  decay(seconds) {
+    return Math.exp(-1 / (seconds * this.rate));
+  }
+
+  // Update envelopes once per render block. A brief ignition cut on an upshift
+  // cracks through the exhaust, while a lift can release compressor pressure.
   control(dt) {
     const { target, voice } = this;
-    const loaded = target.load > 0.45;
+    const pedal = target.load;
     const rev = Math.min(1.1, this.rpm / this.limiter);
-    if (this.wasLoaded && target.load < 0.2) {
-      if (rev > 0.42) this.pop = voice.pops * (0.5 + 0.5 * rev);
-      if (this.spool > 0.35) this.release = this.spool;
+    if (this.wasLoaded && pedal < 0.24 && !target.cut) {
+      if (rev > 0.34) this.overrun = voice.pops * rev;
+      if (this.spool > 0.28) {
+        this.release = this.spool * voice.turbo;
+        this.angles.flutter = 0;
+      }
       this.wasLoaded = false;
-    } else if (loaded) {
-      this.wasLoaded = true;
-      this.pop *= 0.5;
     }
-    this.pop *= Math.exp(-dt / 0.75);
-    this.release *= Math.exp(-dt / 0.22);
-    const boost = target.load * Math.min(1, Math.max(0, rev * 1.7 - 0.25));
-    this.spool += (boost - this.spool) * (1 - Math.exp(-dt / (boost > this.spool ? 0.38 : 0.7)));
+    if (!target.cut && pedal > 0.52 && !this.wasLoaded) {
+      this.tipIn = pedal - this.load;
+      this.wasLoaded = true;
+    }
+    if (target.cut && !this.wasCut) {
+      if (this.load > 0.3 && rev > 0.48) this.bang = voice.pops * (0.15 + 0.6 * rev);
+      if (pedal < 0.24) this.wasLoaded = false;
+    }
+    this.wasCut = target.cut;
+    const boost = pedal * Math.min(1, Math.max(0, rev * 1.85 - 0.32));
+    this.spool += (boost - this.spool) * (1 - Math.exp(-dt / (boost > this.spool ? 0.31 : 0.43)));
+    this.overrun *= Math.exp(-dt / (pedal > 0.45 ? 0.04 : 0.31));
+    this.release *= Math.exp(-dt / (pedal > 0.45 ? 0.035 : 0.16));
+    this.tipIn *= Math.exp(-dt / 0.09);
   }
 
   process(out) {
@@ -99,21 +127,32 @@ export class EngineSynth {
     const load = target.cut ? 0 : target.load;
     const count = voice.fire.length;
     const perCylinder = 1.15 / Math.sqrt(count / 4);
-    const smoothRpm = 1 - Math.exp(-1 / (0.018 * rate));
-    const smoothLoad = 1 - Math.exp(-1 / (0.022 * rate));
+    const smoothRpm = 1 - this.decay(0.018);
+    const smoothLoad = 1 - this.decay(target.cut ? 0.006 : 0.024);
+    const smoothCamera = 1 - this.decay(0.085);
+    const cabinTarget = Number(target.camera === 2);
+    const hoodTarget = Number(target.camera === 1);
     const teeth = 13 + 2.6 * Math.max(1, target.gear);
-    const turboStep = (tau * (2100 + 8200 * this.spool)) / rate;
-    const closing = 1 - Math.exp((-tau * voice.cutoff * (0.42 + 0.58 * this.load)) / rate);
+    const turboStep = (tau * (1320 + 4050 * this.spool)) / rate;
+    const closing = 1 - Math.exp((-tau * voice.cutoff * (0.43 + 0.57 * this.load)) / rate);
+    const cabinClosing = 1 - Math.exp((-tau * 1450) / rate);
+    const bangDecay = this.decay(0.005);
+    const bangRingDecay = this.decay(0.018);
+    const sampleSeconds = 1 / rate;
+    const pulseIndex = 256 / voice.pulse;
 
     for (let i = 0; i < out.length; i++) {
       this.rpm += (target.rpm - this.rpm) * smoothRpm;
       this.load += (load - this.load) * smoothLoad;
+      this.cabin += (cabinTarget - this.cabin) * smoothCamera;
+      this.hood += (hoodTarget - this.hood) * smoothCamera;
+      this.bangHoldoff = Math.max(0, this.bangHoldoff - sampleSeconds);
       const n = this.cursor;
       const crank = this.rpm / 60 / rate;
       this.phase += crank / 2;
       if (this.phase >= 1) this.phase -= 1;
-      const idle = this.rpm < 1500 ? 1 : 0;
-      const power = 0.2 + 0.8 * this.load + 0.3 * idle;
+      const idle = Math.max(0, Math.min(1, (1600 - this.rpm) / 600));
+      const power = (0.19 + 0.81 * this.load + 0.21 * idle) * (target.cut ? 0.73 : 1);
       let flow = 0;
 
       for (let c = 0; c < count; c++) {
@@ -125,84 +164,85 @@ export class EngineSynth {
         }
         if (!this.fired[c]) {
           this.fired[c] = true;
-          // Kein Arbeitsspiel gleicht dem anderen, im Schub und im Leerlauf noch weniger.
-          const spread = 0.1 + 0.22 * (1 - this.load);
+          // Small variations in cylinder filling become more audible off throttle.
+          const spread = 0.052 + 0.13 * (1 - this.load) + 0.055 * idle;
           this.strength[c] = 1 + (this.random() - 0.5) * 2 * spread;
-          if (limiting && this.random() < 0.55) this.strength[c] = 0.12;
-          if (this.pop > 0.05 && this.random() < this.pop * 0.42) {
-            this.bang = 1.6 + this.random() * 2.2;
-            this.bangDecay = Math.exp(-1 / ((0.004 + this.random() * 0.009) * rate));
+          if (limiting && load > 0.25 && this.random() < 0.48) this.strength[c] *= 0.16;
+          if (this.bangHoldoff === 0 && this.overrun > 0.045 && this.random() < this.overrun * 0.18) {
+            this.bang = this.overrun * (0.9 + this.random() * 1.7);
+            this.bangHoldoff = 0.038 + 0.045 * this.random();
           }
         }
-        const t = x / voice.pulse;
-        // Steiler Vorauslass, dann das Ausschieben durch den Kolben.
-        const blow = Math.exp(-7 * t) * (1 - Math.exp(-42 * t));
-        const push = Math.sin(Math.PI * t) ** 2;
-        const p = (blow * 1.5 + push * 0.34) * power * this.strength[c] * perCylinder;
-        flow += p;
-        banks[voice.bank[c] % banks.length].incoming[(n + this.runner[c]) & mask] += p;
+        const position = x * pulseIndex;
+        const index = position | 0;
+        const shape = this.pulse[index] + (this.pulse[index + 1] - this.pulse[index]) * (position - index);
+        const pressure = shape * power * this.strength[c] * perCylinder;
+        flow += pressure;
+        banks[voice.bank[c]].incoming[(n + this.runner[c]) & mask] += pressure;
       }
 
       const white = this.random() * 2 - 1;
-      let bang = 0;
-      if (this.bang > 0.01) {
-        bang = this.bang * (0.55 + 0.75 * white);
-        this.bang *= this.bangDecay;
-      }
+      this.bangRing += (this.bang - this.bangRing) * (1 - bangRingDecay);
+      const bang = 0.68 * (this.bang - this.bangRing) + this.bang * white * 0.43;
+      this.bang *= bangDecay;
 
       let exhaust = 0;
       for (const bank of banks) {
-        const wave = bank.incoming[n & mask] + bang / banks.length;
-        bank.incoming[n & mask] = 0;
+        const wave = bank.incoming[n] + bang / banks.length;
+        bank.incoming[n] = 0;
         const returned = bank.pipe[(n - bank.delay) & mask];
-        bank.damp += (returned - bank.damp) * 0.42;
-        const inside = wave - 0.62 * bank.damp;
-        bank.pipe[n & mask] = inside;
-        // Am Rohrende wird vor allem die Druckänderung abgestrahlt.
+        bank.damp += (returned - bank.damp) * 0.27;
+        const inside = wave - voice.reflection * bank.damp;
+        bank.pipe[n] = inside;
         const change = inside - bank.last;
         bank.last = inside;
-        exhaust += inside * 0.34 + change * 3.2;
+        exhaust += inside * 0.52 + change * 1.65;
       }
-      // Turbulenz: Rauschen, das im Takt der Druckstösse atmet.
-      exhaust += white * flow * flow * voice.rasp * 0.34;
+      exhaust += this.filter(this.exhaustAir, white) * flow * voice.rasp * (0.28 + 0.26 * this.load);
 
-      let y = Math.tanh(exhaust * voice.drive * 0.62);
+      let y = Math.tanh(exhaust * voice.drive * 0.52);
       for (const tone of this.tone) y = this.filter(tone, y);
       this.lowpass[0] += (y - this.lowpass[0]) * closing;
       this.lowpass[1] += (this.lowpass[0] - this.lowpass[1]) * closing;
-      y = this.lowpass[1] * 0.45;
+      exhaust = this.lowpass[1] * 0.55;
 
-      const suction = 0.4 + 0.6 * Math.sin(tau * this.phase * count);
-      y += this.filter(this.intakeBand, white * 0.55 + suction * 0.5) * voice.intake * this.load * crank * rate * 0.0052;
-
+      const rev = Math.min(1.1, this.rpm / this.limiter);
+      let induction = this.filter(this.intakeBand, flow * (0.9 + 0.28 * white) + white * 0.15)
+        * voice.intake * (0.06 + 0.24 * rev * rev) * (this.load + 0.65 * Math.max(0, this.tipIn));
+      let transmission = 0;
       const angle = this.angles;
       if (voice.whine) {
-        angle.gear += crank * teeth * tau;
+        angle.gear += crank * teeth * tau * (1 + 0.0035 * white);
         if (angle.gear > tau) angle.gear -= tau;
-        const mesh = Math.sin(angle.gear) + 0.5 * Math.sin(2 * angle.gear) + 0.22 * Math.sin(3 * angle.gear);
-        y += mesh * voice.whine * (0.012 + 0.03 * this.load) * Math.min(1, this.rpm / 5000);
+        const mesh = Math.sin(angle.gear) + 0.29 * Math.sin(2 * angle.gear);
+        transmission += mesh * voice.whine * (0.004 + 0.022 * this.load) * Math.min(1, this.rpm / 4900);
       }
       if (voice.blower) {
         angle.blower += crank * 11.5 * tau;
         if (angle.blower > tau) angle.blower -= tau;
-        y += (Math.sin(angle.blower) + 0.45 * Math.sin(2 * angle.blower)) * voice.blower * (0.008 + 0.034 * this.load);
+        transmission += (Math.sin(angle.blower) + 0.24 * Math.sin(2 * angle.blower)) * voice.blower * (0.006 + 0.029 * this.load);
       }
       if (voice.turbo) {
-        angle.turbo += turboStep * (1 + 0.004 * white);
+        angle.turbo += turboStep * (1 + 0.046 * white);
         if (angle.turbo > tau) angle.turbo -= tau;
         const hiss = this.filter(this.turboBand, white);
-        y += voice.turbo * this.spool * this.spool * (0.016 * Math.sin(angle.turbo) + 0.05 * hiss);
-        if (this.release > 0.02) {
-          // Verdichterpumpen: das "Stu-tu-tu" beim Gaswegnehmen.
-          angle.flutter += (tau * (17 + 14 * this.release)) / rate;
-          const gate = 1 - voice.surge * (0.5 + 0.5 * Math.cos(angle.flutter));
-          y += hiss * this.release * gate * voice.turbo * 0.34;
-        } else angle.flutter = 0;
+        induction += voice.turbo * this.spool * this.spool * (0.006 * Math.sin(angle.turbo) + 0.068 * hiss);
+        if (this.release > 0.014) {
+          angle.flutter += (tau * (15 + 11 * this.release)) / rate;
+          const gate = 1 - voice.surge * (0.5 - 0.5 * Math.cos(angle.flutter));
+          induction += hiss * this.release * gate * (0.19 + 0.15 * voice.surge);
+        }
       }
 
+      this.cabinLowpass += (exhaust - this.cabinLowpass) * cabinClosing;
+      this.cabinIntake += (induction - this.cabinIntake) * cabinClosing;
+      const cabinExhaust = this.filter(this.cabinBody, this.cabinLowpass) * 0.64;
+      y = exhaust + this.cabin * (cabinExhaust - exhaust) - this.hood * exhaust * 0.22;
+      y += induction * (1 - 0.46 * this.cabin + 0.76 * this.hood) + 0.8 * this.cabin * this.cabinIntake;
+      y += transmission * (0.68 + 1.2 * this.cabin + 0.25 * this.hood);
       this.dc[0] = y - this.dc[1] + 0.996 * this.dc[0];
       this.dc[1] = y;
-      out[i] = Math.tanh(this.dc[0] * voice.gain * 1.1);
+      out[i] = Math.tanh(this.dc[0] * voice.gain * 1.05);
       this.cursor = (n + 1) & mask;
     }
   }

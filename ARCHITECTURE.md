@@ -6,7 +6,7 @@
 2. Pro `requestAnimationFrame` liest `Input.sample()` Tastatur und Gamepad. Optional liefert `src/switchPro.js` Berichte des Nintendo-Geräts über WebHID. `src/input.js` normalisiert Achsen und Tasten. Die Pedalrampen laufen im Physiktakt. Das Setup pausiert die Simulation.
 3. `FixedClock.advance()` in `src/run.js` übernimmt höchstens 100 ms pro Bild. Es führt ganze Schritte von 1/120 s aus und behält den Rest zur Interpolation. Ein Hänger von zwei Sekunden löst damit höchstens zwölf Nachholschritte aus. Im Zeitfahren kann die simulierte Dauer von der Echtzeit abweichen.
 4. `Run.step()` startet im Zeitfahren mit dem ersten Gasbefehl. Es ruft `Vehicle.step()` auf, aktualisiert Sektoren oder Driftwertung und erfasst die Zielankunft.
-5. `src/view.js` interpoliert Position und Orientierung zwischen zwei Physikständen. Es setzt Radknoten, Kamera, Ghost, Spuren und Partikel. Das HUD wird während der Fahrt frühestens nach 32 ms erneuert. Der Ton erhält Drehzahl, Gas, Gang, Schaltunterbrechung, Tempo, Schlupf, Belag und den stärksten Aufprall des Bilds.
+5. `src/view.js` interpoliert Position und Orientierung zwischen zwei Physikständen. Es setzt Radknoten, Kamera, Ghost, Spuren und Partikel. Das HUD wird während der Fahrt frühestens nach 32 ms erneuert. Der Ton erhält Kameraperspektive, Drehzahl, Gas, Gang, Schaltunterbrechung, Tempo, Schlupf, Belag und den stärksten Aufprall des Bilds.
 
 ## Kräfte und Strecke
 

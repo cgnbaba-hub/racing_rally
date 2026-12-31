@@ -913,6 +913,7 @@ export function keyLabel(e) {
       }
     }
     p.update({
+      camera: g.camera(),
       rpm: d.drive.rpm,
       throttle: w.throttle,
       speed: d.speed,
