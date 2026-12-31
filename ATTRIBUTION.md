@@ -54,3 +54,21 @@ Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`)
 Die Fahrbahnmuster, Felsen, Böschungen und Dachformen entstehen im Spiel aus eigenen Zeichenfunktionen und Geometrien. Die Positionen und Grössen der Details sind gestalterische Annahmen. Die Beläge sind keine Messung des aktuellen Strassenzustands.
 
 Die Player in `Motoren.html` enthalten eigene Synthese aus dem Spiel. Externe Videoverweise sind reine Links zum freiwilligen Vergleich. Es wurden keine YouTube-Inhalte eingebunden.
+
+## Fahrzeugstudien
+
+[Galerie und Modellpaket](docs/fahrzeuge/README.md) enthalten eigene Arbeiten für das private Projekt Racing Rally. Dazu gehören die Texte und die Anleitung, acht in Blender 4.3.2 erzeugte Szenen, sechzehn GLB-Exporte, die Studioaufnahmen und die daraus erzeugten Übersichten und Drehvideos. Es wurde keine gesonderte Lizenz zur Weitergabe erteilt. Die Rechte an Marken und Modellbezeichnungen verbleiben bei den jeweiligen Inhabern. Die Modelle sind eigenständige Annäherungen. Es wurden keine fremden 3D-Dateien, Bildtexturen, Fotos oder Tonaufnahmen übernommen.
+
+Die Abmessungen und Radpositionen beruhen auf den Fahrzeugdaten des Projekts und den oben aufgeführten technischen Quellen. Die Bilder auf den folgenden Seiten dienten zur visuellen Orientierung. Bei den Commons-Fotos führen die Links auch zu Urheberangaben und Lizenztexten.
+
+- [Porsche 911 GT3 RS, Baureihe 992, Studioaufnahmen der Premiere 2022](https://newsroom.porsche.com/en/2022/products/porsche-911-gt3-rs-world-premiere-29177.html) und [eigene Konturstudie](https://github.com/cgnbaba-hub/racing_rally/blob/27150b96f5b2e2b64bbf5841e48047d01d364968/docs/gt3rs/992-Konturen.png)
+- [Pagani Huayra](https://www.pagani.com/huayra/)
+- Toyota Gazoo Racing, [GR Yaris Rally2](https://toyotagazooracing.com/rally2/cars/) und [GR Yaris Rally1](https://toyotagazooracing.com/wrc/cars/2022/)
+- [Subaru Impreza WRC ’97](https://commons.wikimedia.org/wiki/File:Subaru_Impreza_WRC97_%2852344084299%29.jpg), Wikimedia Commons, CC BY 2.0
+- [Audi Sport quattro S1 E2](https://commons.wikimedia.org/wiki/File:1985_Audi_Sport_Quattro_S1_E2_HCC23.jpg), Wikimedia Commons, CC BY-SA 4.0
+- [Lancia Delta S4](https://supercarnostalgia.com/blog/lancia-delta-s4-corsa), Supercar Nostalgia
+- [Lancia Stratos HF](https://commons.wikimedia.org/wiki/File:Lancia_Stratos_HF_-_Goodwood_2008.jpg), Wikimedia Commons, CC BY 2.0
+
+Die Studiobilder wurden mit einer eigenen Licht- und Kameraszene aus den GLB-Dateien erzeugt. Blender, ModernGL, Mesa, Pillow, ImageMagick und FFmpeg dienten nur der Herstellung und Prüfung. Das Spiel lädt diese Werkzeuge und die Studien nicht.
+
+Die Beschriftungen der animierten Übersicht wurden mit [DejaVu Sans Bold](https://dejavu-fonts.github.io/License.html) gerastert. Das Paket enthält keine Schriftdatei.
