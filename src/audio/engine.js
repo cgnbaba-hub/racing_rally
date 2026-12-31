@@ -249,6 +249,8 @@ export class EngineSynth {
         }
       }
 
+      // Pure computed tones stand out against recorded material.
+      if (this.grains) transmission *= 0.35;
       this.cabinLowpass += (exhaust - this.cabinLowpass) * cabinClosing;
       this.cabinIntake += (induction - this.cabinIntake) * cabinClosing;
       const cabinExhaust = this.filter(this.cabinBody, this.cabinLowpass) * 0.64;

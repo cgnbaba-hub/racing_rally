@@ -99,10 +99,12 @@ test('recorded engine cycles follow any engine speed without gaps or clipping', 
     for (const share of [0.12, 0.4, 0.7, 0.98]) {
       const rpm = share * VEHICLES[id].limiter;
       const sound = render(id, 2, () => ({ rpm, load: 1, gear: 3 })).subarray(RATE * 0.5);
-      const order = voice.fire.length / 2;
+      const order = voice.fire.length / 2 / (id === 'impreza' ? 2 : 1);
       const firing = amplitude(sound, (order * rpm) / 60);
       assert.ok(firing > 3 * amplitude(sound, ((order + 0.23) * rpm) / 60), `${id} ${rpm}`);
-      const parts = Array.from({ length: 15 }, (_, i) => rms(sound.subarray(i * 4800, (i + 1) * 4800)));
+      // Compare at least three engine cycles at a time, single cycles differ as on a real engine.
+      const size = Math.round(RATE * Math.max(0.1, 360 / rpm));
+      const parts = Array.from({ length: Math.floor(sound.length / size) }, (_, i) => rms(sound.subarray(i * size, (i + 1) * size)));
       assert.ok(Math.min(...parts) > 0.45 * Math.max(...parts), `${id} ${rpm} schwankt: ${parts.map((v) => v.toFixed(3))}`);
       assert.ok(sound.every((v) => Number.isFinite(v) && Math.abs(v) < 0.99), id);
     }

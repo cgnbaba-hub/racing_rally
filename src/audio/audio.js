@@ -96,7 +96,15 @@ export class CarAudio {
     this.buildNoises();
     this.engineGain = context.createGain();
     this.engineGain.gain.value = 1.5;
-    this.engineGain.connect(this.master);
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+      // Phone speakers barely reproduce the firing frequency, so lift the engine's texture.
+      const presence = context.createBiquadFilter();
+      presence.type = 'peaking';
+      presence.frequency.value = 900;
+      presence.Q.value = 0.5;
+      presence.gain.value = 5;
+      this.engineGain.connect(presence).connect(this.master);
+    } else this.engineGain.connect(this.master);
     try {
       this.recorded = await this.loadRecordings();
       if (this.recorded) return;

@@ -4,6 +4,9 @@ Tracks the firing frequency through a clip, marks every engine cycle and writes 
 passages with their cycle positions to public/engines/<car>.json. Needs numpy and ffmpeg.
 
   python3 scripts/engine-grains.py <car> <cylinders> load:clip.mp3:from-to coast:clip.mp3:from-to ...
+
+A fourth field guides the tracking with rough frequencies in Hz, evenly spread over the passage,
+such as load:clip.mp3:1.5-7:50,150,190. Append x2 when they follow twice the firing frequency, x0.5 for half of it.
 """
 from pathlib import Path
 import base64
@@ -24,7 +27,7 @@ def load(path):
     return np.frombuffer(raw, np.float32).astype(float)
 
 
-def ridge(x, low, high, hop=320, size=4096):
+def ridge(x, low, high, hop=320, size=4096, guide=None):
     """Most likely firing frequency per frame, found with a smooth path through the spectrogram."""
     pad = np.pad(x, size // 2)
     frames = np.arange(0, len(x), hop)
@@ -37,6 +40,10 @@ def ridge(x, low, high, hop=320, size=4096):
     rise = level - floor
     at = lambda f: np.array([np.interp(f, bins, row) for row in rise])
     score = at(grid) + 0.55 * at(2 * grid) + 0.3 * at(3 * grid)
+    if guide is not None:
+        # Stay near the given course, otherwise a neighbouring order may win.
+        course = np.interp(np.linspace(0, len(guide) - 1, len(frames)), np.arange(len(guide)), guide)
+        score -= 25 * np.maximum(0, np.abs(np.log(grid[None, :] / course[:, None])) - 0.13)
     best = score[0].copy()
     back = np.zeros(score.shape, int)
     reach = 5
@@ -115,20 +122,29 @@ def shape(x, at, rpm):
 def main():
     car, cylinders, *spans = sys.argv[1:]
     cylinders = int(cylinders)
-    tracks, sound, cycles, start, reference = {}, [], [], 0.0, None
+    sound, cycles, start, reference = [], [], 0.0, None
     for span in spans:
-        kind, clip, limits = span.split(':')
-        if clip not in tracks:
-            x = load(clip)
-            times, freq, _ = ridge(x, 700 / 120 * cylinders, 9400 / 120 * cylinders)
-            tracks[clip] = x, firing_phase(x, times, freq)
-        x, phase = tracks[clip]
-        begin, end = (int(float(v) * RATE) for v in limits.split('-'))
+        kind, clip, limits, *guide = span.split(':')
+        begin, end = map(float, limits.split('-'))
+        full = load(clip)
+        # A margin lets the filters settle before the passage starts.
+        edge = int(max(0, begin - 0.1) * RATE)
+        x = full[edge:int((end + 0.1) * RATE)]
+        begin, end = int(begin * RATE) - edge, min(len(x), int(end * RATE) - edge)
+        multiple = 1
+        course = None
+        if guide:
+            points, _, factor = guide[0].partition('x')
+            multiple = float(factor or 1)
+            course = [float(v) for v in points.split(',')]
+        limits_hz = (0.8 * min(course), 1.25 * max(course)) if course else (700 / 120 * cylinders, 9400 / 120 * cylinders)
+        times, freq, _ = ridge(x, *limits_hz, guide=course)
+        phase = firing_phase(x, times, freq) / multiple
         cycle = np.maximum.accumulate(phase) / cylinders
 
         def marks(turn):
             c = cycle - turn / cylinders
-            return np.interp(np.arange(np.ceil(c[begin]), c[min(len(x), end) - 1]), c, np.arange(len(x)) / RATE)
+            return np.interp(np.arange(np.ceil(c[begin]), c[end - 1]), c, np.arange(len(x)) / RATE)
 
         at = marks(0)
         own = shape(x, at, 120 / np.diff(at))
@@ -146,7 +162,7 @@ def main():
         cycles.append([round((start - begin) + at[-1] * RATE), 0, 0, 0])
         sound.append(x[begin:end])
         start += end - begin
-        print(f'{kind:5} {clip}: {len(rpm)} cycles, {rpm.min():.0f}-{rpm.max():.0f}/min')
+        print(f'{kind:5} {Path(clip).name}: {len(rpm)} cycles, {rpm.min():.0f}-{rpm.max():.0f}/min')
     # Store every cycle at a similar level, otherwise the quiet idle drowns in coding noise.
     x = np.concatenate(sound)
     points = np.array([(c[0], c[3]) for c in cycles if c[3] > 0])

@@ -52,5 +52,5 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 ## Ton am Handy und Klangbank
 
 - `src/audio/session.js` meldet den Ton auf iPhones als Wiedergabe an, damit ihn der Stummschalter nicht unterdr체ckt. Oben gibt es auf Touch-Ger채ten einen Tonknopf. Gepr체ft mit iPhone- und Android-Profil in Chromium samt Artifact-Regeln, nicht auf einem echten iPhone.
-- Der 911 GT3 RS nutzt eine Klangbank (siehe `SOUND.md`), die 체brigen sieben Autos den berechneten Motor.
+- Alle acht Autos nutzen eine Klangbank aus KI-erzeugten Motorkl채ngen (siehe `SOUND.md`). Der berechnete Motor l채uft nur, bis sie geladen ist oder wenn sie fehlt.
 - Schlieren startet an der Haltestelle Kesslerplatz (Badenerstrasse, Position aus OpenStreetMap).

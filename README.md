@@ -10,7 +10,7 @@ Der rund 2,1 × 1,7 km grosse Ausschnitt basiert auf OpenStreetMap. Die Stadt is
 
 ## Hörproben
 
-Öffne `Motoren.html` im ZIP für den [Vergleich der acht synthetischen Motoren](SOUND.md). Im Spiel ändert **C** neben der Kamera auch die Klangperspektive.
+Öffne `Motoren.html` im ZIP für den [Vergleich der acht Motoren](SOUND.md). Im Spiel ändert **C** neben der Kamera auch die Klangperspektive.
 
 ## Start
 
@@ -77,7 +77,7 @@ Die Etappe ist 24,054 km lang. Die einspurige Fruttstrasse ist im Spiel auf rund
 Ersetze `<id>` durch den Wert aus der Fahrzeugtabelle. Dateien vor dem Build ablegen und den Entwicklungsserver neu starten. Nur eigene oder lizenzierte Medien verwenden. Die lokalen Medienordner sind von Git ausgeschlossen.
 
 - **Modell** unter `assets/vehicles/<id>/model.glb`. Einheiten in Metern, +Y oben, −Z vorwärts, +X rechts. Ursprung auf dem Boden mittig zwischen den Achsen. Genau fünf direkte Szenenkinder mit Geometrie anlegen, `Body`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`. Radknoten mit neutraler Rotation und Skalierung 1, Pivot im Nabenzentrum. Räder drehen um X und lenken um Y. Die Prüfung erlaubt 9 cm Abstand von der Sollposition aus halber Spurweite, Radradius und halbem Radstand. Maximal 150.000 Dreiecke insgesamt, eingebettete Texturen bis 2048 × 2048 Pixel. Bei fehlendem oder ungültigem GLB bleibt ein prozeduraler Platzhalter.
-- **Motorklang** unter `assets/audio/<id>/load_1000.wav` bis `load_8000.wav` für Last und `coast_1000.wav` bis `coast_8000.wav` für Schub. Drehzahlstufen in 1000er-Schritten, nahtlos bei konstanter Drehzahl. Mindestens eine verwendbare Datei pro Lastzustand ist erforderlich. Der mitgelieferte Klang ist ein synthetischer Platzhalter. `node scripts/render-sounds.mjs` erzeugt Hörproben der Synthese unter `dist/sounds/`.
+- **Motorklang** unter `assets/audio/<id>/load_1000.wav` bis `load_8000.wav` für Last und `coast_1000.wav` bis `coast_8000.wav` für Schub. Drehzahlstufen in 1000er-Schritten, nahtlos bei konstanter Drehzahl. Mindestens eine verwendbare Datei pro Lastzustand ist erforderlich. Ohne eigene Aufnahmen spielt die mitgelieferte Klangbank. `node scripts/render-sounds.mjs` erzeugt Hörproben der Synthese unter `dist/sounds/`.
 
 Bei eigenen WAVs und GLBs den Offline-Export ohne Netzwerk testen. Vite kann grössere Dateien separat ausgeben. Der Einzeldatei-Export bettet das Streckenpaket und die Testtexturen ein, er sammelt separate Medien aus `dist/assets/` nicht nachträglich ein.
 

@@ -386,6 +386,7 @@ async function startGame(a) {
     } catch {}
     let ie = v(`sound`);
     function ae() {
+      if (signal.aborted) return;
       ie.textContent =
         (re ? (a.enabled ? `Ton an` : `Ton aktivieren`) : `Ton aus`) +
         ` · ${a.source}`;

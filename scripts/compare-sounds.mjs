@@ -35,7 +35,7 @@ article:has(audio.playing){border-color:#ff4666}small{font-weight:600;color:#ff8
 audio{width:100%;display:block;margin:14px 0}h2{font-size:21px;margin:4px 0 0}a{color:#b5d9ff;font-size:14px}
 </style>
 <b>RACING RALLY</b><h1>Acht Motoren im Vergleich</h1>
-<p>Je 9,5 Sekunden vom Leerlauf über drei Beschleunigungen bis zum Gaswegnehmen. Alle Hörproben sind synthetische Platzhalter aus dem Spiel. Die externen Videos sind Vorschläge zum Gegenhören. Sie wurden bei der Abstimmung nicht abgehört.</p>
+<p>Je 9,5 Sekunden vom Leerlauf über drei Beschleunigungen bis zum Gaswegnehmen. Alle Hörproben stammen aus dem Spiel und sind mit KI-erzeugten Klängen angenähert. Die externen Videos sind Vorschläge zum Gegenhören. Sie wurden bei der Abstimmung nicht abgehört.</p>
 <main>${cards.join('')}</main>
 <script>
 const players = document.querySelectorAll('audio');
