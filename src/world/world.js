@@ -1,4 +1,4 @@
-import { groundTexture } from './ground.js';
+import { groundRandom, roadTexture } from './ground.js';
 import {
   BoxGeometry,
   CanvasTexture,
@@ -8,6 +8,7 @@ import {
   DataUtils,
   DirectionalLight,
   FogExp2,
+  Float32BufferAttribute,
   HalfFloatType,
   HemisphereLight,
   InstancedMesh,
@@ -61,15 +62,64 @@ export function addProps(e, t, n, r, i = true) {
   e.add(a);
   return a;
 }
+function practiceFloor(scene, seasonalMap, summer) {
+  const geometry = new PlaneGeometry(320, 720, 48, 96);
+  const positions = geometry.attributes.position;
+  const colors = [];
+  const groundShade = new Color();
+  const edgeShade = new Color(summer ? 0xb6ac92 : 0xc4d6e7);
+  for (let index = 0; index < positions.count; index++) {
+    const x = positions.getX(index);
+    const z = -positions.getY(index) - 250;
+    const variation = Math.sin(x * 0.15 + z * 0.045) * Math.sin(z * 0.18 - x * 0.032) * 0.09
+      + Math.sin(x * 0.035 + z * 0.017) * 0.07;
+    const centre = Math.abs(x - Math.sin(z * 0.038) * 8);
+    const skidpad = Math.hypot(Math.abs(x) - 58, z + 43);
+    const apron = Math.min(centre * 0.75, skidpad * 0.61);
+    const verge = Math.min(1, Math.max(0, (apron - 14 + variation * 38) / 36));
+    groundShade.setScalar(0.98 + variation * (0.52 + verge * 0.48)).lerp(edgeShade, verge * 0.56);
+    colors.push(groundShade.r, groundShade.g, groundShade.b);
+    geometry.attributes.uv.setXY(index, x / 8, z / 10);
+  }
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+
+  const materials = new Map();
+  const floor = new Mesh(geometry);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.z = -250;
+  floor.receiveShadow = true;
+  scene.add(floor);
+  let activeKey;
+  return (surface, detailed) => {
+    const key = `${surface}:${detailed}`;
+    if (activeKey === key) return;
+    activeKey = key;
+    if (!materials.has(key)) {
+      const map = surface === 'snow' && !summer ? seasonalMap : roadTexture(surface, !summer, false);
+      map.wrapS = map.wrapT = MirroredRepeatWrapping;
+      materials.set(key, new MeshStandardMaterial({
+        map,
+        bumpMap: detailed ? map : null,
+        bumpScale: surface === 'gravel' ? 0.03 : 0.011,
+        roughness: surface === 'ice' || surface === 'wet' ? 0.4 : 0.88,
+        color: SURFACES[surface].color,
+        vertexColors: true,
+      }));
+    }
+    floor.material = materials.get(key);
+  };
+}
+
 export async function createWorld(e, t, season = 'winter') {
   const summer = season === 'summer';
   let n = new TextureLoader();
   let [r, i, a] = await Promise.all(
     (summer ? ['alps-summer', null, 'pine-summer'] : ['alps', 'snow', 'pine']).map((name) =>
-      name ? n.loadAsync(assetUrl(`/test/${name}.webp`)) : groundTexture('gravel'),
+      name && n.loadAsync(assetUrl(`/test/${name}.webp`)),
     ),
   );
-  r.colorSpace = i.colorSpace = SRGBColorSpace;
+  r.colorSpace = SRGBColorSpace;
+  if (i) i.colorSpace = SRGBColorSpace;
   r.wrapS = MirroredRepeatWrapping;
   r.repeat.x = 4;
   r.offset.x = 0.64;
@@ -87,25 +137,8 @@ export async function createWorld(e, t, season = 'winter') {
   o.renderOrder = 10;
   e.add(o);
   e.fog = new FogExp2(12834537, 0.0027);
-  i.wrapS = i.wrapT = MirroredRepeatWrapping;
-  i.repeat.set(40, 90);
-  i.anisotropy = 2;
-  let s = new Mesh(
-    new PlaneGeometry(320, 720),
-    new MeshStandardMaterial({
-      map: i,
-      bumpMap: i,
-      bumpScale: 0.025,
-      roughness: 0.88,
-    }),
-  );
-  s.rotation.x = -Math.PI / 2;
-  s.position.z = -250;
-  s.receiveShadow = true;
-  if (!t) {
-    e.add(s);
-  }
-  let c = new DirectionalLight(16773080, 2.05);
+  const ground = t ? null : practiceFloor(e, i, summer);
+  let c = new DirectionalLight(summer ? 0xffefd9 : 0xfff4e9, summer ? 2.16 : 1.89);
   c.castShadow = true;
   c.shadow.mapSize.set(1024, 1024);
   Object.assign(c.shadow.camera, {
@@ -119,7 +152,9 @@ export async function createWorld(e, t, season = 'winter') {
   c.shadow.camera.updateProjectionMatrix();
   c.shadow.normalBias = 0.018;
   c.shadow.bias = -0.0003;
-  e.add(c, c.target, summer ? new HemisphereLight(0xe2efff, 0x8d9a6c, 1.7) : new HemisphereLight(15003647, 12242409, 1.66));
+  e.add(c, c.target, summer
+    ? new HemisphereLight(0xd9ebff, 0x827953, 1.49)
+    : new HemisphereLight(0xd9e8ff, 0xa6aec0, 1.52));
   let l = (function () {
     let e = new Uint16Array(131072);
     let t = new Vector3(-24, 18, -12).normalize();
@@ -152,8 +187,8 @@ export async function createWorld(e, t, season = 'winter') {
   let u;
   let d = t ? await createStageWorld(e, t, i, a, season) : null;
   if (t) {
-    const air = summer ? 0xbdd6ea : 13229808;
-    e.fog = new FogExp2(air, summer ? 0.0036 : 0.0065);
+    const air = summer ? 0xbacfe0 : 0xc4d5e7;
+    e.fog = new FogExp2(air, summer ? 0.0033 : 0.0044);
     e.background = new Color(air);
   } else {
     (function (e) {
@@ -231,8 +266,9 @@ export async function createWorld(e, t, season = 'winter') {
       addProps(
         e,
         n,
-        16120575,
-        TEST_WALLS.map(([e, t, n, r]) => [e, 0.65, t, n * 2, 1.3, r * 2]),
+        summer ? 0x77776b : 0x9da8b4,
+        TEST_WALLS.map(([e, t, n, r]) => [e, 0.23, t, n * 2, 0.46, r * 2]),
+        false,
       );
       let o = [];
       for (let e = -578; e < 85; e += 8) {
@@ -245,23 +281,31 @@ export async function createWorld(e, t, season = 'winter') {
           o.push([e, 0.72, t, 4, 0.34, 0.11]);
         }
       }
-      addProps(e, n, 14891824, o, false);
+      addProps(e, n, summer ? 0x918574 : 0xb2bdc6, o, false);
+      const posts = [];
+      for (let z = -576; z < 85; z += 12) {
+        for (const side of [-1, 1]) posts.push([side * 140.02, 0.49, z, 0.13, 0.98, 0.16]);
+      }
+      for (let x = -138; x < 140; x += 12) {
+        for (const z of [-580, 85]) posts.push([x, 0.49, z, 0.16, 0.98, 0.13]);
+      }
+      addProps(e, n, summer ? 0x665747 : 0x777c82, posts, false);
     })(e);
     u = (function (e, t) {
-      let n = 37;
-      let r = () => (n = (n * 16807) % 2147483647) / 2147483647;
+      const r = groundRandom(37);
       let i = [];
-      for (let e = 0; e < 950; e++) {
+      for (let e = 0; e < 850; e++) {
         let t = r() > 0.5 ? 1 : -1;
-        let n = e < 700 ? t * (145 + r() * 70) : (r() - 0.5) * 390;
-        let a = e < 700 ? -610 + r() * 730 : (t > 0 ? 95 : -590) + t * 60 * r();
-        let o = 6 + r() * 13;
-        let s = (e < 700 ? Math.PI / 2 : 0) + (r() - 0.5) * 0.7;
-        i.push([n, o / 2 - 0.5, a, o * (0.39 + r() * 0.16), o, 1, s]);
+        const x = e < 600 ? t * (143 + r() * 76) : (r() - 0.5) * 385;
+        const z = e < 600 ? -610 + r() * 730 : (t > 0 ? 88 : -583) + t * 60 * r();
+        const height = 4 + r() ** 0.75 * 16;
+        const yaw = (e < 600 ? Math.PI / 2 : 0) + (r() - 0.5) * 1.05;
+        i.push([x, height * 0.44, z, height * (0.37 + r() * 0.2), height, 1, yaw]);
       }
       let a = new MeshBasicMaterial({
         map: t,
         alphaTest: 0.42,
+        color: summer ? 0xe7ecd7 : 0xe2ebf3,
         side: 2,
       });
       t.colorSpace = SRGBColorSpace;
@@ -269,7 +313,7 @@ export async function createWorld(e, t, season = 'winter') {
     })(e, a);
     (function (e) {
       let t = drawTexture(1024, 1024, (e) => {
-        e.strokeStyle = `rgba(53,69,88,0.26)`;
+        e.strokeStyle = summer ? 'rgba(40,34,28,0.24)' : 'rgba(53,69,88,0.26)';
         e.lineWidth = 2.1;
         for (let t of [0, 1]) {
           for (let n of [504, 520]) {
@@ -280,7 +324,7 @@ export async function createWorld(e, t, season = 'winter') {
             e.stroke();
           }
         }
-        e.strokeStyle = `rgba(75,95,115,0.21)`;
+        e.strokeStyle = summer ? 'rgba(46,40,35,0.19)' : 'rgba(75,95,115,0.21)';
         for (let t = 0; t < 7; t++) {
           e.beginPath();
           e.arc(720 + t * 6, 400 + t * 8, 250 + (t % 2) * 16, 0.9, 5.6);
@@ -338,12 +382,6 @@ export async function createWorld(e, t, season = 'winter') {
   let v = new Quaternion();
   let y = new Vector3(0, 1, 0);
   let b = new Quaternion();
-  let x = s.material;
-  let S = i.clone();
-  S.anisotropy = 1;
-  let C = new MeshStandardMaterial({
-    map: S,
-  });
   return (n, r, i, a, f, m, S) => {
     let w = !f.shadowSize;
     d?.(n, m, f, S);
@@ -355,9 +393,7 @@ export async function createWorld(e, t, season = 'winter') {
     if (!w) {
       c.shadow.mapSize.setScalar(f.shadowSize);
     }
-    s.material = w ? C : x;
-    s.material.color.set(SURFACES[i].color);
-    s.material.roughness = i === `ice` || i === `wet` ? 0.24 : 0.88;
+    ground?.(i, !w);
     let T = t?.contact(n, m);
     p.position.set(n.x, (T?.height ?? 0) + 0.025, n.z);
     v.setFromUnitVectors(y, T?.normal ?? y);

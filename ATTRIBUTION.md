@@ -48,3 +48,7 @@ Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`)
 ## Schlieren
 
 © OpenStreetMap contributors, [Kartenausschnitt Schlieren](https://api.openstreetmap.org/api/0.6/map?bbox=8.433,47.388,8.462,47.404), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die [abgeleitete Datenbank](public/stage/schlieren.json) steht unter derselben Lizenz und enthält die Quelladresse und die SHA-256-Prüfsumme des OSM-Exports. Strassen, Gebäudeumrisse, Baumstandorte, Übergänge und Gleise sind vereinfacht. Die Szene ist eben. Fahrbahnbreiten und Gebäudehöhen sind bei fehlenden Angaben geschätzt. Befahrbarkeit und Verkehrsregeln sind fiktiv.
+
+## Details der Bergstrecke und des Übungsplatzes
+
+Die Fahrbahnmuster, Felsen, Böschungen und Dachformen entstehen im Spiel aus eigenen Zeichenfunktionen und Geometrien. Die Positionen und Grössen der Details sind gestalterische Annahmen. Die Beläge sind keine Messung des aktuellen Strassenzustands.
