@@ -54,3 +54,8 @@ Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`)
 Die Fahrbahnmuster, Felsen, Böschungen und Dachformen entstehen im Spiel aus eigenen Zeichenfunktionen und Geometrien. Die Positionen und Grössen der Details sind gestalterische Annahmen. Die Beläge sind keine Messung des aktuellen Strassenzustands.
 
 Die Player in `Motoren.html` enthalten eigene Synthese aus dem Spiel. Externe Videoverweise sind reine Links zum freiwilligen Vergleich. Es wurden keine YouTube-Inhalte eingebunden.
+
+## Kesslerplatz
+
+- © swisstopo, [swissBUILDINGS3D 3.0](https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissbuildings3d_3_0), CityGML-Kachel [1091-13, 2025](https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissbuildings3d_3_0/items/swissbuildings3d_3_0_2025_1091-13). Die vereinfachten Dachflächen in [kesslerplatz.json](public/stage/kesslerplatz.json) wurden mit den Gebäudeumrissen von © OpenStreetMap contributors verschnitten. Die abgeleitete Datenbank wird unter [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) bereitgestellt.
+- © swisstopo, SWISSIMAGE 2025, Kacheln [2675-1249](https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissimage-dop10/items/swissimage-dop10_2025_2675-1249) und [2675-1250](https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissimage-dop10/items/swissimage-dop10_2025_2675-1250). Eigener Zuschnitt, Umprojektion und Verkleinerung für [kesslerplatz.jpg](public/stage/kesslerplatz.jpg). Für die Geodaten von swisstopo gelten die [Nutzungsbedingungen für freie Geodaten](https://www.swisstopo.admin.ch/de/nutzungsbedingungen-kostenlose-geodaten-und-geodienste) mit Quellenangabe.
