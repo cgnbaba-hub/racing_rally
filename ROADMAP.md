@@ -2,6 +2,8 @@
 
 ## Spielbarer Stand
 
+Die [acht Blender-Modelle und die überarbeiteten Strecken](docs/alpen/README.md) sind in beiden Exporten enthalten. Der Vergleich mit dem Hauptbranch zeigt lange Blockaden bei der manuellen Grafikumschaltung. Auf dem Mac die Fahrt und den Wechsel Low → Medium getrennt untersuchen.
+
 Die [Funktionsübersicht](STATUS.md) beschreibt die JavaScript-Version auf GitHub. Sie enthält bereits acht Fahrzeuge und eine feste Wahl zwischen Sommer und Winter. Der [Paketplan](ARBEITSPAKETE.md) beschreibt die Abnahme je Modul.
 
 **Schlieren ZH** ist als ebener Stadtausschnitt mit freiem Fahren, Strassenkarte und Rücksetzen spielbar. Den Verlauf mehrstöckiger Kreuzungen, tatsächliche Gebäudehöhen, Tramtrassen und lokale Fassaden vor Ort abgleichen. Der Horizont ist stilisiert.

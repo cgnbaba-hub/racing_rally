@@ -29,3 +29,15 @@ In der Stadt ersetzt `src/city.js` die lineare Etappe. Ein Raster von 48 m grenz
 ## Diagnose
 
 Mit `?debug=1` stellt das Spiel in der Browserkonsole `window.rally` mit `vehicle`, `input`, `view`, `run`, `audio`, `season` und `stalls` bereit. `src/stalls.js` erfasst Bildabstände von 0,25 bis 30 Sekunden. Hat die Arbeit des letzten Spielbilds mehr als die Hälfte des Abstands beansprucht, lautet die Zuordnung „Spiel“, sonst „Browser/Grafik“. Diese Heuristik kann GPU-Wartezeit, Betriebssystem und Speicherbereinigung nicht sicher unterscheiden.
+
+## Fahrzeugdarstellung
+
+`src/cars/fleet.js` lädt für die gewählte ID die Dateien `public/vehicles/<id>-low.glb` und `public/vehicles/<id>.glb` vor dem ersten Bild. Die Spielansicht bindet jeweils eine Wurzel ein. Der Profilwechsel entfernt den bisherigen Ghost und erzeugt ihn bei Bedarf aus der aktiven Geometrie neu. Die vorherige Fahrphysik berechnet weiterhin Raddrehung, Lenkwinkel und Einfederung. Die lokalen Radachsen verwenden YXZ. Der Bremssattel kompensiert im Radknoten nur die X-Drehung, damit sein Lenkwinkel und die Einfederung erhalten bleiben.
+
+Die Modellprüfung in `src/cars/models.js` gilt auch für lokale Modelle. `assetUrl()` löst die integrierten Fahrzeuge im regulären Build relativ zum Spiel und im Einzeldatei-Build als eingebettete Daten auf. Der Artifact-Export legt die GLBs als Base64 in JSON ab und trägt die Pfade in `PACKED_ASSETS` ein. Die ursprünglichen prozeduralen Fahrzeuge dienen als Rückfall.
+
+## Berglandschaft und Übungsplatz
+
+`src/world/alpineScenery.js` fasst die modellierten Chalets je belegter Geländekachel in einer Geometrie zusammen. Das W-Profil der Leitplanken und die Böschungsdetails werden auf der Etappe instanziert. Die zusätzliche Oberflächenstruktur der Kacheln verwendet eigene UV-Koordinaten in lokalen Metern. Die Höhen der Randobjekte stammen aus dem vorbereiteten Höhenraster und den Strassenpunkten. Die Fahrebene bleibt unverändert.
+
+`src/world/ground.js` erzeugt deterministische Normal- und Rauheitskarten für nassen und trockenen Asphalt. Die Etappe behält auf den anderen Belägen neutrale Texturen in denselben Materialkanälen. `src/world/practiceScenery.js` ordnet die Markierungen, die zwei Kreisflächen und die Werkstatt um die bestehende Testgerade an. Die Werkstatt und die Bepflanzung sind Kulissen ohne zusätzliche Kollisionskörper.

@@ -1,4 +1,7 @@
-import { CanvasTexture, MirroredRepeatWrapping, SRGBColorSpace } from 'three/webgpu';
+import {
+  CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter,
+  MirroredRepeatWrapping, SRGBColorSpace,
+} from 'three/webgpu';
 
 export function groundRandom(seed) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -124,4 +127,63 @@ export function roadTexture(surface, winter, stage = true) {
   texture.wrapS = texture.wrapT = MirroredRepeatWrapping;
   texture.anisotropy = 4;
   return texture;
+}
+
+export function asphaltDetailTextures(surface) {
+  const size = 256;
+  const random = groundRandom(7477);
+  const height = new Float32Array(size * size);
+  const normal = new Uint8Array(size * size * 4);
+  const roughness = new Uint8Array(normal.length);
+  const wet = surface === 'wet';
+  const at = (x, y) => (y & (size - 1)) * size + (x & (size - 1));
+
+  for (let index = 0; index < height.length; index++) height[index] = random() * 0.14;
+  for (let index = 0; index < 7200; index++) {
+    const x = Math.floor(random() * size);
+    const y = Math.floor(random() * size);
+    const radius = 0.8 + random() ** 2 * 2;
+    const rise = 0.07 + random() * 0.24;
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const weight = Math.max(0, 1 - Math.hypot(dx, dy * 1.18) / radius);
+        const pixel = at(x + dx, y + dy);
+        height[pixel] = Math.max(height[pixel], rise * weight);
+      }
+    }
+  }
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const pixel = at(x, y);
+      const channel = pixel * 4;
+      const patch = Math.sin((x + y * 2) / size * Math.PI * 2)
+        * Math.sin((x * 3 - y) / size * Math.PI * 2);
+      const relief = wet ? 0.9 - patch * 0.22 : 1.45;
+      const dx = (height[at(x - 1, y)] - height[at(x + 1, y)]) * relief;
+      const dy = (height[at(x, y - 1)] - height[at(x, y + 1)]) * relief;
+      const length = Math.hypot(dx, dy, 1);
+      normal[channel] = 128 + 127 * dx / length;
+      normal[channel + 1] = 128 + 127 * dy / length;
+      normal[channel + 2] = 128 + 127 / length;
+      normal[channel + 3] = 255;
+      const grit = height[pixel];
+      const sheen = wet ? 130 + patch * 48 + grit * 164 : 215 + patch * 13 + grit * 68;
+      roughness[channel] = roughness[channel + 1] = roughness[channel + 2] = sheen;
+      roughness[channel + 3] = 255;
+    }
+  }
+
+  function makeTexture(data) {
+    const texture = new DataTexture(data, size, size);
+    texture.wrapS = texture.wrapT = MirroredRepeatWrapping;
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.magFilter = LinearFilter;
+    texture.generateMipmaps = true;
+    texture.anisotropy = 4;
+    texture.needsUpdate = true;
+    return texture;
+  }
+
+  return { normalMap: makeTexture(normal), roughnessMap: makeTexture(roughness) };
 }

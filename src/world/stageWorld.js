@@ -1,10 +1,12 @@
-import { groundRandom, groundTexture, roadTexture } from './ground.js';
+import { asphaltDetailTextures, groundRandom, groundTexture, roadTexture } from './ground.js';
+import { addAlpineBuildings, guardrailGeometry } from './alpineScenery.js';
 import {
   BoxGeometry,
   BufferGeometry,
   CanvasTexture,
   Color,
   CylinderGeometry,
+  DataTexture,
   Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
@@ -108,18 +110,35 @@ export function addInstances(e, t, n, r) {
   e.add(i);
   return i;
 }
-const ROAD_ROUGHNESS = { dry: 0.88, wet: 0.48, gravel: 0.98, snow: 0.94, slush: 0.73, ice: 0.42 };
+const ROAD_ROUGHNESS = { dry: 0.95, wet: 0.60, gravel: 0.98, snow: 0.94, slush: 0.73, ice: 0.42 };
+
+function solidTexture(red, green, blue) {
+  const texture = new DataTexture(new Uint8Array([red, green, blue, 255]), 1, 1);
+  texture.needsUpdate = true;
+  return texture;
+}
 
 function createRoad(scene, points, snowTexture, summer) {
   const roadMaterials = new Map();
+  // Keep the same map slots across surfaces, including when starting on a winter section.
+  const neutralDetail = { normalMap: solidTexture(128, 128, 255), roughnessMap: solidTexture(255, 255, 255) };
   const roadMaterial = (surface) => {
     if (!roadMaterials.has(surface)) {
-      roadMaterials.set(surface, new MeshStandardMaterial({
+      const asphalt = surface === 'dry' || surface === 'wet';
+      const detail = asphalt ? asphaltDetailTextures(surface) : neutralDetail;
+      if (asphalt) {
+        detail.normalMap.repeat.y = 3;
+        detail.roughnessMap.repeat.y = 3;
+      }
+      const material = new MeshStandardMaterial({
+        ...detail,
         map: roadTexture(surface, !summer),
         roughness: ROAD_ROUGHNESS[surface],
         color: SURFACES[surface].color,
         vertexColors: true,
-      }));
+      });
+      material.normalScale.setScalar(asphalt ? 0.63 : 0);
+      roadMaterials.set(surface, material);
     }
     return roadMaterials.get(surface);
   };
@@ -228,6 +247,26 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     loadStageFile(`height.bin`).then((e) => e.arrayBuffer()),
     new TextureLoader().loadAsync(assetUrl(`/stage/ortho.jpg`)),
   ]);
+  const heights = new Int16Array(a);
+  const tileSize = i.size;
+  if (heights.length !== i.tiles.length * 2690) throw Error(`Terrain-Kacheln unvollständig`);
+  const heightTiles = new Map(i.tiles.map(([x, z], index) => [`${x}/${z}`, index * 2690]));
+  const terrainHeight = (x, z) => {
+    const tileX = Math.floor(x / tileSize) * tileSize;
+    const tileZ = Math.floor(z / tileSize) * tileSize;
+    const start = heightTiles.get(`${tileX}/${tileZ}`);
+    if (start === undefined) return undefined;
+    const localX = (x - tileX) * 48 / tileSize;
+    const localZ = (z - tileZ) * 48 / tileSize;
+    const ix = Math.floor(localX);
+    const iz = Math.floor(localZ);
+    const address = start + iz * 49 + ix;
+    const dx = localX - ix;
+    const dz = localZ - iz;
+    const near = heights[address] * (1 - dx) + heights[address + 1] * dx;
+    const far = heights[address + 49] * (1 - dx) + heights[address + 50] * dx;
+    return (near * (1 - dz) + far * dz) / 10;
+  };
   let s = (function (e, t, n) {
     let r = [...t].sort((e, t) => e.distance - t.distance);
     if (r.length < 2) {
@@ -314,9 +353,30 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     let f = new BoxGeometry(1, 1, 1);
     let p = new CylinderGeometry(0.5, 0.5, 1, 8);
     const stone = new IcosahedronGeometry(0.5);
+    const vertices = stone.attributes.position;
+    for (let index = 0; index < vertices.count; index++) {
+      const x = vertices.getX(index);
+      const y = vertices.getY(index);
+      const z = vertices.getZ(index);
+      const fracture = 1 + 0.2 * Math.sin(x * 8 + z * 9 + y * 7);
+      vertices.setXYZ(index, x * fracture + y * 0.22, Math.min(0.33, y * fracture), z * fracture);
+    }
+    stone.computeVertexNormals();
+    const drift = new IcosahedronGeometry(0.5, 1);
+    const clump = new BufferGeometry();
+    const blades = [];
+    for (let j=0;j<12;j++) {
+      const a = j * 2.4, x = .31 * Math.cos(a), z = .35 * Math.sin(a);
+      const bend = j % 2 ? .15 : -.13;
+      blades.push(x-.05,-.12,z-.02, x+.05,-.12,z+.02, x+bend,.43+j%4*.18,z+.05,
+        x+.02,-.12,z+.05, x-.02,-.12,z-.05, x-bend,.56+j%3*.21,z-.08);
+    }
+    clump.setAttribute('position',new Float32BufferAttribute(blades,3));
+    clump.computeVertexNormals();
+    const beam = guardrailGeometry();
     const stoneColors = (summer
-      ? [0x77776a, 0x9a9686, 0x9c886a, 0x7b8167]
-      : [0xb9c4cc, 0x929eaa, 0xdce0e2, 0x7d8690]
+      ? [0x73776e, 0x99988b, 0x9c8d76, 0x737e66]
+      : [0x82898d, 0x7a8285, 0xa2aaa9, 0x62696e]
     ).map((color) => ({ color: new Color(color) }));
     let m = {
       reflector: new MeshStandardMaterial({
@@ -353,8 +413,12 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       reflector: [f, m.amber],
       snowPole: [p, m.red],
       snowPoleTip: [p, m.reflector],
-      railBeam: [f, m.steel],
-      railLip: [f, m.darkSteel],
+      grass: [clump, { color: new Color(0x717c39) }],
+      straw: [clump, { color: new Color(0x99924d) }],
+      railBeam: [beam, m.steel],
+      railJoint: [f, m.darkSteel],
+      rockSnow: [stone, { color: new Color(0xe6eef2) }],
+      drift: [drift, { color: new Color(0xd9e4e9) }],
       railPost: [f, m.darkSteel],
       signPost: [p, m.darkSteel],
       gatePillar: [f, m.red],
@@ -363,15 +427,55 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     };
     stoneColors.forEach((material, index) => { h[`stone${index}`] = [stone, material]; });
     const scatter = groundRandom(7561);
-    for (let distance = i + 4; distance < a - 5; distance += 6 + scatter() * 9) {
+    const placeRock = (distance, location, base, size, yaw) => {
+      const color = Math.floor(scatter() * stoneColors.length);
+      c(`stone${color}`, distance, location.x, base + size * 0.16, location.z,
+        size * 1.4, size, size, yaw, (scatter() - 0.5) * 0.35);
+      if (!summer && (size > 0.46 || scatter() > 0.55)) {
+        c('rockSnow', distance, location.x, base + size * 0.39, location.z,
+          size * 1.25, size * 0.33, size * 0.91, yaw);
+      }
+    };
+    for (let distance = i + 4; distance < a - 5; distance += 5 + scatter() * 8) {
       const point = u(distance);
       const side = scatter() > 0.5 ? 1 : -1;
-      const verge = l(point, side, point.width / 2 + 1.78 + scatter() * 1.5);
-      const size = 0.15 + scatter() ** 2 * (point.y > 1350 ? 0.82 : 0.56);
-      const material = Math.floor(scatter() * stoneColors.length);
-      const height = (summer ? 0.005 : 0.065) + size * 0.22;
-      c(`stone${material}`, distance, verge.x, point.y + height, verge.z,
-        size * 1.4, size * 0.79, size, scatter() * Math.PI, (scatter() - 0.5) * 0.6);
+      const offset = 1.8 + scatter() * 1.7;
+      const verge = l(point, side, point.width / 2 + offset);
+      const size = 0.16 + scatter() ** 2 * (point.y > 1350 ? 1.1 : 0.62);
+      const yaw = scatter() * Math.PI;
+      const vergeHeight = point.y + Math.max(-0.16, (summer ? 0.08 : 0.21) - (offset - 2.1) * 0.25);
+      const height = Math.max(vergeHeight, terrainHeight(verge.x, verge.z) ?? vergeHeight);
+      placeRock(distance, verge, height, size, yaw);
+
+      const outcrop = l(point, side, point.width / 2 + 7.5 + scatter() * 8);
+      const outcropHeight = terrainHeight(outcrop.x, outcrop.z);
+      if (outcropHeight > point.y + 0.75 && (point.y > 1320 || scatter() < 0.22)) {
+        const boulder = 0.85 + scatter() ** 1.6 * (point.y > 1550 ? 2.5 : 1.65);
+        placeRock(distance, outcrop, outcropHeight, boulder, yaw);
+      }
+    }
+    if (summer) {
+      const random = groundRandom(394);
+      for(let distance=i+1; distance<a; distance+=1.3+random()*3.7){
+        const point = u(distance);
+        const side = random() < .5 ? -1 : 1;
+        for(let j=0;j<3;j++){
+          const tuft = l(point,side,point.width / 2 + .79 + random()*1.23);
+          const height = .13 + random()*.27;
+          c(random()<.64?'grass':'straw',distance,tuft.x+point.tx*j*.29,point.y+.024,
+            tuft.z+point.tz*j*.29,.69,height,.56,random()*Math.PI);
+        }
+      }
+    }
+    if (!summer) {
+      for (let distance = i + 9; distance < a - 5; distance += 5 + scatter() * 6) {
+        const point = u(distance);
+        const side = scatter() > 0.5 ? 1 : -1;
+        const berm = l(point, side, point.width / 2 + 1.23 + scatter() * 0.65);
+        const height = Math.max(point.y + 0.075, (terrainHeight(berm.x, berm.z) ?? point.y) - .1);
+        c('drift', distance, berm.x, height, berm.z,
+          1.41 + scatter() * 0.7, 0.65 + scatter() * 0.4, 3.8 + scatter() * 4, point.yaw);
+      }
     }
     for (let e = i + 16; e < a - 6; e += 27) {
       let t = u(e);
@@ -394,14 +498,23 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         c(`snowPoleTip`, e, r.x, t.y + 1.75, r.z, 0.042, 0.15, 0.042);
       }
     }
+    function railSide(distance, previousSide) {
+      const turn = d(distance);
+      if (Math.abs(turn) > 0.25) return -Math.sign(turn);
+      const point = u(distance);
+      if (point.y <= 1040) return 0;
+      const left = l(point, -1, point.width / 2 + 6.4);
+      const right = l(point, 1, point.width / 2 + 6.4);
+      const leftDrop = point.y - (terrainHeight(left.x, left.z) ?? point.y);
+      const rightDrop = point.y - (terrainHeight(right.x, right.z) ?? point.y);
+      if (Math.max(leftDrop, rightDrop) <= (previousSide ? 1.35 : 2.3)) return 0;
+      return leftDrop > rightDrop ? -1 : 1;
+    }
     let g = 0;
     for (let e = i + 15; e < a - 15; e += 8) {
-      let t = d(e);
-      let n = Math.abs(t) > 0.25 ? -Math.sign(t) : 0;
-      if (!n) {
-        g = 0;
-        continue;
-      }
+      const n = railSide(e, g);
+      g = n;
+      if (!n) continue;
       let r = u(e);
       let i = u(Math.min(a, e + 8));
       let o = l(r, n, r.width / 2 + 1.32);
@@ -412,13 +525,12 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       let h = (o.x + s.x) / 2;
       let _ = (o.z + s.z) / 2;
       let v = (r.y + i.y) / 2;
-      c(`railBeam`, e, h, v + 0.78, _, 0.14, 0.31, m, f, p);
-      c(`railLip`, e, h, v + 0.97, _, 0.18, 0.055, m, f, p);
-      c(`railPost`, e, o.x, r.y + 0.43, o.z, 0.12, 0.88, 0.12);
-      if (g !== n) {
-        c(`railPost`, e, s.x, i.y + 0.43, s.z, 0.12, 0.88, 0.12);
+      c('railBeam', e, h, v + 0.82, _, 0.23, 0.31, m, f + (n > 0 ? Math.PI : 0), n > 0 ? -p : p);
+      c('railPost', e, o.x, r.y + 0.33, o.z, 0.13, 1.29, 0.13, f);
+      c('railJoint', e, o.x, r.y + 0.81, o.z, 0.25, 0.12, 0.13, f);
+      if (railSide(e + 8, n) !== n) {
+        c('railPost', e, s.x, i.y + 0.33, s.z, 0.13, 1.29, 0.13, f);
       }
-      g = n;
     }
     let _ = {
       '-1': new MeshBasicMaterial({
@@ -526,7 +638,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       roughness: 0.62,
     });
     for (let e of o) {
-      for (let t of [f, p, stone]) {
+      for (let t of [f, p, stone, drift, beam, clump]) {
         let n = [...e.batches].filter(([e]) => h[e][0] === t);
         let r = n.reduce((e, [, t]) => e + t.length, 0);
         if (!r) {
@@ -546,7 +658,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
           }
         }
         i.instanceMatrix.needsUpdate = true;
-        i.castShadow = false;
+        i.castShadow = t === f || t === beam || t === stone;
         i.receiveShadow = true;
         e.group.add(i);
       }
@@ -564,11 +676,8 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     };
   })(e, t.points, t.checkpoints);
   const updateRoad = createRoad(e, t.points, n, summer);
-  let l = new Int16Array(a);
+  let l = heights;
   let { size: u, atlasSize: d } = i;
-  if (l.length !== i.tiles.length * 2690) {
-    throw Error(`Terrain-Kacheln unvollständig`);
-  }
   let f = document.createElement(`canvas`);
   f.width = f.height = d;
   let p = f.getContext(`2d`);
@@ -599,54 +708,31 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
   o.dispose();
   let _ = new CanvasTexture(f);
   _.colorSpace = SRGBColorSpace;
+  // Keep geographic colours in the atlas. A second, metre-scaled UV set
+  // modulates the terrain with small-scale surface detail across tile seams.
+  const relief = summer ? groundTexture('grass') : n.clone();
+  relief.wrapS = relief.wrapT = MirroredRepeatWrapping;
+  relief.channel = 1;
+  const tint = summer ? 1.46 : 1.07;
   let v = new MeshBasicMaterial({
     map: _,
+    aoMap: relief,
+    aoMapIntensity: summer ? .5 : .34,
+    color: new Color(tint,tint,tint),
     vertexColors: true,
     side: 2,
   });
   let y = new Vector3(-24, 18, -12).normalize();
-  let b = new BoxGeometry();
-  // The short sides of each mapped footprint form the gables.
-  const pitchedRoof = makeGeometry(
-    [-0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 1, 0,
-       0.5, 0, -0.5, 0.5, 0, 0.5, 0.5, 1, 0],
-    [0, 0, 0, 1, 0, 0.5, 1, 0, 1, 1, 1, 0.5],
-    [0, 1, 2, 3, 5, 4, 0, 2, 3, 2, 5, 3, 1, 4, 2, 4, 5, 2, 0, 3, 1, 3, 4, 1],
-  ).toNonIndexed();
-  pitchedRoof.computeVertexNormals();
-  let x = (function () {
-    let e = document.createElement(`canvas`);
-    e.width = 256;
-    e.height = 128;
-    let t = e.getContext(`2d`);
-    t.fillStyle = `#8c6349`;
-    t.fillRect(0, 0, 256, 128);
-    t.fillStyle = `#664332`;
-    for (let e = 0; e < 256; e += 7) {
-      t.fillRect(e, 0, 1, 128);
-    }
-    for (let e of [23, 86, 149, 212]) {
-      for (let n of [14, 78]) {
-        t.fillStyle = `#dbd9ce`;
-        t.fillRect(e - 3, n - 3, 28, 34);
-        t.fillStyle = `#253746`;
-        t.fillRect(e, n, 22, 28);
-        t.fillStyle = `#e1ebe8`;
-        t.fillRect(e + 10, n, 2, 28);
-      }
-    }
-    let n = new CanvasTexture(e);
-    n.colorSpace = SRGBColorSpace;
-    return new MeshStandardMaterial({
-      map: n,
-    });
-  })();
-  let S = new MeshStandardMaterial({
-    color: summer ? 0x665346 : 0xe0e9f1,
-    roughness: 0.9,
-  });
+  const buildingMap = solidTexture(255, 255, 255);
+  buildingMap.colorSpace = SRGBColorSpace;
+  const buildingMaterial = new MeshStandardMaterial({ map: buildingMap, roughness: 0.94, vertexColors: true });
   r.colorSpace = SRGBColorSpace;
-  let C = new PlaneGeometry();
+  let C = new PlaneGeometry(1,1,4,2);
+  const needles = C.attributes.position;
+  for(let j=0;j<needles.count;j++) {
+    const edge = Math.abs(needles.getX(j));
+    needles.setZ(j,edge * (.36 - .38 * needles.getY(j)));
+  }
   let w = new MeshBasicMaterial({
     map: r,
     alphaTest: 0.43,
@@ -692,18 +778,27 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         }
       }
       let h = makeGeometry(i, s, p);
+      const detailUV = new Float32Array(i.length / 3 * 2);
+      for (let j=0; j<i.length; j+=3) {
+        detailUV[j/3*2] = i[j] / 7.8;
+        detailUV[j/3*2+1] = (i[j+2] + i[j+1]*.25) / 7.8;
+      }
+      h.setAttribute('uv1', new Float32BufferAttribute(detailUV,2));
       let g = h.attributes.normal;
       let _ = new Uint8Array(g.count * 3);
       let b = new Vector3();
       for (let e = 0; e < g.count; e++) {
         b.fromBufferAttribute(g, e);
         let t = Math.max(0, b.dot(y));
-        let n = 0.35 + Math.max(0, b.y) * 0.25;
+        const slope = Math.max(0, b.y);
+        let n = 0.35 + slope * 0.25;
+        const exposedRock = !summer ? Math.max(0, 0.65 - slope) : 0;
+        const exposure = 1 - exposedRock * 0.39;
         let [ambient, sun] = summer
           ? [[0.95, 1, 1.02], [0.72, 0.66, 0.5]]
           : [[0.82, 0.95, 1.18], [0.73, 0.63, 0.45]];
         for (let k = 0; k < 3; k++) {
-          _[e * 3 + k] = Math.min(255, (n * ambient[k] + t * sun[k]) * 255);
+          _[e * 3 + k] = Math.min(255, (n * ambient[k] + t * sun[k]) * exposure * 255);
         }
       }
       h.setAttribute(`color`, new Uint8BufferAttribute(_, 3, true));
@@ -716,17 +811,8 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     let h;
     let _ = 17 + s * 103;
     let T = () => (_ = (_ * 16807) % 2147483647) / 2147483647;
-    let E = [];
-    let D = [];
+    const houses = i.houses.filter(([x, , z]) => x >= n && x < n + u && z >= r && z < r + u);
     let O = [];
-    for (let [e, t, a, o, s, c] of i.houses) {
-      if (e < n || e >= n + u || a < r || a >= r + u) {
-        continue;
-      }
-      let i = 4 + Math.min(6, s * 0.36);
-      E.push([e, t + i / 2 - 1.5, a, o, i + 3, s, c]);
-      D.push([e, t + i - 0.12, a, o + 0.85, Math.min(4.7, s * 0.29), s + 0.85, c]);
-    }
     let k = t.points.filter((e) => e.x > n - 14 && e.x < n + u + 14 && e.z > r - 14 && e.z < r + u + 14);
     for (let e = 0; e < 270; e++) {
       let e = Math.floor(T() * 48);
@@ -738,7 +824,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         c > 1860 ||
         !g[(o + t * 2) * d + a + e * 2] ||
         k.some((e) => (e.x - i) ** 2 + (e.z - s) ** 2 < 95) ||
-        E.some(([e, , t, n, , r]) => (e - i) ** 2 + (t - s) ** 2 < (n * n + r * r) * 0.35)
+        houses.some(([e, , t, n, r]) => (e - i) ** 2 + (t - s) ** 2 < (n * n + r * r) * 0.35)
       ) {
         continue;
       }
@@ -751,6 +837,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     }
     let ee = addInstances(c, C, w, O);
     if (ee) {
+      ee.castShadow = true;
       const shade = new Color();
       for (let instance = 0; instance < O.length; instance += 2) {
         const light = 0.69 + T() * 0.31;
@@ -759,8 +846,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         ee.setColorAt(instance + 1, shade.multiplyScalar(0.86));
       }
     }
-    addInstances(c, b, x, E);
-    addInstances(c, pitchedRoof, S, D);
+    addAlpineBuildings(c, houses, buildingMaterial, summer);
     return (t, i) => {
       let a = Math.hypot(n + u / 2 - t.x, r + u / 2 - t.z);
       if (a >= i.distance) {

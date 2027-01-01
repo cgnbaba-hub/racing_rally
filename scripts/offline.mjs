@@ -4,12 +4,13 @@ import { extname, join } from 'node:path';
 
 const MIME = {
   '.json': 'application/json',
+  '.glb': 'model/gltf-binary',
   '.bin': 'application/octet-stream',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
 };
 const assets = {};
-for (const folder of ['engines', 'stage', 'test', 'map', 'map/zuerich', 'map/frutt'])
+for (const folder of ['engines', 'stage', 'test', 'vehicles', 'map', 'map/zuerich', 'map/frutt'])
   for (const name of readdirSync(join('public', folder)).filter((each) => extname(each)))
     assets[`/${folder}/${name}`] =
       `data:${MIME[extname(name)]};base64,` + readFileSync(join('public', folder, name)).toString('base64');
