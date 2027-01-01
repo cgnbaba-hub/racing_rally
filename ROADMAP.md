@@ -4,7 +4,7 @@
 
 Die [Funktionsübersicht](STATUS.md) beschreibt die JavaScript-Version auf GitHub. Sie enthält bereits acht Fahrzeuge und eine feste Wahl zwischen Sommer und Winter. Der [Paketplan](ARBEITSPAKETE.md) beschreibt die Abnahme je Modul.
 
-**Schlieren ZH** ist als ebener Stadtausschnitt mit freiem Fahren, Strassenkarte und Rücksetzen spielbar. Den Verlauf mehrstöckiger Kreuzungen, tatsächliche Gebäudehöhen, Tramtrassen und lokale Fassaden vor Ort abgleichen. Der Horizont ist stilisiert.
+**Schlieren ZH** ist als ebener Stadtausschnitt mit freiem Fahren, Strassenkarte und Rücksetzen spielbar. Das Startquartier enthält vermessene Dächer, die ausgebaute Tramstation und eine Annäherung an den Neubau am Kesslerplatz. Vor dem Ausbau weiterer Quartiere den Verlauf mehrstöckiger Kreuzungen, Gebäudehöhen, Tramtrassen und lokale Fassaden vor Ort abgleichen. Fahrten unter WebGPU und auf Handys mit dem [Vergleich am Kesslerplatz](docs/kesslerplatz/README.md) abgleichen. Der Horizont ist stilisiert.
 
 ### Nachgewiesene Streckenprüfung
 

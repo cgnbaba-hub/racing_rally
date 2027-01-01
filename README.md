@@ -10,6 +10,8 @@ Der rund 2,1 × 1,7 km grosse Ausschnitt basiert auf OpenStreetMap. Die Stadt is
 
 Rund um den Start stehen die Tramstation mit Fahrleitungen, Sitzbänke und das Einkaufsgebäude mit seiner gestaffelten Fassade. Das Gebäude liegt rechts hinter dem Start, die Perrons links. Am besten siehst du die Ladenfront auf dem Rückweg Richtung Westen. Das Quartier kombiniert Vermessungsdaten der Dächer und ein Luftbild mit selbst gestalteten Fassaden. Die Schilder zeigen eine feste Szene ohne Fahrplanbetrieb. Die Möblierung und das Pflaster ändern weder Kollisionen noch Bodenhaftung.
 
+Für bewegliche Schatten und Umgebungsreflexionen wähle im Setup **High** oder **Ultra**. Auf älteren Geräten zuerst mit **Auto** starten. [Bilder vom Kesslerplatz und Messwerte](docs/kesslerplatz/README.md)
+
 ## Hörproben
 
 Öffne `Motoren.html` im ZIP für den [Vergleich der acht Motoren](SOUND.md). Im Spiel ändert **C** neben der Kamera auch die Klangperspektive.

@@ -20,6 +20,7 @@ Der frühere TypeScript-Stand ist wieder verfügbar. Die aktive Version bleibt d
 - **Fahrzeuge:** GR Yaris Rally1, Audi S1 E2, Delta S4, Impreza WRC '97 und Stratos kommen hinzu.
 - **Fahrgefühl:** ESP und Traktionskontrolle lassen Drifts zu, Lenkhilfe, schnellerer Start.
 - **Klang:** berechneter Motorklang je Fahrzeug mit Turbo, Fehlzündungen und Getriebe.
+- **Stadtlicht und Detailstufen** sind in der [Bildserie vom Kesslerplatz](docs/kesslerplatz/README.md) dokumentiert. High und Ultra aktivieren dynamische Sonnenschatten und eine generierte HDR-Umgebung. Auf Low werden am Start rund 72'700 statt 175'200 Stadtdreiecke vor dem Kameraausschnitt-Test berücksichtigt. Das ist ein Vergleich innerhalb der neuen Szene. Die Messung mit Software-Rendering enthält weiterhin lange Einzelbilder.
 
 ## Nicht am echten Gerät geprüft
 
