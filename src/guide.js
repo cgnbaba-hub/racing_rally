@@ -1,14 +1,36 @@
 import {
-  BoxGeometry, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion,
+  BoxGeometry, CanvasTexture, Color, ConeGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion,
   RingGeometry, Vector3,
 } from 'three/webgpu';
 import { SPACING } from './roadLine.js';
 
-const COUNT = 26;
+const COUNT = 64;
 const GREEN = new Color(0x12c96f);
 const YELLOW = new Color(0xffd23c);
 const RED = new Color(0xff3547);
 const WHITE = new Color(0xffffff);
+
+// Writing that lies on the road, readable from the car.
+const signs = new Map();
+function sign(text, color) {
+  const id = `${text}/${color}`;
+  if (!signs.has(id)) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = `#${new Color(color).getHexString()}`;
+    ctx.fillRect(0, 108, 512, 20);
+    ctx.font = 'italic 800 84px Barlow, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = '#0b1625';
+    ctx.strokeText(text, 256, 84, 490);
+    ctx.fillText(text, 256, 84, 490);
+    signs.set(id, canvas);
+  }
+  return signs.get(id);
+}
 
 const overlay = (opacity) =>
   new MeshBasicMaterial({
@@ -31,8 +53,20 @@ export function createGuide(scene) {
   const gate = new Mesh(new PlaneGeometry(1, 0.9).rotateX(-Math.PI / 2), overlay(0.85));
   const posts = new InstancedMesh(new BoxGeometry(0.12, 1.3, 0.12), overlay(0.9), 2);
   posts.frustumCulled = false;
-  root.add(dashes, target, gate, posts);
-  for (const mesh of [dashes, gate, posts, ...target.children]) mesh.renderOrder = 3;
+  const marks = Array.from({ length: 6 }, () => {
+    const mark = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), overlay(0.95));
+    mark.visible = false;
+    return mark;
+  });
+  // The inside of the bend that the car should touch.
+  const apex = new Mesh(new ConeGeometry(0.3, 0.95, 12), new MeshBasicMaterial({ color: 0x35a7ff, fog: false }));
+  // Outlines of the car on the way of the instructor.
+  const ghosts = new InstancedMesh(new RingGeometry(0.62, 0.72, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), overlay(0.75), 24);
+  ghosts.frustumCulled = false;
+  ghosts.setColorAt(0, WHITE);
+  ghosts.count = 0;
+  root.add(dashes, target, gate, posts, apex, ghosts, ...marks);
+  for (const mesh of [dashes, gate, posts, ghosts, ...marks, ...target.children]) mesh.renderOrder = 3;
   scene.add(root);
 
   const matrix = new Matrix4();
@@ -53,11 +87,12 @@ export function createGuide(scene) {
       to.set(b.x, b.y + 0.06, b.z);
       const length = from.distanceTo(to);
       turn.setFromRotationMatrix(look.lookAt(from, to, up));
-      size.set(0.34 * (1 - (0.35 * i) / COUNT), 1, length * 0.62);
+      size.set(0.34 * (1 - (0.35 * i) / 26), 1, length * 0.62);
       matrix.compose(from.lerp(to, 0.5), turn, size);
       dashes.setMatrixAt(i, matrix);
       const load = a.load;
-      if (load < 0.9) color.lerpColors(GREEN, YELLOW, Math.max(0, (load - 0.55) / 0.35));
+      if (a.color !== undefined) color.setHex(a.color);
+      else if (load < 0.9) color.lerpColors(GREEN, YELLOW, Math.max(0, (load - 0.55) / 0.35));
       else color.lerpColors(YELLOW, RED, Math.min(1, (load - 0.9) / 0.2));
       dashes.setColorAt(i, color);
     }
@@ -65,16 +100,66 @@ export function createGuide(scene) {
     dashes.instanceMatrix.needsUpdate = true;
     if (dashes.instanceColor) dashes.instanceColor.needsUpdate = true;
   }
+  function write(list, width) {
+    apex.visible = false;
+    marks.forEach((mark, i) => {
+      const entry = list.filter(({ text }) => text)[i];
+      mark.visible = !!entry;
+      if (!entry) return;
+      const id = `${entry.text}/${entry.color}`;
+      if (mark.userData.id !== id) {
+        mark.userData.id = id;
+        mark.material.map?.dispose();
+        mark.material.map = new CanvasTexture(sign(entry.text, entry.color));
+        mark.material.needsUpdate = true;
+      }
+      const y = (entry.y ?? 0) + 0.08;
+      from.set(entry.x, y, entry.z);
+      to.set(entry.x + entry.tx, y, entry.z + entry.tz);
+      mark.position.copy(from);
+      mark.quaternion.setFromRotationMatrix(look.lookAt(from, to, up));
+      mark.scale.set(width, 1, width * 0.55);
+    });
+    const inside = list.find((entry) => entry.apex);
+    if (inside) {
+      apex.visible = true;
+      const offset = inside.apex * (inside.offset ?? 1.15);
+      apex.position.set(inside.x - inside.tz * offset, (inside.y ?? 0) + 0.48, inside.z + inside.tx * offset);
+    }
+  }
+
+  function outline(list) {
+    ghosts.count = Math.min(24, list.length);
+    for (let i = 0; i < ghosts.count; i++) {
+      const g = list[i];
+      turn.setFromAxisAngle(up, g.heading);
+      matrix.compose(from.set(g.x, 0.1, g.z), turn, size.set(1.9, 1, 4.2));
+      ghosts.setMatrixAt(i, matrix);
+      ghosts.setColorAt(i, color.setHex(g.color ?? 0xffffff));
+    }
+    ghosts.instanceMatrix.needsUpdate = true;
+    if (ghosts.instanceColor) ghosts.instanceColor.needsUpdate = true;
+  }
+
   // Create the colour buffer before the first draw.
   dashes.setColorAt(0, GREEN);
   dashes.count = 0;
 
   return {
-    update(driver, vehicle) {
+    update(driver, vehicle, school) {
       const active = driver && !vehicle.finished;
       root.visible = !!active;
       if (!active) return;
+      if (school?.active) {
+        line(school.path(vehicle));
+        write(school.marks(vehicle), 6.5);
+        outline(school.ghosts);
+        target.visible = gate.visible = posts.visible = false;
+        return;
+      }
+      ghosts.count = 0;
       line(driver.preview(vehicle));
+      write(driver.marks(vehicle), 3.6);
       const { scheme, aim } = driver;
       target.visible = scheme === 'aim';
       if (target.visible) {

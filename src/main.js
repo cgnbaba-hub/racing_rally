@@ -1,8 +1,10 @@
 import { City } from './city.js';
-import { cityMap } from './cityMap.js';
+import { BigMap, WorldMap, miniMap } from './map.js';
 import { Input, SteeringLesson } from './input.js';
 import { CoDriverVoice } from './coDriverVoice.js';
-import { Driver, RATINGS, SCHEMES } from './driver.js';
+import { Driver, PREVIEWS, RATINGS, SCHEMES } from './driver.js';
+import { ADVICE } from './racingLine.js';
+import { LESSONS, School } from './school.js';
 import { noteText } from './roadLine.js';
 import { SEASONS } from './seasons.js';
 import { StallLog } from './stalls.js';
@@ -31,6 +33,9 @@ export const ACTION_LABELS = {
   telemetry: `Telemetrie`,
   pause: `Setup`,
   scheme: `Steuerung`,
+  map: `Karte`,
+  blinkLeft: `Blinker links`,
+  blinkRight: `Blinker rechts`,
 };
 export const ICONS = {
   camera: `M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0`,
@@ -42,6 +47,7 @@ export const ICONS = {
   road: `M8 3 3 21M16 3l5 18M12 3v4m0 3v4m0 3v4`,
   full: `M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5`,
   close: `M5 5l14 14M19 5 5 19`,
+  school: `M2 9l10-5 10 5-10 5z M6 11.5v5c3.5 3 8.5 3 12 0v-5 M22 9v6`,
   wheel: `M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M3.5 10.5l6.6.9 M20.5 10.5l-6.6.9 M12 14v7`,
 };
 export function icon(e) {
@@ -60,6 +66,7 @@ const input = new Input();
 const touch = new TouchControls(input);
 const driver = new Driver();
 const voice = new CoDriverVoice();
+const school = new School();
 // Mouse position for the target point, −1 to 1.
 const mouse = { x: 0, y: -0.12 };
 window.addEventListener('pointermove', (event) => {
@@ -135,8 +142,12 @@ async function startGame(a) {
   }
   driver.bind(d);
   d.control = driver.key;
-  u.follow(driver);
-  touch.setScheme(driver.scheme);
+  u.follow(driver, school);
+  school.stop();
+  const lesson = a.get('lesson');
+  a.delete('lesson');
+  if (city && lesson !== null) school.start(d, Number(lesson) || 0);
+  touch.setScheme(school.active ? 'classic' : driver.scheme);
   let p = new CarAudio(s, VEHICLES[s].limiter);
   let m = new Run(city ? 'free' : (t = a.get(`mode`)) === `drift` || t === `time` ? t : `free`, d);
   let h = new FixedClock();
@@ -211,13 +222,14 @@ async function startGame(a) {
     </header>
     <nav>
       <button id="scheme-next" aria-label="Steuerung wechseln">${icon(`wheel`)}<span></span><kbd></kbd></button>
+      <button id="school-open" aria-label="Fahrschule">${icon(`school`)}<span>Fahrschule</span></button>
       <button id="cam">${icon(`camera`)}<span>Verfolger</span><kbd></kbd></button>
       <button id="tel">${icon(`graph`)}<span>Telemetrie</span><kbd></kbd></button>
       <button id="mute" aria-label="Ton"></button>
       <button id="full" aria-label="Vollbild" ${document.fullscreenEnabled ? '' : 'hidden'}>${icon('full')}</button>
       <button id="open">${icon(`settings`)}<span>Setup</span><kbd></kbd></button>
     </nav>
-    ${city ? '<section id="city-map"><canvas id="streets" width="480" height="262"></canvas><span>N ↑</span><strong id="street">Schlieren</strong></section>' : ''}
+    ${S ? '' : `<button id="city-map" class="${city ? `` : `mountain`}" aria-label="Karte öffnen"><canvas id="streets" width="480" height="262"></canvas><span>N ↑</span>${city ? '<strong id="street">Schlieren</strong>' : ''}</button>`}
     <section id="stage" aria-label="Etappenfortschritt" ${city || (S && s.mode === `free`) ? `hidden` : ``}>
       <div ${S ? `hidden` : ``}>
       <div class="stage-head"><span id="stage-status">ETAPPE</span><strong id="stage-km">0,0 km</strong><span id="stage-left">— km übrig</span></div>
@@ -233,6 +245,14 @@ async function startGame(a) {
       </div>
     </section>
     <section id="toast" role="status" hidden><strong></strong><span></span></section>
+    <section id="coach" hidden><div id="advice"><strong></strong><span></span></div><div id="review"></div></section>
+    <section id="school" hidden>
+      <div id="school-head"><small></small><strong></strong><button id="school-close" aria-label="Fahrschule beenden">${icon(`close`)}</button></div>
+      <p id="school-text"></p>
+      <div id="school-keys">${[[`left`, `←`], [`right`, `→`], [`gas`, `↑`, `Gas`], [`brake`, `↓`, `Bremse`], [`hand`, `Leertaste`, `Handbremse`]].map(([id, key, name]) => `<span data-key="${id}"><b>${key}</b>${name ? `<i>${name}</i>` : ``}</span>`).join(``)}</div>
+      <div id="school-buttons"><button id="school-demo">Vormachen</button><button id="school-go">Selber fahren</button><button id="school-next">Weiter</button><label id="school-slow-row"><input type="checkbox" id="school-slow">Zeitlupe</label></div>
+      <ol id="school-list">${LESSONS.map(({ name }, i) => `<li><button data-lesson="${i}"><b>${i + 1}</b><span>${name}</span><i></i></button></li>`).join(``)}</ol>
+    </section>
     <section id="calls" hidden><div id="call"><b></b><strong></strong><span></span></div><div id="call-next"></div><div id="beat"><i></i></div><div id="rating"></div><small id="series"></small></section>
     <section class="vehicle"><small>${d.toUpperCase()} <em>${t.spec.drive}</em></small>
       <h1>${f.join(` `)}</h1>
@@ -269,12 +289,18 @@ async function startGame(a) {
     <div class="readout"><strong id="gear">1</strong><b id="speed">0</b><span>KM/H</span><small id="rev"></small></div>`;
     })(u, t.spec.shiftUp / 1000)}</aside>
     <footer id="keys"></footer>
-    <div id="attribution" ${S ? `hidden` : ``}>© OpenStreetMap contributors${city ? ' · ODbL' : ' · © swisstopo'}</div>
+    <div id="attribution" ${S ? `hidden` : ``}>© OpenStreetMap contributors${city ? ' (ODbL)' : ''} · © swisstopo</div>
     <section id="telemetry" hidden>
       <div class="line"><b>Radtelemetrie</b><small id="perf"></small></div>
       <table><thead><tr><th>Rad</th><th>Belag</th><th>Schlupf</th><th>Winkel</th><th>Fₓ N</th><th>Fᵧ N</th><th>Last N</th></tr></thead><tbody id="rows"></tbody></table>
       <div class="line"><span id="state"></span><span id="pedals"></span></div>
     </section>
+    <dialog id="map" aria-label="Karte">
+      <canvas id="map-view"></canvas>
+      <div id="map-head"><button id="map-photo" aria-pressed="true">Satellit</button><button id="map-all">Übersicht</button><button id="map-here">Mein Auto</button><button id="map-close" aria-label="Karte schliessen">${icon(`close`)}</button></div>
+      <div id="map-zoom"><button id="map-in" aria-label="Näher">+</button><button id="map-out" aria-label="Weiter weg">−</button></div>
+      <div id="map-foot"><span id="map-bar"></span><strong id="map-info"></strong><a id="map-link" target="_blank" rel="noopener">In Google Maps ansehen</a><small>© swisstopo · © OpenStreetMap contributors</small></div>
+    </dialog>
     <dialog id="panel">
       <div class="line"><h2>Fahrzeug-Setup</h2><button id="close" aria-label="Schliessen">${icon(`close`)}</button></div>
       <div class="start-picker">
@@ -292,12 +318,13 @@ async function startGame(a) {
           .join(``)}</select>
         <label for="start">Startort</label><select id="start">${Object.entries(y)
           .map(([e, t]) => `<option value="${e}" ${e === x ? `selected` : ``}>${t}</option>`)
-          .join(``)}</select><button id="start-route" type="button">Fahrt starten</button></div>
+          .join(``)}</select><button id="start-route" type="button">Fahrt starten</button><button id="school-start" type="button">Zur Fahrschule</button></div>
       <div class="steering">
         <label>Steuerung<select id="scheme">${Object.entries(SCHEMES).map(([id, { name }]) => `<option value="${id}">${name}</option>`).join(``)}</select></label>
         <p id="scheme-text"></p>
-        <label id="help-row">Lenkhilfe der Fahrlinie<input type="range" id="help" min="0" max="100" step="5"><output id="help-value"></output></label>
-        <div class="switches"><label id="brakes-row"><input type="checkbox" id="brakes">Bremst vor Kurven</label><label><input type="checkbox" id="preview">Spurvorschau</label></div>
+        <label id="help-row">Stärke der Lenkhilfe<input type="range" id="help" min="0" max="100" step="5"><output id="help-value"></output></label>
+        <div class="switches"><label id="brakes-row"><input type="checkbox" id="brakes">Bremst vor Kurven</label></div>
+        <label>Linie auf der Strasse<select id="preview">${Object.entries(PREVIEWS).map(([id, name]) => `<option value="${id}">${name}</option>`).join(``)}</select></label>
       </div>
       <div class="line"><small id="model">${i} · ${t.spec.mass} kg · ${t.spec.powerKW} kW${t.spec.powerEstimated ? ` (geschätzt)` : ``}</small></div>
       <label id="ghost-row" ${C ? `` : `hidden`}>Ghost der Bestzeit<input type="checkbox" id="ghost" checked></label>
@@ -335,7 +362,36 @@ async function startGame(a) {
       <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> · © swisstopo (swissALTI3D und SWISSIMAGE). Fahrzeugdaten von Toyota Gazoo Racing, Porsche, Pagani und Vehicle Dynamics International. Fahrparameter teilweise geschätzt. Generiertes Hintergrundpanorama und Baumtextur. Three.js · Rapier · Barlow.</p></details>
       <div class="line buttons"><button id="reset">${C ? `Neustart` : `Zurücksetzen`}</button><button id="resume">Weiterfahren</button></div>
     </dialog>`;
-    const updateMap = city ? cityMap(t.stage, v('streets'), v('street')) : null;
+    const world = S ? null : new WorldMap(t.stage, driver.line.points);
+    const updateMap = world && miniMap(world, v('streets'), city ? v('street') : null);
+    const mapBox = v(`map`);
+    const bigMap = world && new BigMap(world, v(`map-view`), { info: v(`map-info`), link: v(`map-link`), bar: v(`map-bar`) });
+    function openMap() {
+      if (!bigMap || E.open || mapBox.open) return;
+      n.clear();
+      touch.release();
+      mapBox.showModal();
+      bigMap.open(t);
+    }
+    mapBox.onclose = () => {
+      h = undefined;
+      n.clear();
+      document.activeElement?.blur();
+    };
+    if (bigMap) {
+      v(`city-map`).onclick = openMap;
+      v(`map-close`).onclick = () => mapBox.close();
+      v(`map-here`).onclick = () => bigMap.centre();
+      v(`map-all`).onclick = () => bigMap.overview();
+      v(`map-in`).onclick = () => bigMap.zoom(0.6);
+      v(`map-out`).onclick = () => bigMap.zoom(1 / 0.6);
+      v(`map-photo`).onclick = () => {
+        world.satellite = !world.satellite;
+        v(`map-photo`).setAttribute(`aria-pressed`, String(world.satellite));
+        bigMap.later();
+      };
+      window.addEventListener(`resize`, () => mapBox.open && bigMap.resize(), { signal });
+    }
     let E = v(`panel`);
     let D = v(`ground`);
     let O = (e) => v(e);
@@ -398,7 +454,7 @@ async function startGame(a) {
     function syncScheme(announce) {
       const { settings, scheme } = driver;
       t.control = driver.key;
-      touch.setScheme(scheme);
+      touch.setScheme(school.active ? `classic` : scheme);
       voice.stop();
       v(`scheme`).value = settings.scheme;
       v(`scheme-text`).textContent = SCHEMES[settings.scheme][touch.visible ? `touch` : `keys`];
@@ -407,8 +463,8 @@ async function startGame(a) {
       v(`help`).value = String(Math.round(settings.help * 100));
       v(`help-value`).textContent = `${v(`help`).value} %`;
       v(`brakes`).checked = settings.brakes;
-      v(`preview`).checked = settings.preview;
-      v(`calls`).hidden = scheme !== `codriver`;
+      v(`preview`).value = settings.preview;
+      v(`calls`).hidden = scheme !== `codriver` || school.active;
       s.configure(t);
       if (announce) toast();
     }
@@ -429,10 +485,116 @@ async function startGame(a) {
     v(`scheme`).onchange = () => setSteering({ scheme: v(`scheme`).value }, true);
     v(`help`).oninput = () => setSteering({ help: Number(v(`help`).value) / 100 });
     v(`brakes`).onchange = () => setSteering({ brakes: v(`brakes`).checked });
-    v(`preview`).onchange = () => setSteering({ preview: v(`preview`).checked });
-    // The start hint already explains the steering.
-    syncScheme(!document.getElementById(`focus-hint`));
+    v(`preview`).onchange = () => setSteering({ preview: v(`preview`).value });
+    function openSchool(index = 0) {
+      if (!city) {
+        const next = new URLSearchParams(params);
+        for (const [key, value] of Object.entries({ start: `schlieren`, mode: `free`, lesson: index })) next.set(key, value);
+        next.delete(`surface`);
+        leave(next);
+        return;
+      }
+      school.start(t, index);
+      showSchool(true);
+    }
+    const firstOpen = () => Math.max(0, LESSONS.findIndex(({ id }) => !(school.stars[id] >= 2)));
+    let schoolState = ``;
+    const starText = (count) => `★★★`.slice(0, count) + `☆☆☆`.slice(count);
+    function showSchool(changed) {
+      const { active, mode, lesson, index, result } = school;
+      const state = `${active}${mode}${index}${result?.text}`;
+      if (changed || state !== schoolState) {
+        schoolState = state;
+        v(`school`).hidden = !active;
+        v(`school`).dataset.mode = mode;
+        document.documentElement.classList.toggle(`schooling`, active);
+        touch.setScheme(active ? `classic` : driver.scheme);
+        syncScheme();
+        if (!active) return;
+        v(`toast`).hidden = true;
+        // The panel explains everything, and its buttons focus the game too.
+        document.getElementById(`focus-hint`)?.remove();
+        v(`school-head`).querySelector(`small`).textContent = `Lektion ${index + 1} von ${LESSONS.length}`;
+        v(`school-head`).querySelector(`strong`).textContent = mode === `demo` ? `${lesson.name} · der Fahrlehrer fährt` : lesson.name;
+        v(`school-text`).textContent = result ? `${result.stars === null ? `` : `${starText(result.stars)}  `}${result.text}` : school.text;
+        const done = result?.stars >= 2;
+        v(`school-go`).textContent = result?.stars != null ? `Nochmal` : `Selber fahren`;
+        v(`school-next`).hidden = !done || index === LESSONS.length - 1;
+        v(`school-slow-row`).hidden = !school.drifting;
+        v(`school-slow`).checked = school.slow;
+        for (const button of v(`school-list`).querySelectorAll(`button`)) {
+          const i = Number(button.dataset.lesson);
+          button.setAttribute(`aria-current`, String(i === index));
+          button.querySelector(`i`).textContent = starText(school.stars[LESSONS[i].id] ?? 0);
+        }
+      }
+      if (active && (mode === `drive` || mode === `demo`)) {
+        const { keys } = school;
+        const need = { left: keys.turn < 0, right: keys.turn > 0, gas: keys.gas, brake: keys.brake, hand: keys.hand };
+        const down = { left: n.held.turn < -0.15, right: n.held.turn > 0.15, gas: n.held.throttle > 0.2, brake: n.held.brake > 0.2, hand: n.held.handbrake > 0.2 };
+        for (const element of v(`school-keys`).children) {
+          const { key } = element.dataset;
+          element.classList.toggle(`need`, !!need[key]);
+          element.classList.toggle(`down`, mode === `drive` && down[key]);
+        }
+      }
+    }
+    v(`school-open`).onclick = v(`school-start`).onclick = () => {
+      if (E.open) we();
+      if (school.active) {
+        school.stop();
+        showSchool(true);
+      } else openSchool(firstOpen());
+      document.activeElement?.blur();
+    };
+    v(`school-close`).onclick = () => {
+      school.stop();
+      showSchool(true);
+    };
+    const schoolGo = (mode) => () => {
+      school.ready(mode);
+      document.activeElement?.blur();
+      showSchool(true);
+    };
+    v(`school-demo`).onclick = schoolGo(`demo`);
+    v(`school-go`).onclick = schoolGo(`drive`);
+    v(`school-next`).onclick = () => openSchool(school.index + 1);
+    v(`school-slow`).onchange = () => {
+      school.slow = v(`school-slow`).checked;
+      v(`school-slow`).blur();
+    };
+    v(`school-list`).onclick = (event) => {
+      const button = event.target.closest(`button`);
+      if (button) openSchool(Number(button.dataset.lesson));
+      button?.blur();
+    };
+    window.addEventListener(`keydown`, (event) => {
+      if (event.code !== `Enter` || E.open || !school.active || event.repeat) return;
+      event.preventDefault();
+      if (school.mode === `intro`) v(`school-demo`).click();
+      else if (!v(`school-next`).hidden) v(`school-next`).click();
+      else v(`school-go`).click();
+    }, { signal });
+    function showCoach() {
+      const own = school.active;
+      const coach = own ? school.coach : driver.coach;
+      const on = own ? school.lesson.id === `bend` && school.mode === `drive` : driver.coaching;
+      v(`coach`).hidden = !on;
+      if (!on) return;
+      const calm = coach.advice === `gas` || t.speed < 3;
+      v(`advice`).hidden = calm;
+      v(`advice`).dataset.advice = coach.advice;
+      const [word, speed] = v(`advice`).children;
+      setText(word, coach.advice === `turn` ? (coach.side < 0 ? `← ${ADVICE.turn}` : `${ADVICE.turn} →`) : ADVICE[coach.advice]);
+      setText(speed, coach.target ? `Kurve mit ${Math.round(coach.target * 3.6)} km/h` : ``);
+      const fresh = coach.review && coach.age < 3.2;
+      v(`review`).dataset.stars = fresh ? coach.review.stars : ``;
+      setText(v(`review`), fresh ? `${starText(coach.review.stars)}  ${coach.review.text}` : ``);
+    }
     const setText = (element, text) => element.textContent !== text && (element.textContent = text);
+    showSchool(true);
+    // The start hint already explains the steering.
+    syncScheme(!school.active && !document.getElementById(`focus-hint`));
     function showCalls() {
       if (driver.scheme !== `codriver`) return;
       const [note, next] = driver.note;
@@ -924,7 +1086,7 @@ async function startGame(a) {
     le();
     return {
       camera: () => p,
-      paused: () => E.open,
+      paused: () => E.open || mapBox.open,
       actions(e) {
         let r = n.gamepadName
           ? n.switchPro
@@ -937,7 +1099,9 @@ async function startGame(a) {
         if (E.open && v(`bindings`).open) {
           Se(e);
         }
-        if (he || lesson) {
+        if (mapBox.open) {
+          if (n.consume(`map`) || n.consume(`pause`)) mapBox.close();
+        } else if (he || lesson) {
           n.consume(`pause`);
         } else if (n.consume(`pause`)) {
           if (E.open) {
@@ -949,8 +1113,14 @@ async function startGame(a) {
           if (n.consume(`telemetry`)) {
             de();
           }
-          if (n.consume(`scheme`)) {
+          if (n.consume(`scheme`) && !school.active) {
             nextScheme();
+          }
+          for (const [action, side] of [[`blinkLeft`, -1], [`blinkRight`, 1]]) {
+            if (n.consume(action)) driver.line?.request?.(side);
+          }
+          if (n.consume(`map`)) {
+            openMap();
           }
           if (n.consume(`camera`)) {
             ue();
@@ -969,8 +1139,10 @@ async function startGame(a) {
           le();
         }
         showCalls();
-        if (city) updateMap(t);
-        else if (!S && t.stage) {
+        showCoach();
+        showSchool();
+        updateMap?.(t);
+        if (!city && !S && t.stage) {
           let e = Math.max(0, t.distance);
           let n = t.stage.length;
           let r = Math.max(0, n - e);
@@ -1085,7 +1257,7 @@ async function startGame(a) {
     touch.update(d, t);
     let n = r.sample();
     if (touch.visible && r.gamepadHeld.size) touch.show(false);
-    if (driver.scheme === 'aim' && !C) {
+    if (driver.scheme === 'aim' && !C && !school.active) {
       const { x, y } = touch.visible ? touch.spot : mouse;
       const spot = u.pick(x, y, d);
       driver.pointAt(spot.angle, spot.distance, t);
@@ -1097,8 +1269,10 @@ async function startGame(a) {
       u.suspend();
       S = 0;
     } else {
-      v = h.advance(t, () => {
-        w = driver.step(d, r.pedals(n, STEP), STEP);
+      r.held = { ...n, turn: n.stick + n.turn };
+      v = h.advance(t * school.pace, () => {
+        const keys = r.pedals(n, STEP);
+        w = school.active ? school.step(d, keys, STEP) : driver.step(d, keys, STEP);
         m.step(d, w);
         i = Math.max(i, d.impact);
       });
@@ -1135,7 +1309,7 @@ async function startGame(a) {
   // Nach einem Tabwechsel ist die lange Pause kein Hänger.
   document.addEventListener(`visibilitychange`, () => (_ = performance.now()), { signal });
   if (a.has('debug')) {
-    window.rally = { vehicle: d, view: u, input: r, audio: p, run: m, stalls, season, driver, touch };
+    window.rally = { vehicle: d, view: u, input: r, audio: p, run: m, stalls, season, driver, touch, school };
   }
   requestAnimationFrame(T);
 }
@@ -1146,7 +1320,7 @@ function focusHint() {
   hint.id = 'focus-hint';
   hint.innerHTML = TouchControls.preferred
     ? `<strong>Zum Fahren tippen</strong>${SCHEMES[driver.settings.scheme].touch} Quer halten ist am bequemsten.`
-    : `<strong>Zum Fahren hier klicken</strong>${SCHEMES[driver.settings.scheme].keys} V wechselt die Steuerung, alles Weitere steht unter «Setup».`;
+    : `<strong>Zum Fahren hier klicken</strong>${SCHEMES[driver.settings.scheme].keys} V wechselt die Steuerung. Neu hier? Oben geht es zur Fahrschule.`;
   const close = () => hint.remove();
   hint.onclick = close;
   window.addEventListener('keydown', close, { once: true });

@@ -715,7 +715,7 @@ input[type="number"] {
 #app:has(#telemetry:not([hidden])) #stage {
   display: none;
 }
-@media (width>=1200px) {
+@media (width>=1500px) {
   #stage {
     top: var(--edge);
     width: 300px;
@@ -726,7 +726,7 @@ input[type="number"] {
     margin: 6px 0;
   }
 }
-@media (width<=1199px) and (width>=581px) {
+@media (width<=1499px) and (width>=581px) {
   #stage {
     left: var(--edge);
     top: calc(var(--edge) + 70px);
@@ -887,7 +887,12 @@ dialog .buttons {
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 6px 18px #0a152533;
-  pointer-events: none;
+  padding: 0;
+  height: auto;
+  display: block;
+  text-align: left;
+  color: #fff;
+  cursor: pointer;
 }
 #streets { display: block; width: 100%; }
 #city-map span {
@@ -1126,8 +1131,8 @@ html {
 #touch-field[data-turn='1'] span:last-child { opacity: 1; }
 .touch:is([data-steering='line'], [data-steering='codriver'], [data-steering='aim']) #touch-field { display: flex; }
 .touch #app,
-.touch :is(aside, #city-map, #attribution, #cockpit) { pointer-events: none; }
-.touch #app > :is(nav, #stage, dialog, #telemetry) { pointer-events: auto; }
+.touch :is(aside, #attribution, #cockpit) { pointer-events: none; }
+.touch #app > :is(nav, #stage, #city-map, dialog, #telemetry) { pointer-events: auto; }
 [data-steering='aim'] #touch-field span { display: none; }
 :is([data-steering='line'], [data-steering='codriver'], [data-steering='aim']) #touch-steer { display: none; }
 :is([data-steering='line'], [data-steering='codriver']) #touch-pedals { display: none; }
@@ -1175,3 +1180,136 @@ html {
   :root:not(.touch) #toast:not([hidden]) ~ #calls { display: none; }
 }
 :root:not(.touch) #calls { top: 96px; }
+
+/* Ideal line coach and driving school */
+#coach,
+#school {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+}
+#coach { top: 92px; text-align: center; pointer-events: none; text-shadow: 0 2px 8px #031025cc; }
+#coach[hidden],
+#school[hidden],
+#advice[hidden],
+#school [hidden] { display: none; }
+#advice { padding: 5px 26px 8px; border-radius: 12px; background: #0b1625c7; }
+#advice strong { display: block; font-size: 32px; line-height: 1.1; font-style: italic; }
+#advice span { font-size: 15px; }
+#advice[data-advice='brake'] { background: #c21c30e6; }
+#advice[data-advice='lift'] { background: #a86a00e6; }
+#advice[data-advice='turn'] strong { color: #ffd23c; }
+#advice[data-advice='apex'] strong { color: #6cc0ff; }
+#review { margin-top: 8px; font-size: 18px; font-weight: 600; max-width: min(460px, 90vw); }
+#review[data-stars='3'] { color: #7df0b4; }
+#school {
+  top: 84px;
+  width: min(620px, calc(100vw - 24px));
+  padding: 12px 18px 14px;
+  background: #0b1625e0;
+  border: 1px solid #ffffff3d;
+  border-radius: 14px;
+}
+#school-head { display: flex; align-items: baseline; gap: 12px; }
+#school-head small { font-size: 13px; opacity: 0.8; white-space: nowrap; }
+#school-head strong { font-size: 21px; flex: 1; line-height: 1.15; }
+#school-close { align-self: center; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; }
+#school-text { margin: 4px 0 10px; font-size: 16px; line-height: 1.4; }
+#school-buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#school-buttons button { min-height: 44px; padding: 0 18px; }
+#school-go { background: var(--red); }
+#school-slow-row { display: flex; gap: 6px; align-items: center; margin-left: auto; font-size: 15px; }
+#school-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+#school-list button { width: 100%; height: 100%; min-height: 58px; padding: 6px; display: block; text-align: left; font-size: 12px; line-height: 1.2; }
+#school-list b { display: none; }
+#school-list i { display: block; margin-top: 3px; font-style: normal; color: #ffd23c; letter-spacing: 1px; }
+#school-list button[aria-current='true'] { border-color: #fff; background: #ffffff24; }
+#school-keys { display: none; gap: 8px; justify-content: center; }
+#school-keys span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 54px; padding: 5px 10px; border: 2px solid #ffffff38; border-radius: 10px; opacity: 0.55; }
+#school-keys b { font-size: 20px; line-height: 1.15; }
+#school-keys i { font-size: 11px; font-style: normal; }
+#school-keys .need { opacity: 1; background: #ffd23c; border-color: #ffd23c; color: #0b1625; }
+#school-keys .down { border-color: #7df0b4; opacity: 1; }
+:is([data-mode='demo'], [data-mode='drive'])#school { width: auto; padding: 8px 14px 10px; background: #0b1625b8; }
+:is([data-mode='demo'], [data-mode='drive']) :is(#school-text, #school-buttons, #school-list) { display: none; }
+:is([data-mode='demo'], [data-mode='drive']) #school-head { margin-bottom: 6px; align-items: center; }
+:is([data-mode='demo'], [data-mode='drive']) #school-head strong { font-size: 16px; }
+:is([data-mode='demo'], [data-mode='drive']) #school-keys { display: flex; }
+.schooling #coach { top: 220px; }
+.schooling #city-map { display: none; }
+.touch #school-open { display: none; }
+.touch #school-keys [data-key='hand'] b { display: none; }
+.touch #school-keys [data-key='hand'] i { font-size: 14px; }
+.touch #app > #school { pointer-events: auto; }
+.touch .schooling aside { top: auto; }
+@media (width <= 1400px) and (width > 700px) {
+  :root:not(.touch) nav button { padding: 0 11px; }
+}
+@media (width <= 700px) {
+  #school-list button { min-height: 44px; text-align: center; }
+  #school-list b { display: block; font-size: 17px; }
+  #school-list span { display: none; }
+  #school-list i { font-size: 10px; letter-spacing: 0; }
+}
+@media (height <= 520px) {
+  #school { top: 60px; padding: 8px 14px 10px; }
+  #school-list button { min-height: 44px; text-align: center; }
+  #school-list b { display: inline; }
+  #school-list span { display: none; }
+  #school-list i { display: inline; margin-left: 5px; }
+  #school-list { margin-top: 8px; }
+  #school-text { margin: 2px 0 6px; font-size: 14px; }
+  .touch.schooling aside { right: auto; left: 8px; }
+  :is([data-mode='demo'], [data-mode='drive'])#school { top: 8px; left: 130px; transform: none; }
+  .schooling #coach { top: 112px; }
+  .touch #coach { top: 70px; }
+  #advice strong { font-size: 24px; }
+}
+@media (orientation: portrait) and (width <= 700px) {
+  .touch #coach { top: 170px; }
+  .touch #school { top: 62px; }
+  .touch.schooling aside { top: auto; bottom: 190px; right: 14px; }
+  .touch.schooling #coach { top: 190px; }
+  #school-keys { gap: 4px; }
+  #school-keys span { min-width: 44px; padding: 5px 6px; }
+}
+
+/* Maps */
+#city-map.mountain { top: calc(var(--edge) + 156px); }
+@media (width >= 1500px) { #city-map.mountain { top: calc(var(--edge) + 76px); } }
+.touch #city-map.mountain { top: 82px; }
+#map {
+  width: min(1500px, 96vw);
+  max-width: none;
+  height: 92dvh;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+}
+#map-view { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#map-view:active { cursor: grabbing; }
+#map-head,
+#map-zoom,
+#map-foot { position: absolute; display: flex; gap: 8px; }
+#map-head { top: 12px; right: 12px; }
+#map-zoom { right: 12px; top: 50%; transform: translateY(-50%); flex-direction: column; }
+:is(#map-head, #map-zoom) button { min-width: 44px; height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: center; background: #0b1625e0; }
+#map-zoom button { font-size: 24px; }
+#map-photo[aria-pressed='true'] { background: var(--red); }
+#map-foot { left: 12px; bottom: 12px; max-width: calc(100% - 24px); flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 14px; border-radius: 10px; background: #0b1625d9; font-size: 15px; }
+#map-foot small { font-size: 12px; opacity: 0.85; }
+#map-bar { border: solid #fff; border-width: 0 2px 2px; text-align: center; font-size: 12px; line-height: 1.3; }
+@media (width <= 700px) {
+  #map { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+  #map-head { left: 12px; }
+  #map-head button { padding: 0 10px; flex: 1; font-size: 14px; }
+  .touch #city-map.mountain { top: 136px; }
+}
+
+@media (height <= 520px) {
+  .touch.schooling nav { display: none; }
+  .touch.schooling :is([data-mode='intro'], [data-mode='result'])#school { top: 10px; }
+  .touch.schooling:has(#school:is([data-mode='intro'], [data-mode='result'])) :is(#touch, aside) { visibility: hidden; }
+}

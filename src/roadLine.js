@@ -8,7 +8,7 @@ export const SPACING = 3;
 
 const angleBetween = (ax, az, bx, bz) => Math.atan2(ax * bz - az * bx, ax * bx + az * bz);
 
-function bend(points) {
+export function bend(points) {
   const last = points.length - 1;
   points.forEach((p, i) => {
     const a = points[Math.max(0, i - 1)];
@@ -30,7 +30,7 @@ function bend(points) {
 }
 
 // Position relative to the line: nearest index, metres along, metres to the right.
-function locate(points, position, from, to) {
+export function locate(points, position, from, to) {
   let best;
   for (let i = Math.max(0, from); i < Math.min(points.length - 1, to); i++) {
     const a = points[i];
@@ -143,12 +143,13 @@ export class CityLine {
     return best?.edge;
   }
 
-  update(vehicle, ahead, dt) {
+  // `strict` leaves the route sooner when the player turns off alone.
+  update(vehicle, ahead, dt, strict = false) {
     if (this.turn && (this.turn.age += dt) > 6) this.turn = null;
     this.clock -= dt;
     const near = this.points.length && locate(this.points, vehicle.position, 0, this.points.length);
     const here = near && this.points[near.index];
-    const lost = !here || near.gap > here.width / 2 + 5 || here.tx * ahead.x + here.tz * ahead.z < -0.2;
+    const lost = !here || near.gap > here.width / 2 + 5 || here.tx * ahead.x + here.tz * ahead.z < (strict && vehicle.speed > 2 ? 0.45 : -0.2);
     if (!lost && this.clock > 0) return near;
     this.clock = 0.1;
     if (lost) {
@@ -224,6 +225,7 @@ export class CityLine {
         return { ...p, x: sx / n, z: sz / n };
       });
     const surface = this.city.season === 'winter' ? 'wet' : 'dry';
+    this.version = (this.version ?? 0) + 1;
     this.points = bend(smooth.map((p) => ({ ...p, y: 0, surface })));
   }
 }

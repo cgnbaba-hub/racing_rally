@@ -8,6 +8,7 @@ export class Stage {
   constructor(road, season = 'winter') {
     this.season = season;
     this.checkpoints = road.checkpoints;
+    this.data = road;
     this.step = road.step;
     this.length = this.step * (road.points.length - 1);
     this.points = road.points.map(([x, y, z, width], i, all) => {

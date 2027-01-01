@@ -65,3 +65,10 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 - Die Hilfen geben dem Fahrzeug nur einen Radwinkel vor (`guide` in `Vehicle.steer`) und dosieren Gas und Bremse. Die Reifenphysik bleibt unverändert.
 - In der Simulation nur mit Gas und 100 % Lenkhilfe: GR Yaris Rally2 über 24 km im Sommer eine Berührung ohne Zurücksetzen, im Winter drei Berührungen und einmal Zurücksetzen (km 9,4). Hecktriebler streifen häufiger die Leitplanke.
 - Noch von niemandem am echten Laptop oder Handy gefahren. Timing-Fenster und Stärken stehen in `RATINGS`, `rate` und `slow`.
+
+## Ideallinie, Fahrschule und Luftbilder
+
+- `src/racingLine.js` berechnet die Ideallinie mit Zieltempo und bewertet Kurven. `src/school.js` und `src/drift.js` enthalten die Lektionen, `src/map.js` beide Karten.
+- Gerechnet geprüft: Ein Testfahrer, der Linie und Bremshinweisen genau folgt, berührt auf 4 km Bergstrasse (km 15 bis 19, Yaris, Sommer) einmal etwas. Die Tasten des Fahrlehrers bestehen alle Lektionen mit acht Autos im Sommer und fünf geprüften Autos im Winter. Mit 0,2 s Verzögerung dreht sich der Huayra im Winter.
+- Die Bilder decken das spielbare Schlieren und einen Streifen entlang der Bergstrecke ab. Weitere Orte brauchen ein eigenes Gebiet in `tools/satellite.py`.
+- Nicht von Menschen auf echten Geräten gefahren.

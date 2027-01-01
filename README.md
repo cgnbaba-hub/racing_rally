@@ -41,12 +41,12 @@ Der nächste Build leert `dist/`. Sichere eigene Exporte vorher. Die [Geodaten-P
 
 | Steuerung | Laptop | Handy |
 | --- | --- | --- |
-| **Fahrlinie** (Standard) | Das Auto folgt der Strasse. ← → verschieben die Linie, in Schlieren biegt es damit ab. Die Lenkhilfe ist von 0 bis 100 % einstellbar. | Links oder rechts tippen, Gas geht von selbst, beide Seiten zusammen bremsen |
+| **Erkunden** (Standard) | Das Auto folgt der Strasse. ← → verschieben die Linie, in Schlieren biegt es damit ab. Die Lenkhilfe ist von 0 bis 100 % einstellbar. | Links oder rechts tippen, Gas geht von selbst, beide Seiten zusammen bremsen |
 | **Zielpunkt** | Das Auto fährt zum Leuchtpunkt unter Maus oder Trackpad | Leuchtpunkt mit dem linken Daumen ziehen |
 | **Beifahrer** (nur Bergstrecke) | Am Tor in Kurvenrichtung drücken. Gutes Timing bringt Tempo, Halten einen Drift. | Am Tor in Kurvenrichtung wischen |
-| **Direkt** | Selbst lenken, kurz tippen lenkt wenig | Schieber |
+| **Selbst fahren** | Selbst lenken, kurz tippen lenkt wenig | Schieber |
 
-Die **Spurvorschau** auf der Strasse zeigt, wohin das Auto fährt: grün mit Haftung, gelb im Grenzbereich, rot zu schnell. Bestzeiten werden je Steuerung getrennt gespeichert.
+Die **Ideallinie** hilft bei «Zielpunkt» und «Selbst fahren»: aussen anfahren, innen am blauen Kegel vorbei, nach aussen tragen lassen. Grün heisst Gas, Rot heisst bremsen, bis sie grün wird. Auf der Strasse steht, wo du bremsen und einlenken musst. Nach jeder Kurve gibt es bis zu drei Sterne und einen Tipp. Im Setup lässt sich stattdessen nur die eigene Spur oder nichts anzeigen. Bestzeiten werden je Steuerung getrennt gespeichert.
 
 | Aktion | Tastatur | Switch Pro mit Standardbelegung |
 | --- | --- | --- |
@@ -65,6 +65,14 @@ Die **Spurvorschau** auf der Strasse zeigt, wohin das Auto fährt: grün mit Haf
 Die Pfeiltasten bleiben immer verfügbar. Die Gamepad-Belegung hängt vom Browser ab. Beim **Nintendo Switch Pro Controller** zuerst in macOS per Bluetooth koppeln, dann im aktiven Spielfenster ZR drücken. Unter **Controller prüfen** den grünen Punkt und die Rohwerte beobachten. Bei falscher Lenkung **Lenkung einlernen** wählen, den Stick loslassen und nacheinander ganz links und rechts halten. Die Kalibrierung gilt für das gespeicherte Eingabeprofil. Nach Gerätewechsel bei Bedarf erneut einlernen. Falls keine Achse reagiert, bietet **Switch Pro direkt verbinden** in unterstützten Browsern die Geräteauswahl über WebHID. Separate Pedalachsen beim Switch Pro leer lassen.
 
 **T** zeigt pro Rad Belag, Schlupf, Schräglaufwinkel, Kräfte und Radlast. Bei Hängern sind Backend, Grafikstufe, FPS, Auflösung, Kilometer und die Dauer des letzten Hängers hilfreich. Die Zuordnung zu Spiel oder Browser/Grafik ist eine Schätzung. Für Vergleichsfahrten zuerst Automatisch und dann Low wählen.
+
+## Fahrschule
+
+Der Knopf **Fahrschule** (auf dem Handy im Setup) startet fünf Lektionen an der Kreuzung Bernstrasse und Engstringerstrasse in Schlieren: bremsen, Ideallinie, Drift auslösen, Drift halten, Drift nach links. **Vormachen** zeigt den Fahrlehrer im eigenen Auto mit genau den Tasten, die du auch drückst. Beim **Selber fahren** leuchten die nötigen Tasten gelb. Die Zeitlupe verlangsamt den Drift.
+
+## Karten
+
+Die kleine Karte zeigt die Umgebung als Luftbild. Ein Klick darauf oder **M** öffnet die grosse Karte mit Strassennamen, Koordinaten und einem Link zur gleichen Stelle in Google Maps. Ziehen verschiebt, Mausrad oder zwei Finger zoomen. Die Bilder liegen in `public/map` und entstehen mit `python3 tools/satellite.py schlieren` und `frutt`.
 
 ## Strecke und Modi
 

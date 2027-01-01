@@ -20,7 +20,7 @@ before(() => RAPIER.init());
 function ride(stage, distance, settings, id = 'yaris') {
   const car = new Vehicle(stage, distance, id, stage?.season ?? 'summer');
   const driver = new Driver();
-  Object.assign(driver.settings, { help: 1, brakes: true, preview: true }, settings);
+  Object.assign(driver.settings, { help: 1, brakes: true, preview: 'ideal' }, settings);
   driver.bind(car);
   const go = (seconds, input = GAS) => {
     for (let t = 0; t < seconds; t += DT) car.step(driver.step(car, input, DT));

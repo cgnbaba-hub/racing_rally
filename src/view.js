@@ -255,6 +255,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
   const guide = createGuide(i);
   const ray = new Vector3();
   let driver = null;
+  let school = null;
   let p = 0;
   let m = true;
   let h = `isWebGPUBackend` in r.backend ? `WebGPU` : `WebGL2`;
@@ -284,8 +285,9 @@ export async function createView(e, t, n, season = 'winter', signal) {
     backend: h,
     quality: g,
     label: o.label,
-    follow(next) {
+    follow(next, lessons) {
       driver = next;
+      school = lessons;
     },
     // Direction and distance of the road point under a screen position (−1 to 1), seen from the car.
     pick(screenX, screenY, vehicle) {
@@ -326,7 +328,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
       }
       E = false;
       let k = g.profile;
-      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio, driver?.stamp].join(
+      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio, driver?.stamp, school?.stamp].join(
         `:`,
       );
       if (!m && (O.finished || (!w && e.speed < 0.001)) && T === ee) {
@@ -421,7 +423,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
         l.visible &&= n > 0.4 && n < 160;
         u.opacity = Math.min(0.26, Math.max(0, n - 0.4) * 0.11);
       })(O, h);
-      guide.update(driver, e);
+      guide.update(driver, e, school);
       r.render(i, a);
       E = true;
     },

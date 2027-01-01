@@ -207,6 +207,17 @@ export class Vehicle {
       });
   }
 
+  // Setzt das Auto an eine Stelle, heading ist die Fahrtrichtung [x, z].
+  place(x, z, [dx, dz]) {
+    this.reset();
+    this.rotation.setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(-dx, -dz));
+    this.position.set(x, 0, z);
+    this.previous.copy(this.position);
+    this.previousRotation.copy(this.rotation);
+    this.body.setTranslation(this.position.clone().sub(this.offset.clone().applyQuaternion(this.rotation)), true);
+    this.body.setRotation(this.rotation, true);
+  }
+
   // In einer Sackgasse: auf der Strasse wenden.
   turnAround() {
     this.rotation.premultiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI));

@@ -3,16 +3,17 @@ import { clamp } from './tyre.js';
 
 export const ACTIONS = [
   'left', 'right', 'throttle', 'brake', 'handbrake', 'camera', 'reset', 'telemetry', 'pause', 'reverse', 'scheme',
+  'blinkLeft', 'blinkRight', 'map',
 ];
 export const PAD_ACTIONS = ACTIONS.slice(2);
 const STORAGE_KEY = 'racing-rally.input.v2';
 const OLD_STORAGE_KEY = 'racing-rally.input.v1';
 const DEFAULT_KEYS = {
   left: 'KeyA', right: 'KeyD', throttle: 'KeyW', brake: 'KeyS', handbrake: 'Space',
-  camera: 'KeyC', reset: 'KeyR', telemetry: 'KeyT', pause: 'Escape', reverse: 'KeyX', scheme: 'KeyV',
+  camera: 'KeyC', reset: 'KeyR', telemetry: 'KeyT', pause: 'Escape', reverse: 'KeyX', scheme: 'KeyV', blinkLeft: 'KeyQ', blinkRight: 'KeyE', map: 'KeyM',
 };
 const DEFAULT_BUTTONS = {
-  throttle: 7, brake: 6, handbrake: 0, camera: 1, reset: 2, telemetry: 3, pause: 9, reverse: 4, scheme: 5,
+  throttle: 7, brake: 6, handbrake: 0, camera: 1, reset: 2, telemetry: 3, pause: 9, reverse: 4, scheme: 5, blinkLeft: 10, blinkRight: 11, map: 8,
 };
 const FIXED_KEYS = { left: ['ArrowLeft'], right: ['ArrowRight'], throttle: ['ArrowUp'], brake: ['ArrowDown'] };
 const DEFAULT_DEADZONE = 0.1;
@@ -44,6 +45,13 @@ function dpadSteer(pad) {
   return Number(direction >= 1 && direction <= 3) - Number(direction >= 5 && direction <= 7);
 }
 
+// Kurz tippen lenkt wenig, halten lenkt immer mehr. Zurück zur Mitte geht es schneller.
+export function softTurn(now, turn, dt) {
+  const grows = turn && now * turn >= 0 && Math.abs(turn) > Math.abs(now);
+  const rate = !grows ? 10 : Math.abs(now) < 0.3 ? 5 : 1.6;
+  return now + clamp(turn - now, -rate * dt, rate * dt);
+}
+
 export class Input {
   bindings = { ...DEFAULT_KEYS };
   buttons = { ...DEFAULT_BUTTONS };
@@ -63,6 +71,8 @@ export class Input {
   // Written by the on-screen controls, see touch.js.
   touch = { steer: 0, turn: 0, throttle: 0, brake: 0, handbrake: 0 };
   turned = 0;
+  // Last raw state, for the key display of the driving school.
+  held = { turn: 0, throttle: 0, brake: 0, handbrake: 0 };
   gas = 0;
   brakePressure = 0;
   heldKeys = new Set();
@@ -167,12 +177,8 @@ export class Input {
     );
   }
 
-  // Kurz tippen lenkt wenig, halten lenkt immer mehr. Zurück zur Mitte geht es schneller.
   softTurn(turn, dt) {
-    const now = this.turned;
-    const grows = turn && now * turn >= 0 && Math.abs(turn) > Math.abs(now);
-    const rate = !grows ? 10 : Math.abs(now) < 0.3 ? 5 : 1.6;
-    return (this.turned = now + clamp(turn - now, -rate * dt, rate * dt));
+    return (this.turned = softTurn(this.turned, turn, dt));
   }
 
   // Digitale Tasten (Tastatur, ZR/ZL) weich einblenden. `want` bleibt die ungefilterte Lenkung.
