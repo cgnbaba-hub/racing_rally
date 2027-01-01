@@ -56,3 +56,7 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 - `src/audio/session.js` meldet den Ton auf iPhones als Wiedergabe an, damit ihn der Stummschalter nicht unterdrückt. Oben gibt es auf Touch-Geräten einen Tonknopf. Geprüft mit iPhone- und Android-Profil in Chromium samt Artifact-Regeln, nicht auf einem echten iPhone.
 - Alle acht Autos nutzen eine Klangbank aus KI-erzeugten Motorklängen (siehe `SOUND.md`). Der berechnete Motor läuft nur, bis sie geladen ist oder wenn sie fehlt.
 - Schlieren startet an der Haltestelle Kesslerplatz (Badenerstrasse, Position aus OpenStreetMap).
+
+## Fahrzeugmodelle für die Sichtprüfung
+
+[Galerie und ZIP mit acht Fahrzeugstudien](docs/fahrzeuge/README.md) liegen separat unter docs. High und Low wurden als GLB geprüft. Das Paket ändert weder Spiel noch Exportwege. Vor der Integration sind insbesondere die Trennung der Bremssättel von der Raddrehung, die Auswahl der Detailstufen und die Einbettung in die Offline-Ausgaben offen. Die Vorschauen zeigen Studiolicht.
