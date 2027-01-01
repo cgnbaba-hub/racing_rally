@@ -247,7 +247,7 @@ async function startGame(a) {
     <div class="readout"><strong id="gear">1</strong><b id="speed">0</b><span>KM/H</span><small id="rev"></small></div>`;
     })(u, t.spec.shiftUp / 1000)}</aside>
     <footer id="keys"></footer>
-    <div id="attribution" ${S ? `hidden` : ``}>© OpenStreetMap contributors${city ? ' · ODbL' : ' · © swisstopo'}</div>
+    <div id="attribution" ${S ? `hidden` : ``}>© OpenStreetMap contributors${city ? ' · ODbL · © swisstopo' : ' · © swisstopo'}</div>
     <section id="telemetry" hidden>
       <div class="line"><b>Radtelemetrie</b><small id="perf"></small></div>
       <table><thead><tr><th>Rad</th><th>Belag</th><th>Schlupf</th><th>Winkel</th><th>Fₓ N</th><th>Fᵧ N</th><th>Last N</th></tr></thead><tbody id="rows"></tbody></table>
@@ -304,7 +304,7 @@ async function startGame(a) {
         <div id="mapping"></div><button id="defaults">Standardbelegung</button>
       </details>
       <details><summary>Strecke & Quellen</summary><p>Schlieren ist eine ebene Simulation nach OSM mit fiktiven Verkehrsregeln. Die Auffahrt ist eine Fahrsimulation, die Beläge sind fiktiv verteilt. Sperrungen und Verkehrsregeln gelten weiterhin. Der befahrbare Weg auf dem letzten Abschnitt ist dafür fiktiv verbreitert. Keine Live-Daten. Der Übungsplatz bleibt frei verfügbar.</p>
-      <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> · © swisstopo (swissALTI3D und SWISSIMAGE). Fahrzeugdaten von Toyota Gazoo Racing, Porsche, Pagani und Vehicle Dynamics International. Fahrparameter teilweise geschätzt. Generiertes Hintergrundpanorama und Baumtextur. Three.js · Rapier · Barlow.</p></details>
+      <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> · © swisstopo (swissALTI3D, SWISSIMAGE und swissBUILDINGS3D 3.0). Fahrzeugdaten von Toyota Gazoo Racing, Porsche, Pagani und Vehicle Dynamics International. Fahrparameter teilweise geschätzt. Generiertes Hintergrundpanorama und Baumtextur. Three.js · Rapier · Barlow.</p></details>
       <div class="line buttons"><button id="reset">${C ? `Neustart` : `Zurücksetzen`}</button><button id="resume">Weiterfahren</button></div>
     </dialog>`;
     const updateMap = city ? cityMap(t.stage, v('streets'), v('street')) : null;

@@ -12,6 +12,8 @@ Der frühere TypeScript-Stand ist wieder verfügbar. Die aktive Version bleibt d
 
 ## Erledigt
 
+- **Schlieren** hat am Kesslerplatz detaillierte Perrons, Gleise, Oberleitungen, Trottoirs, Ladenfronten und Sitzplätze. Der Umkreis von etwa 250 m enthält 199 zugeordnete Dachmodelle von swisstopo. Das Einkaufsgebäude ist eine Annäherung an den Architekturentwurf. Die übrige Stadt nutzt vereinfachte Geometrie. Die Strassen und die Kollisionen blieben unverändert.
+
 - **Lenkung:** automatische Mitte und Reichweite, beide Sticks, Steuerkreuz, Einlernen beliebiger Achsen, direkter Zugriff über WebHID. Lenken im Stand am Berg.
 - **Hänger:** Die Automatik wechselte während der Fahrt auf High und kompilierte dabei 12 Shader. Sie bleibt jetzt bei Low oder Medium. Feine Geländekacheln entstehen verteilt über mehrere Bilder. Hänger über 0,25 s stehen in der Telemetrie.
 - **Sommer:** Asphalt und Schotter, andere Reifen, eigene Landschaft, Staub.

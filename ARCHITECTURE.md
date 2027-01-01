@@ -16,6 +16,13 @@
 
 In Schlieren ersetzt `src/city.js` die lineare Etappe. Ein Raster von 48 m grenzt die Suche nach der nächsten Strassenkante pro Rad ein. Die Kontaktfläche ist eben. Rapier begrenzt die Fahrt mit Gebäudewänden und Randkollisionen. `src/world/cityWorld.js` kombiniert Fassaden und Strassensegmente in gemeinsamen Geometrien. `src/cityMap.js` verschiebt einen Ausschnitt der einmal gezeichneten Strassenkarte. Dieser Start ist ausschliesslich für freies Fahren vorgesehen.
 
+### Darstellung am Kesslerplatz
+
+- `cityWorld.js` lädt nur beim Stadtstart `kesslerplatz.json` und `kesslerplatz.jpg` aus dem jeweiligen Build. Der Bildausschnitt von 652 m hat seine Nordwestecke bei (−1030, −382) in lokalen X/Z-Koordinaten. Dieselbe Projektion liefert die Dachtextur und den Luftbildanteil der Bodenkarte.
+- `cityBuildings.js` ordnet Dachflächen per OSM-ID zu. Von 200 Zuordnungen verwendet die Szene 199. Beim Einkaufsgebäude 114025674 setzt sie eine geschätzte Höhe und ein Flachdach ein. Gebäudeteile teilen sich nach Material gebündelte Geometrien. Unter 125 m kommen Fensterrahmen, Balkone und Sockel hinzu. Die Detailgruppe wird ausserhalb des Sichtbereichs ausgeblendet.
+- `citySquare.js` erzeugt Plattenbelag, Bänke, Pflanztröge und die Texturen der Ladenpassage. `cityStreet.js` erzeugt Markierungen, Randsteine, Lichtsignale und Leuchten, `cityTransit.js` Gleisbett, Fahrleitungen und Perrons. Der Detailradius der Trottoirs beträgt rund 255 m, der der Tramstrecke rund 220 m.
+- `cityTrees.js` wechselt nach Entfernung und Qualitätsprofil zwischen verzweigten Bäumen und gekreuzten Ansichten. Nach rund zehn Metern Fahrt werden vorhandene Instanzpuffer neu befüllt. Alle Module lesen die Daten der Stadt. Die Kontaktsuche und die Rapier-Welt bleiben davon unabhängig.
+
 `src/vehicle.js` bestimmt Lenkanschlag, Gegenlenkhilfe, Drehmomentverteilung und Traktionsgrenze. Pro Tick werden Antriebsstrang und Radrotation in acht Teilschritten berechnet. `src/tyre.js` begrenzt Längs- und Seitenkraft gemeinsam im Reibungskreis. `src/surfaces.js` enthält Reibwert, Rollwiderstand, Geräusch und Partikel. `src/seasons.js` legt Streckenprofil und Reifenfaktoren fest. Ein Belag im Setup überschreibt das Profil an allen Rädern. Die gemittelten Reifenkräfte und Radlasten greifen am Kontaktpunkt an. Rapier integriert den starren Körper einmal pro Tick, einschliesslich Luftkräften und ESP-Giermoment.
 
 ## Daten und Ausgabe
