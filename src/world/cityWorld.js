@@ -1,3 +1,4 @@
+import { cityLod } from './cityLod.js';
 import { roadTexture, groundRandom } from './ground.js';
 import * as T from 'three/webgpu';
 import { assetUrl } from '../assets.js';
@@ -87,6 +88,7 @@ function pavement(scene, stage, winter) {
   const road = new T.Mesh(geometry,material);
   road.receiveShadow = true;
   scene.add(road);
+  return cityLod(road);
 }
 
 // Hazy, low ridges around the Limmat valley. The skyline is illustrative.
@@ -132,6 +134,34 @@ function valleySky(winter) {
   return map;
 }
 
+// A local sky and skyline probe for vehicle paint, shelter glass and wet roads.
+// Its horizon stays fixed in world space as the camera turns.
+function cityProbe(winter) {
+  const data = new Uint16Array(256*128*4);
+  const direction = new T.Vector3(), sun = new T.Vector3(-45,55,-26).normalize();
+  const sky = new T.Color(winter ? 0xa6c0d8 : 0x5a9ddc), horizon = new T.Color(0xe3ecf0);
+  const color = new T.Color();
+  for (let i=0; i<256; i++) {
+    const a=(i/256-.5)*2*Math.PI;
+    const wall=.08+.32*(.5+.5*Math.sin(Math.floor(i/12)*35));
+    for (let j=0; j<128; j++) {
+      const h=(j/128-.5)*Math.PI;
+      direction.set(Math.cos(a)*Math.cos(h),Math.sin(h),Math.sin(a)*Math.cos(h));
+      const facing=Math.max(0,direction.dot(sun));
+      if(h<0) color.setHex(winter?0x939ca7:0x565859);
+      else if(h<wall) color.setHex(i%5<3 && j%3===0?0x506273:0xaca797);
+      else color.copy(horizon).lerp(sky,Math.sqrt(direction.y));
+      const highlight=64*facing**2800+1.4*facing**25;
+      data.set([color.r+highlight,color.g+highlight*.93,color.b+highlight*.81,1].map(T.DataUtils.toHalfFloat),4*(j*256+i));
+    }
+  }
+  const map=new T.DataTexture(data,256,128,T.RGBAFormat,T.HalfFloatType);
+  map.mapping=T.EquirectangularReflectionMapping;
+  map.colorSpace=T.LinearSRGBColorSpace;
+  map.needsUpdate=true;
+  return map;
+}
+
 export async function createCityWorld(scene, stage, season) {
   const winter=season==='winter';
   const { bounds:[w,d] }=stage.data;
@@ -145,17 +175,23 @@ export async function createCityWorld(scene, stage, season) {
     new T.MeshBasicMaterial({map:valleySky(winter),side:T.BackSide,fog:false,depthWrite:false}));
   scene.background=new T.Color(0x67a0cf);
   scene.fog=new T.FogExp2(winter?0xc7d4e1:0xc3d4df,winter?.0044:.0035);
-  const sun=new T.DirectionalLight(0xffefda,2.25);
-  sun.position.set(-24,36,-12);
-  scene.add(backdrop,sun,new T.HemisphereLight(0xeaf3ff,0x9d9a9b,1.84));
+  const probe=cityProbe(winter);
+  scene.environmentIntensity=.32;
+  const sun=new T.DirectionalLight(winter?0xfff1e3:0xffefd8,winter?2.05:2.55);
+  Object.assign(sun.shadow.camera,{left:-49,right:49,top:49,bottom:-49,near:.5,far:158});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias=.038;
+  sun.shadow.bias=-.00026;
+  const sky=new T.HemisphereLight(0xe8f3ff,winter?0xa2acb8:0x958772,1.69);
+  scene.add(backdrop,sun,sun.target,sky);
   const ground=new T.Mesh(new T.PlaneGeometry(w*2,d*2),new T.MeshLambertMaterial({map:streetAtlas(stage.data,winter,photo)}));
   ground.rotation.x=-Math.PI/2;
   ground.receiveShadow=true;
   scene.add(ground);
-  pavement(scene,stage,winter);
+  const roads=pavement(scene,stage,winter);
   const buildings=addBuildings(scene,stage,winter,roofs,photo);
   addSquare(scene,winter);
-  addStreets(scene,stage,winter);
+  const streets=addStreets(scene,stage,winter);
   addTransit(scene,stage,winter);
   const trees=addCityTrees(scene,stage,winter);
   const shadow=drawTexture(128,256,ctx=>{
@@ -171,6 +207,21 @@ export async function createCityWorld(scene, stage, season) {
     backdrop.position.copy(camera.position).y+=145;
     shade.position.set(position.x,0.014,position.z);
     shade.rotation.y=heading;
+    scene.environment=profile.post?probe:null;
+    sun.castShadow=profile.shadowSize>0;
+    if(sun.castShadow){
+      // r188 ShadowNode resizes its own render target from mapSize.
+      sun.shadow.mapSize.setScalar(profile.shadowSize);
+      const step=98/profile.shadowSize;
+      const x=Math.round(position.x/step)*step, z=Math.round(position.z/step)*step;
+      sun.target.position.set(x,0,z);
+      sun.position.set(x-45,55,z-26);
+    } else {
+      sun.target.position.set(0,0,0);
+      sun.position.set(-45,55,-26);
+    }
+    streets(position,profile);
+    roads(position,profile);
     trees(position,profile);
     buildings(position,profile);
   };

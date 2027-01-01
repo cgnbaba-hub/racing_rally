@@ -1,3 +1,4 @@
+import { streetLod } from './cityLod.js';
 import * as T from 'three/webgpu';
 import { drawTexture, addProps } from './world.js';
 import { groundRandom } from './ground.js';
@@ -188,6 +189,7 @@ function place(scene, name, geometry, material, instances, cast = false) {
 }
 
 export function addStreets(scene, stage, winter) {
+  const first = scene.children.length;
   const paint = [], through = [], right = [], drains = [], tracks = [];
   const poles = [], fittings = [], lights = [], lenses = [], distant = [];
   const curbs = sidewalks(scene, stage, winter);
@@ -331,4 +333,10 @@ export function addStreets(scene, stage, winter) {
   ],3));
   cross.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);
   place(scene,'Map edge and distant lamps',cross,new T.MeshBasicMaterial({side:T.DoubleSide}),distant);
+  const updates=scene.children.slice(first)
+    .filter(mesh=>mesh.isInstancedMesh && mesh.count>100)
+    .map(streetLod);
+  return (position,profile)=>{
+    for(const update of updates)update(position,profile);
+  };
 }

@@ -1,3 +1,4 @@
+import { cityLod } from './cityLod.js';
 import { squareGlazing, arcadeSign } from './citySquare.js';
 import * as T from 'three/webgpu';
 import { drawTexture } from './world.js';
@@ -319,14 +320,18 @@ export function addBuildings(scene,stage,winter,roofs,photo) {
   stepped.build(scene,'Kesslerplatz stepped facade',squareGlazing());
   signboard.build(scene,'Shopping arcade',arcadeSign());
   const map=facadeMap();
-  far.build(scene,'Distant facades',map,false);
+  const blocks=cityLod(far.build(scene,'Distant facades',map,false));
   walls.build(scene,'Kesslerplatz facades',map);
-  tops.build(scene,'Roof decks',null,false);
+  const decks=cityLod(tops.build(scene,'Roof decks',null,false));
   tiles.build(scene,'Survey roofs',winter?null:photo);
   edges.build(scene,'Roof returns',null);
   const fixtures=parts.build(scene,'Window surrounds and balconies',null);
+  const detail=cityLod(fixtures,true);
   const retail=shopsBatch.build(scene,'Storefronts',storefronts());
   return (position,profile)=>{
+    blocks(position,profile);
+    decks(position,profile);
+    detail(position,profile);
     const visible=Math.hypot(position.x+704,position.z+56)<profile.distance*.65+105;
     fixtures.visible=retail.visible=visible;
   };

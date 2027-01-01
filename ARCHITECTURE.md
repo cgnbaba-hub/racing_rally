@@ -36,3 +36,11 @@ In Schlieren ersetzt `src/city.js` die lineare Etappe. Ein Raster von 48 m grenz
 ## Diagnose
 
 Mit `?debug=1` stellt das Spiel in der Browserkonsole `window.rally` mit `vehicle`, `input`, `view`, `run`, `audio`, `season` und `stalls` bereit. `src/stalls.js` erfasst Bildabstände von 0,25 bis 30 Sekunden. Hat die Arbeit des letzten Spielbilds mehr als die Hälfte des Abstands beansprucht, lautet die Zuordnung „Spiel“, sonst „Browser/Grafik“. Diese Heuristik kann GPU-Wartezeit, Betriebssystem und Speicherbereinigung nicht sicher unterscheiden.
+
+### Stadtlicht
+
+Auf High und Ultra folgt das Schattenvolumen der Sonne dem Fahrzeug in einem 98 m breiten Ausschnitt. Die Schattenkarte hat 1024 bzw. 2048 Pixel pro Seite. Richtungslicht, Himmelslicht, jahreszeitlicher Nebel und ein prozeduraler Horizont sind in allen Profilen aktiv. Für High und Ultra erzeugt das Stadtmodul beim Laden eine 256 × 128 Pixel grosse HDR-Umgebung aus einer synthetischen Häuserzeile, Himmel, Boden und Sonne. Die Spiegelung ist ortsfest. Sie enthält keine Live-Aufnahme der umgebenden Häuser oder Fahrzeuge. Low und Medium nutzen vorgezeichnete Schatten und Kontaktschatten ohne zusätzliche Schattenkarte.
+
+### Sichtweite in der Stadt
+
+`cityLod.js` ordnet beim Laden Strassen, entfernte Fassaden, Dachabschlüsse und architektonische Details räumlichen Zellen zu. Beim Wechsel einer 16-m-Zelle oder Grafikstufe aktualisiert das Modul den sichtbaren Teil des vorhandenen Indexpuffers. Für kleine Fassadenteile gelten Reichweiten von 32, 65 oder 170 m zuzüglich Übergangsreserve. Grosse Instanzgruppen für Markierungen, Schienen und Laternen werden nach 20 m Fahrt oder einem Profilwechsel neu gepackt. Matrizen und Farben bleiben paarweise zusammen. Die Abstandstests benötigen weder neue Materialien noch zusätzliche Zeichenaufrufe pro Zelle.
