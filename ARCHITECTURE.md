@@ -41,3 +41,7 @@ Die Modellprüfung in `src/cars/models.js` gilt auch für lokale Modelle. `asset
 `src/world/alpineScenery.js` fasst die modellierten Chalets je belegter Geländekachel in einer Geometrie zusammen. Das W-Profil der Leitplanken und die Böschungsdetails werden auf der Etappe instanziert. Die zusätzliche Oberflächenstruktur der Kacheln verwendet eigene UV-Koordinaten in lokalen Metern. Die Höhen der Randobjekte stammen aus dem vorbereiteten Höhenraster und den Strassenpunkten. Die Fahrebene bleibt unverändert.
 
 `src/world/ground.js` erzeugt deterministische Normal- und Rauheitskarten für nassen und trockenen Asphalt. Die Etappe behält auf den anderen Belägen neutrale Texturen in denselben Materialkanälen. `src/world/practiceScenery.js` ordnet die Markierungen, die zwei Kreisflächen und die Werkstatt um die bestehende Testgerade an. Die Werkstatt und die Bepflanzung sind Kulissen ohne zusätzliche Kollisionskörper.
+
+## Übungsplatz
+
+`practiceScenery.js` bündelt Markierungen, Baukörper, Kegel und Felsen nach Form. Pro Instanz sind Transformation und Farbe gespeichert. Schilder und Werkstatt teilen sich eine Textur. Der Schatten der Startbrücke und die alten Gummispuren liegen auf einer gemeinsamen Fläche. Die 3D-Kulissen ändern keine Kollisionsgrenzen.

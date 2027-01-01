@@ -62,7 +62,7 @@ export function addProps(e, t, n, r, i = true) {
   return a;
 }
 function practiceFloor(scene, seasonalMap, summer) {
-  const geometry = new PlaneGeometry(445, 760, 92, 152);
+  const geometry = new PlaneGeometry(445, 760, 56, 96);
   const positions = geometry.attributes.position;
   const colors = [];
   const groundShade = new Color();

@@ -89,3 +89,7 @@ Die neuen Geometrien, Schilder, Asphaltkarten, Geländedetails und die generiert
 ## Film und Vergleichsbilder in docs/alpen
 
 Eigene Aufnahmen für dieses private Projekt. Autos.mp4 und Autos.jpg zeigen die hier dokumentierten GLBs mit eigener Studiobeleuchtung. Die Beschriftung ist gerasterte [DejaVu Sans Bold](https://dejavu-fonts.github.io/License.html). Der Film hat keine Tonspur. Die übrigen JPGs sind eigene Bildschirmaufnahmen von Racing Rally in Chromium und enthalten die oben genannten Karten- und Geländedaten von © OpenStreetMap contributors (ODbL) und © swisstopo. Es gelten die jeweiligen Quellenangaben und Nutzungsbedingungen. Für die eigenen Bilder und den Film wird keine gesonderte Lizenz zur Weitergabe erteilt.
+
+## Übungsplatz mit Startbrücke
+
+Brücke, Boxenbeschriftungen, Streckenmarkierungen und Reifenspuren sind eigene, fiktive Entwürfe für das private Spiel. Die Beschriftung verwendet die lokal verfügbare Systemschrift. Keine zusätzliche Schriftdatei oder externe Bildvorlage ist enthalten.
