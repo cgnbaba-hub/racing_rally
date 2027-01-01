@@ -309,7 +309,7 @@ export class Input {
     this.gamepadHeld = held;
     const { touch } = this;
     const key = (action) => Number(this.keyHeld(action));
-    stick = clamp(stick + Math.sign(touch.steer) * Math.abs(touch.steer) ** 1.3, -1, 1);
+    stick = clamp(stick + touch.steer, -1, 1);
     turn = clamp(turn + key('right') - key('left') + touch.turn, -1, 1);
     return {
       steer: clamp(stick + turn, -1, 1),

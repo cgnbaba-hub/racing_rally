@@ -117,6 +117,11 @@ export class CityLine {
     return { list: legal.length ? legal : list, at };
   }
 
+  // A junction closer than this comes too soon for the speed. The turn then waits for the next one.
+  brakingRoom(speed) {
+    return 5 + speed * 0.25 + Math.max(0, speed * speed - 60) / (this.city.season === 'winter' ? 9 : 12);
+  }
+
   choose(edge, distance, speed) {
     const { turn } = this;
     const planned = !turn && this.plan?.get(`${edge.road.key}/${edge.index}/${edge.sign}`);
@@ -126,7 +131,7 @@ export class CityLine {
     if (turn) {
       const id = nodeKey(at);
       const sharp = list.filter(({ angle }) => angle * turn.side > 0.45 && Math.abs(angle) < 2.5);
-      if (sharp.length && (turn.node === id || (!turn.node && distance > 5 + speed * 0.5))) {
+      if (sharp.length && (turn.node === id || (!turn.node && distance > this.brakingRoom(speed)))) {
         turn.node = id;
         return sharp.sort((a, b) => Math.abs(Math.abs(a.angle) - 1.5) - Math.abs(Math.abs(b.angle) - 1.5))[0];
       }

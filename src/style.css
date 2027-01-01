@@ -953,32 +953,56 @@ dialog .buttons {
   touch-action: none;
 }
 #touch-steer {
-  left: 14px;
-  width: clamp(168px, 34vw, 300px);
-  height: 104px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  background: #0b1625a6;
-  border: 1px solid #ffffff3d;
-  border-radius: 52px;
+  left: 0;
+  bottom: 0;
+  width: 50vw;
+  height: calc(100vh - 110px);
 }
-#touch-steer b {
-  font-size: 22px;
-  opacity: 0.75;
+@media (orientation: portrait) {
+  #touch-steer { height: 55vh; }
+}
+/* Where the thumb landed is straight ahead. */
+#touch-thumb {
+  position: fixed;
+  width: 2px;
+  height: 46px;
+  margin: -23px 0 0 -1px;
+  background: #ffffff80;
+  border-radius: 1px;
   pointer-events: none;
 }
-#touch-steer i {
+#touch-thumb b {
   position: absolute;
-  left: 50%;
-  width: 62px;
-  height: 62px;
-  margin-left: -31px;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border: 2px solid #ffffff66;
   border-radius: 50%;
-  background: #f2f7fbd9;
-  box-shadow: 0 2px 10px #05101f88;
-  pointer-events: none;
+}
+#touch-thumb[hidden],
+#touch-hint[hidden] { display: none; }
+#touch-hint { pointer-events: none; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.25; }
+#touch-hint p {
+  position: fixed;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  top: 32vh;
+  bottom: 88px;
+  background: #1c6fd133;
+  border: 2px dashed #ffffffa6;
+  border-radius: 20px;
+  text-shadow: 0 1px 8px #031025;
+}
+#touch-hint p:empty { display: none; }
+#touch-hint p:nth-child(1) { left: 14px; width: 34vw; }
+#touch-hint p:nth-child(2) { right: 14px; width: 34vw; bottom: 118px; }
+#touch-hint p:nth-child(3) { inset: auto 0 14px; margin: 0 auto; width: max-content; max-width: 60vw; background: none; border: 0; font-size: 14px; }
+@media (orientation: portrait) {
+  #touch-hint p { top: 46vh; }
+  #touch-hint p:nth-child(2) { bottom: 130px; }
+  #touch-hint p:nth-child(3) { inset: auto auto 24px 14px; margin: 0; text-align: left; }
 }
 #touch-pedals {
   right: 14px;
@@ -1140,9 +1164,10 @@ html {
   position: fixed;
   display: flex;
   gap: 8px;
-  left: 50%;
+  right: 14px;
   bottom: 16px;
-  transform: translateX(-50%);
+  align-items: flex-end;
+  flex-direction: row-reverse;
 }
 #touch-row > * {
   display: flex;
@@ -1158,7 +1183,9 @@ html {
   border-radius: 14px;
   touch-action: none;
 }
-#touch-stop { background: #b51f33cc; }
+#touch-row #touch-stop { background: #b51f33cc; width: 104px; height: 88px; border-radius: 18px; }
+/* Reverse and reset are needed only while the car stands. */
+.touch[data-hud='mini'] #touch:not(.standing) [data-action] { visibility: hidden; }
 .touch nav,
 .touch #stage,
 .touch #city-map { z-index: 2; }
@@ -1389,7 +1416,7 @@ nav.open :is(#mute, #full)::after { content: attr(aria-label); }
 .touch[data-hud='mini'] aside { top: 8px; right: 64px; bottom: auto; }
 .touch[data-hud='mini'] .readout b { font-size: 36px; }
 .touch[data-hud='mini'] .readout span { font-size: 10px; }
-.touch[data-hud='mini'] :is(#touch-steer, #touch-pedals [data-pedal], #touch-actions button, #touch-row > *) { opacity: 0.62; }
+.touch[data-hud='mini'] :is(#touch-pedals [data-pedal], #touch-actions button, #touch-row > *) { opacity: 0.62; }
 .touch[data-hud='mini'] :is(.held, #touch-stop:active) { opacity: 1 !important; }
 .touch[data-hud='mini'] #touch-field span { opacity: 0.16; }
 .touch[data-hud='mini'] :is(#touch-field[data-turn='-1'] span:first-child, #touch-field[data-turn='1'] span:last-child) { opacity: 0.8; }

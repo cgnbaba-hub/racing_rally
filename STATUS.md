@@ -42,6 +42,16 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 - Bergstrecke und Übungsplatz haben detailliertere Oberflächen. Auf der Etappe kommen differenzierte Böschungen, Felsen und Dächer hinzu.
 - Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start am Kesslerplatz. Brücken und Unterführungen sind vereinfacht.
 
+## Lenkung am Handy
+
+- Beim Erkunden schaukelte sich die Lenkhilfe auf: Sie zielte nach jedem Tippen nur 0,3 bis 0,5 s voraus. Der GT3 RS war im Winter 25 % der Zeit mehr als 20° quer. `follow()` in `src/driver.js` folgt jetzt der Krümmung der Strasse und dämpft die Drehung. Im selben Test bleibt jedes der acht Autos unter 11°.
+- Kleine Daumenbewegungen stellen bei «Selbst fahren» und «Zielpunkt» nur noch den Winkel zur Strasse ein (`hold()` in `src/driver.js`), ab zwei Dritteln des Wegs lenkt der Daumen allein. Test auf 8 geraden Strassen mit 2 Autos und zitterndem Daumen: «Zielpunkt» blieb vorher in 0 von 16 Fahrten auf der Strasse, jetzt in 16.
+- «Zielpunkt» lenkt auch rückwärts.
+- Abbiegen wird nur noch eingeplant, wenn der Bremsweg reicht.
+- `holdLine()` in `src/vehicle.js` ist die Stabilitätskontrolle hinter «Stabil».
+- Bergstrecke km 14 bis 21 im Sommer bei 80 % Hilfe: Yaris, GT3 RS und Stratos ohne Berührung, Delta S4 mit sechs leichten.
+- Der Daumen wurde mit Berührungsereignissen in Chromium geprüft, nicht auf einem echten Handy.
+
 ## Zürich und Navigation
 
 - Fahrt vom Kesslerplatz zum Hauptbahnhof und zum Bürkliplatz bei voller Lenkhilfe ohne Berührung: Yaris Rally2 in beiden Jahreszeiten, Huayra im Winter. Delta S4 (Sommer) und GT3 RS (Winter) streifen je einmal eine Wand, kommen aber an. Beim Erkunden fährt das Auto in der Stadt höchstens 110 km/h.

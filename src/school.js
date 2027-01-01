@@ -120,6 +120,8 @@ export class School {
 
   start(vehicle, index = this.index) {
     this.active = true;
+    // The lessons teach drifting, so the rear may step out.
+    vehicle.assists.calm = false;
     this.vehicle = vehicle;
     this.index = clamp(index, 0, LESSONS.length - 1);
     const { lesson } = this;

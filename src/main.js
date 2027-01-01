@@ -4,7 +4,7 @@ import { Places, distanceText, turnText } from './navigator.js';
 import { BigMap, WorldMap, miniMap } from './map.js';
 import { Input, SteeringLesson } from './input.js';
 import { CoDriverVoice } from './coDriverVoice.js';
-import { Driver, HUDS, PREVIEWS, RATINGS, SCHEMES } from './driver.js';
+import { Driver, GRIPS, HUDS, PREVIEWS, RATINGS, SCHEMES } from './driver.js';
 import { ADVICE, PACES } from './racingLine.js';
 import { LESSONS, School } from './school.js';
 import { noteText } from './roadLine.js';
@@ -169,6 +169,7 @@ async function startGame(a) {
   touch.setScheme(school.active ? 'classic' : driver.scheme);
   let p = new CarAudio(s, VEHICLES[s].limiter);
   let m = new Run(city ? 'free' : (t = a.get(`mode`)) === `drift` || t === `time` ? t : `free`, d);
+  driver.sliding = m.mode === `drift`;
   let h = new FixedClock();
   let disposed = false;
   function leave(params) {
@@ -367,6 +368,7 @@ async function startGame(a) {
         <p id="scheme-text"></p>
         <label id="help-row">Stärke der Lenkhilfe<input type="range" id="help" min="0" max="100" step="5"><output id="help-value"></output></label>
         <div class="switches"><label id="brakes-row"><input type="checkbox" id="brakes">Bremst vor Kurven</label><label id="straight-row"><input type="checkbox" id="straight">Hält von selbst geradeaus</label></div>
+        <label id="grip-row">Fahrverhalten<select id="grip">${Object.entries(GRIPS).map(([id, name]) => `<option value="${id}">${name}</option>`).join(``)}</select></label>
         <label>Linie auf der Strasse<select id="preview">${Object.entries(PREVIEWS).map(([id, name]) => `<option value="${id}">${name}</option>`).join(``)}</select></label>
         <label>Tempo der Ideallinie<select id="pace">${Object.entries(PACES).map(([id, { name }]) => `<option value="${id}">${name}</option>`).join(``)}</select></label>
         <label>Anzeige<select id="hud">${Object.entries(HUDS).map(([id, { name, text }]) => `<option value="${id}">${name}: ${text}</option>`).join(``)}</select></label>
@@ -602,7 +604,9 @@ async function startGame(a) {
       v(`help-value`).textContent = `${v(`help`).value} %`;
       v(`brakes`).checked = settings.brakes;
       v(`straight`).checked = settings.straight;
-      v(`straight-row`).hidden = settings.scheme !== `classic`;
+      v(`straight-row`).hidden = ![`classic`, `aim`].includes(settings.scheme);
+      v(`grip`).value = settings.grip;
+      v(`grip-row`).hidden = settings.scheme === `line`;
       v(`pace`).value = settings.pace;
       v(`hud`).value = settings.hud;
       v(`hud-next`).querySelector(`span`).textContent = `Anzeige: ${HUDS[settings.hud].name}`;
@@ -631,6 +635,7 @@ async function startGame(a) {
     v(`brakes`).onchange = () => setSteering({ brakes: v(`brakes`).checked });
     v(`preview`).onchange = () => setSteering({ preview: v(`preview`).value });
     v(`straight`).onchange = () => setSteering({ straight: v(`straight`).checked });
+    v(`grip`).onchange = () => setSteering({ grip: v(`grip`).value });
     v(`pace`).onchange = () => setSteering({ pace: v(`pace`).value });
     v(`hud`).onchange = () => setSteering({ hud: v(`hud`).value });
     function nextHud() {
@@ -1520,7 +1525,7 @@ function focusHint() {
   const hint = document.createElement('button');
   hint.id = 'focus-hint';
   hint.innerHTML = TouchControls.preferred
-    ? `<strong>Zum Fahren tippen</strong>${SCHEMES[driver.settings.scheme].touch} Quer halten ist am bequemsten.`
+    ? `<strong>Zum Fahren tippen</strong>Quer halten ist am bequemsten.`
     : `<strong>Zum Fahren hier klicken</strong>${SCHEMES[driver.settings.scheme].keys} V wechselt die Steuerung. Neu hier? Oben geht es zur Fahrschule.`;
   const close = () => hint.remove();
   hint.onclick = close;

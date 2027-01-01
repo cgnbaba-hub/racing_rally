@@ -122,7 +122,9 @@ export class Vehicle {
   events = new RAPIER.EventQueue(true);
   impact = 0;
   resets = 0;
-  assists = { abs: true, tc: true, esp: true, steer: true, difficulty: 0.55 };
+  // `calm` keeps the rear in line unless the handbrake asks for a slide.
+  assists = { abs: true, tc: true, esp: true, steer: true, calm: false, difficulty: 0.55 };
+  loose = 0;
   steering = 0;
   speed = 0;
   forwardSpeed = 0;
@@ -196,6 +198,8 @@ export class Vehicle {
     this.resets++;
     this.impact = this.cut = this.speed = this.forwardSpeed = this.steering = this.drift = this.slideTime = 0;
     this.tc = this.esp = false;
+    this.loose = 0;
+    this.spare = 1;
     this.surface =
       this.override ??
       this.stage?.contact(this.position, this.distance).surface ??
@@ -248,7 +252,9 @@ export class Vehicle {
   // `guide` ist der Radwinkel einer Steuerhilfe und ihr Anteil, siehe driver.js.
   steer(input, forward, guide) {
     const ease = 1 - this.assists.difficulty;
-    const normal = 0.56 / (1 + forward * (0.049 + 0.035 * ease));
+    let normal = 0.56 / (1 + forward * (0.049 + 0.035 * ease));
+    // More lock than the front tyres can use only makes them slide.
+    if (this.calm && forward > 4) normal = Math.min(normal, 0.17 + (this.spec.wheelbase * this.bite) / forward ** 2);
     const slide = forward > 4 ? this.drift : 0;
     const counter = clamp(Math.abs(slide) + 0.12, normal, MAX_LOCK);
     const limit = input * slide > 0 ? counter : normal;
@@ -278,8 +284,8 @@ export class Vehicle {
       return input;
     }
     // Im Drift darf die Hinterachse stärker durchdrehen, sonst fängt sich das Auto sofort.
-    const sliding = clamp((Math.abs(this.drift) - 7 * RAD) / (16 * RAD), 0, 1) * clamp(forward / 6, 0, 1);
-    const target = BEST_SLIP + 0.22 * sliding;
+    const sliding = this.calm ? 0 : clamp((Math.abs(this.drift) - 7 * RAD) / (16 * RAD), 0, 1) * clamp(forward / 6, 0, 1);
+    const target = (this.calm ? 0.07 : BEST_SLIP) + 0.22 * sliding;
     const grip = (from) =>
       [from, from + 1].reduce((sum, i) => {
         const wheel = this.wheels[i];
@@ -288,7 +294,8 @@ export class Vehicle {
     let force = grip(2) / (1 - frontFraction);
     if (frontFraction) force = Math.min(force, grip(0) / frontFraction);
     const available = (force * this.spec.wheelRadius) / (Math.abs(this.drive.ratio) * DRIVE_EFFICIENCY);
-    const allowed = available * clamp(1.12 + 0.7 * sliding + (target - slip) * 6, 0.04, 3);
+    let allowed = available * clamp(1.12 + 0.7 * sliding + (target - slip) * 6, 0.04, 3);
+    if (this.calm) allowed *= this.spare;
     const limit = clamp(allowed / Math.max(1, engineTorque(this.drive.rpm, this.spec)), 0, 1);
     const throttle = Math.min(input, limit);
     this.cut = 1 - throttle / input;
@@ -298,6 +305,7 @@ export class Vehicle {
 
   // ESP: verhindert Dreher. Kleine und gewollte Drifts bleiben erlaubt.
   stabilise(input, forward, signedForward, grip) {
+    if (this.calm) return this.holdLine(forward, signedForward, grip);
     const angle = Math.abs(this.drift);
     const wanted = input.handbrake > 0.1 || (angle > 8 * RAD && (input.throttle > 0.35 || input.steer * this.drift > 0));
     this.slideTime = clamp(this.slideTime + (wanted ? 4 : -1.2) * STEP, 0, 1);
@@ -313,11 +321,29 @@ export class Vehicle {
     this.body.addTorque({ x: 0, y: clamp((reference - yawRate) * 5200 * strength, -max, max), z: 0 }, true);
   }
 
+  get calm() {
+    return this.assists.calm && this.loose <= 0;
+  }
+
+  // Keeps the car turning as the front wheels point, before the rear steps out.
+  holdLine(forward, signedForward, grip) {
+    const yaw = this.body.angvel().y;
+    const fast = clamp((forward - 3) / 4, 0, 1);
+    const most = (0.92 * grip * GRAVITY) / Math.max(3, forward);
+    const wish = (-signedForward * Math.tan(this.steering)) / (this.spec.wheelbase * (1 + forward * forward * 0.0012));
+    const error = clamp(wish, -most, most) - yaw;
+    const slide = Math.sign(this.drift) * Math.max(0, Math.abs(this.drift) - 2.5 * RAD);
+    this.esp = fast > 0 && (Math.abs(slide) > 2 * RAD || Math.abs(error) > 0.25);
+    const max = 9000 * grip;
+    const torque = this.spec.inertia[1] * (5 * error - 14 * slide);
+    this.body.addTorque({ x: 0, y: clamp(torque, -max, max) * fast, z: 0 }, true);
+  }
+
   // Allrad: im Drift geht mehr Moment nach hinten, damit sich das Auto mit dem Gas halten lässt.
   frontTorque(throttle) {
     const { drive, frontTorqueFraction } = this.spec;
     if (drive !== 'AWD') return 0;
-    const sliding = clamp((Math.abs(this.drift) - 5 * RAD) / (15 * RAD), 0, 1);
+    const sliding = this.calm ? 0 : clamp((Math.abs(this.drift) - 5 * RAD) / (15 * RAD), 0, 1);
     return frontTorqueFraction * (1 - 0.5 * sliding * throttle);
   }
 
@@ -345,6 +371,11 @@ export class Vehicle {
     const forward = Math.abs(signedForward);
     const grip = SURFACES[this.surface].mu * this.gripFactor(this.surface);
 
+    this.loose = input.handbrake > 0.1 ? 1.6 : Math.max(0, this.loose - (Math.abs(this.drift) < 9 * RAD ? 4 : 1) * STEP);
+    this.bite = grip * GRAVITY;
+    // Grip that cornering leaves for the engine and the rear brakes.
+    const used = clamp(Math.abs(body.angvel().y * forward) / this.bite, 0, 0.97);
+    this.spare = clamp(Math.sqrt(1 - used * used) - Math.max(0, Math.abs(this.drift) - 5 * RAD) * 3, 0.1, 1);
     this.steer(input.steer, forward, input.guide);
     const front = this.frontTorque(input.throttle);
     const throttle = this.limitThrottle(input.throttle, forward, front);
@@ -435,7 +466,7 @@ export class Vehicle {
   spinWheel(i, { speed, grip, drag }, torque, input, dt) {
     const { wheelRadius, wheelInertia } = this.spec;
     const wheel = this.wheels[i];
-    const footbrake = (i < 2 ? 1650 : 1050) * input.brake;
+    const footbrake = (i < 2 ? 1650 : 1050 * (this.calm ? 0.35 + 0.65 * this.spare : 1)) * input.brake;
     const handbrake = i < 2 ? 0 : input.handbrake * 2600;
     wheel.slip = (wheel.omega * wheelRadius - speed) / Math.max(2.5, Math.abs(speed));
     const { fx, fy } = tyreForce(wheel.slip, wheel.angle, grip);

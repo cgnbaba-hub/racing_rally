@@ -4,7 +4,7 @@ import { Input, SteeringLesson } from '../src/input.js';
 import { QualityControl } from '../src/quality.js';
 import { StallLog } from '../src/stalls.js';
 import { parseReport } from '../src/switchPro.js';
-import { steerFrom } from '../src/touch.js';
+import { drag, steerReach } from '../src/touch.js';
 
 let pads = [];
 const stored = new Map();
@@ -137,10 +137,7 @@ test('Hänger werden mit Ursache gezählt, Tabwechsel nicht', () => {
   assert.match(log.text, /1 Hänger.*2,5 s.*Browser\/Grafik.*km 3,1/);
 });
 
-test('Touch: Lenkfeld, Pedale und Loslassen', () => {
-  assert.equal(steerFrom(100, 0, 200), 0);
-  assert.equal(steerFrom(0, 0, 200), -1);
-  assert.equal(steerFrom(500, 0, 200), 1);
+test('Touch: Lenken, Pedale und Loslassen', () => {
   const input = new Input();
   Object.assign(input.touch, { steer: -1, throttle: 1, handbrake: 1 });
   const state = input.sample();
@@ -148,6 +145,19 @@ test('Touch: Lenkfeld, Pedale und Loslassen', () => {
   assert.ok(input.pedals(state, 1 / 120).throttle < 0.1, 'Gas wird weich eingeblendet');
   Object.assign(input.touch, { steer: 0, throttle: 0, handbrake: 0 });
   assert.equal(input.sample().steer, 0);
+});
+
+test('the thumb steers from wherever it lands', () => {
+  const reach = steerReach(844);
+  for (const start of [40, 180, 390]) {
+    const finger = { middle: start };
+    assert.equal(drag(finger, start, reach), 0);
+    assert.equal(drag(finger, start + 4, reach), 0, 'a trembling thumb does not steer');
+    assert.ok(Math.abs(drag(finger, start + reach / 2, reach) - 0.47) < 0.03);
+    assert.equal(drag(finger, start + reach * 3, reach), 1);
+    // Turning back works at once, without first returning to the start.
+    assert.ok(drag(finger, start + reach * 2, reach) < 0.2);
+  }
 });
 
 test('Handys rendern schärfer, bleiben aber im Pixelbudget', () => {
