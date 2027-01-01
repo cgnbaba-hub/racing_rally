@@ -1,6 +1,15 @@
 // On-screen controls for phones and tablets. They appear with the first touch and
 // disappear as soon as a keyboard or gamepad is used.
-const FULL_LOCK = 0.38; // share of the pad width between centre and full steering
+// Way of the thumb from straight ahead to full steering, in CSS pixels.
+export const steerReach = (width) => Math.max(58, Math.min(92, width * 0.1));
+// A finger that moves less than this is holding, not dragging.
+const STILL = 12;
+const LEARNED = 'rally.touch.learned';
+const HINTS = {
+  line: ['Hier halten:<br>nach links', 'Hier halten:<br>nach rechts', 'Oder Daumen auflegen und ziehen'],
+  classic: ['Hier lenken:<br>Daumen auflegen<br>und ziehen', '', ''],
+  aim: ['Hier ziehen:<br>Das Auto fährt<br>zum Leuchtpunkt', '', ''],
+};
 
 // Distance of a swipe that counts as a full turn.
 const SWIPE = 70;
@@ -12,8 +21,14 @@ const PEDALS = {
 };
 const ACTIONS = { reverse: ['R', 'Rückwärtsgang'], reset: ['↺', 'Zurücksetzen'] };
 
-export const steerFrom = (x, left, width) =>
-  Math.max(-1, Math.min(1, (x - left - width / 2) / (width * FULL_LOCK)));
+// The thumb may rest anywhere. Where it lands is straight ahead. Pulled further than full steering,
+// that middle follows, so turning back works at once.
+export function drag(finger, x, reach) {
+  const limit = reach * 1.1;
+  finger.x = x;
+  finger.middle = Math.max(x - limit, Math.min(x + limit, finger.middle));
+  return Math.max(-1, Math.min(1, (x - finger.middle) / reach));
+}
 
 export class TouchControls {
   static get preferred() {
@@ -28,7 +43,9 @@ export class TouchControls {
     root.id = 'touch';
     root.innerHTML = `
       <div id="touch-row"><div id="touch-stop">Bremse</div><button type="button" data-action="reverse" aria-label="Rückwärtsgang">R</button><button type="button" data-action="reset" aria-label="Zurücksetzen">↺</button></div>
-      <div id="touch-steer" aria-label="Lenken"><b>◀</b><i></i><b>▶</b></div>
+      <div id="touch-steer" aria-label="Lenken"></div>
+      <i id="touch-thumb" hidden><b></b></i>
+      <div id="touch-hint" hidden><p></p><p></p><p></p></div>
       <div id="touch-pedals">
         ${Object.entries(PEDALS).map(([id, name]) => `<div data-pedal="${id}">${name}</div>`).join('')}
         <div id="touch-actions">${Object.entries(ACTIONS)
@@ -36,7 +53,14 @@ export class TouchControls {
           .join('')}</div>
       </div>`;
     this.wheel = root.querySelector('#touch-steer');
-    this.knob = this.wheel.querySelector('i');
+    this.thumb = root.querySelector('#touch-thumb');
+    this.hint = root.querySelector('#touch-hint');
+    try {
+      this.learned = new Set(JSON.parse(localStorage.getItem(LEARNED) ?? '[]'));
+    } catch {
+      this.learned = new Set();
+    }
+    this.used = 0;
     this.pedals = root.querySelector('#touch-pedals');
     // Lies below the display, so its buttons stay within reach.
     this.field = document.createElement('div');
@@ -51,6 +75,7 @@ export class TouchControls {
     this.listenField();
 
     this.listen(this.wheel, (event) => this.steer(event), () => this.steer(null));
+    this.describe();
     this.listen(
       this.pedals,
       (event) => this.press(event.pointerId, event),
@@ -89,7 +114,7 @@ export class TouchControls {
     field.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       field.setPointerCapture(event.pointerId);
-      fingers.set(event.pointerId, { x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, spot: { ...this.spot } });
+      fingers.set(event.pointerId, { x0: event.clientX, y0: event.clientY, middle: event.clientX, x: event.clientX, y: event.clientY, spot: { ...this.spot } });
       this.rolling = true;
       this.drag();
     });
@@ -137,16 +162,19 @@ export class TouchControls {
     if (!this.automatic) return;
     let turn = 0;
     if (this.scheme === 'line') {
-      const sides = new Set(list.map(({ x }) => (x < innerWidth / 2 ? -1 : 1)));
+      const sides = new Set(list.map(({ x0 }) => (x0 < innerWidth / 2 ? -1 : 1)));
       this.both = sides.size === 2;
-      if (sides.size === 1) [turn] = sides;
+      if (finger && !this.both) {
+        if (Math.abs(finger.x - finger.x0) > STILL) finger.pulled = true;
+        turn = finger.pulled ? drag(finger, finger.x, steerReach(innerWidth)) : Math.sign(finger.x0 - innerWidth / 2);
+      }
     } else {
       this.both = list.length > 1;
       const way = finger && !this.both ? (finger.x - finger.x0) / SWIPE : 0;
       if (Math.abs(way) > 0.25) turn = Math.sign(way);
     }
     touch.turn = turn;
-    this.field.dataset.turn = String(turn);
+    this.field.dataset.turn = String(Math.abs(turn) > 0.15 ? Math.sign(turn) : 0);
   }
 
   setScheme(scheme) {
@@ -154,11 +182,19 @@ export class TouchControls {
     this.release();
     this.scheme = scheme;
     document.documentElement.dataset.steering = scheme;
+    this.describe();
   }
 
   // Every frame, before the input is read.
   update(vehicle, dt) {
     if (!this.visible) return;
+    this.root.classList.toggle('standing', vehicle.speed < 2);
+    const steering = this.fingers.size || this.steerPointer !== null;
+    if (!this.hint.hidden && vehicle.speed > 2) {
+      if (steering && (this.used += dt) > 1.2) this.learn();
+      // Whoever just drives gets the view back. The hint returns with the next start.
+      else if ((this.shown += dt) > 7) this.hint.hidden = true;
+    }
     if (this.scheme === 'aim' && !this.fingers.size) {
       const ease = Math.exp(-7 * dt);
       this.spot.x *= ease;
@@ -171,14 +207,35 @@ export class TouchControls {
     this.input.touch.throttle = Number(this.rolling && !brake);
   }
 
+  // Shown only until the first steering.
+  describe() {
+    const texts = HINTS[this.scheme];
+    this.used = this.shown = 0;
+    this.hint.hidden = !texts || this.learned.has(this.scheme);
+    this.hint.dataset.scheme = this.scheme;
+    [...this.hint.children].forEach((line, i) => (line.innerHTML = texts?.[i] ?? ''));
+  }
+
+  learn() {
+    this.learned.add(this.scheme);
+    this.hint.hidden = true;
+    try {
+      localStorage.setItem(LEARNED, JSON.stringify([...this.learned]));
+    } catch {}
+  }
+
   steer(event) {
     let value = 0;
     if (event) {
-      const { left, width } = this.wheel.getBoundingClientRect();
-      value = steerFrom(event.clientX, left, width);
-    } else this.steerPointer = null;
+      const reach = steerReach(innerWidth);
+      this.grip ??= { middle: event.clientX, y: event.clientY };
+      value = drag(this.grip, event.clientX, reach);
+      this.thumb.style.left = `${this.grip.middle}px`;
+      this.thumb.style.top = `${this.grip.y}px`;
+      this.thumb.firstChild.style.left = `${value * reach}px`;
+    } else this.steerPointer = this.grip = null;
+    this.thumb.hidden = !event;
     this.input.touch.steer = value;
-    this.knob.style.left = `${50 + value * FULL_LOCK * 100}%`;
   }
 
   // A thumb may slide from one pedal to the next without lifting.
