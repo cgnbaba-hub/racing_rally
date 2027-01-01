@@ -38,3 +38,9 @@ npm run build
 ## Stadtgebiet Schlieren
 
 `python3 tools/schlieren.py` lädt bei fehlendem Cache den OSM-Ausschnitt nach `tools/raw/schlieren.osm` und erzeugt `public/stage/schlieren.json`. Der Export nutzt lokale Meterkoordinaten um 8,4475° Ost und 47,396° Nord. Die Spielfläche misst 2100 × 1700 m. Der Stadtmodus verwendet eine Ebene mit Gebäudekollisionen. Brücken und Unterführungen liegen in dieser Fassung auf derselben Höhe. Bei einem neuen Export Startpunkt und Kreuzungen erneut prüfen.
+
+## Kesslerplatz in Schlieren
+
+Nach dem vorhandenen OSM-Export erzeugt `python3 tools/kesslerplatz.py` die lokalen Dachgeometrien und den Luftbildausschnitt. Benötigt werden Python ab 3.10, curl und die GDAL-Kommandozeilenwerkzeuge mit EPSG:2056. Der erste Lauf speichert ungefähr 177 MB Quelldaten unter `tools/raw/`. Die URL und SHA-256 jeder Kachel stehen im Skript. Bei einer geänderten Ausgabe von swisstopo zuerst die Revision prüfen.
+
+Die Pipeline liest gemessene Gebäude der CityGML-Kachel 1091-13, transformiert die Dachflächen ins lokale Spielkoordinatensystem und ordnet sie den OSM-Umrissen im Umkreis von 250 Metern um den Kesslerplatz zu. Das Zuordnungskriterium ist der Flächenanteil der Dreiecke, deren Schwerpunkt im Umriss liegt. Die Fassadenhöhe wird aus den unteren Dachkanten über dem lokalen Geländepunkt geschätzt. Mehrere Häuser können zu einem Block zusammengefasst sein. Kleine Nebendächer und Dachkanten werden dafür vereinfacht. `public/stage/kesslerplatz.json` enthält je OSM-ID die geschätzte Traufhöhe in Metern, die Dachpunkte [x, y, z] und die Dreiecksindizes. Das entzerrte Luftbild `kesslerplatz.jpg` deckt 652 × 652 Meter um (−704, −56) ab. Die flache Fahrbahn und die Kollisionsdaten in `schlieren.json` bleiben unverändert.

@@ -16,6 +16,13 @@
 
 In Schlieren ersetzt `src/city.js` die lineare Etappe. Ein Raster von 48 m grenzt die Suche nach der nächsten Strassenkante pro Rad ein. Die Kontaktfläche ist eben. Rapier begrenzt die Fahrt mit Gebäudewänden und Randkollisionen. `src/world/cityWorld.js` kombiniert Fassaden und Strassensegmente in gemeinsamen Geometrien. `src/cityMap.js` verschiebt einen Ausschnitt der einmal gezeichneten Strassenkarte. Dieser Start ist ausschliesslich für freies Fahren vorgesehen.
 
+### Darstellung am Kesslerplatz
+
+- `cityWorld.js` lädt nur beim Stadtstart `kesslerplatz.json` und `kesslerplatz.jpg` aus dem jeweiligen Build. Der Bildausschnitt von 652 m hat seine Nordwestecke bei (−1030, −382) in lokalen X/Z-Koordinaten. Dieselbe Projektion liefert die Dachtextur und den Luftbildanteil der Bodenkarte.
+- `cityBuildings.js` ordnet Dachflächen per OSM-ID zu. Von 200 Zuordnungen verwendet die Szene 199. Beim Einkaufsgebäude 114025674 setzt sie eine geschätzte Höhe und ein Flachdach ein. Gebäudeteile teilen sich nach Material gebündelte Geometrien. Unter 125 m kommen Fensterrahmen, Balkone und Sockel hinzu. Die Detailgruppe wird ausserhalb des Sichtbereichs ausgeblendet.
+- `citySquare.js` erzeugt Plattenbelag, Bänke, Pflanztröge und die Texturen der Ladenpassage. `cityStreet.js` erzeugt Markierungen, Randsteine, Lichtsignale und Leuchten, `cityTransit.js` Gleisbett, Fahrleitungen und Perrons. Der Detailradius der Trottoirs beträgt rund 255 m, der der Tramstrecke rund 220 m.
+- `cityTrees.js` wechselt nach Entfernung und Qualitätsprofil zwischen verzweigten Bäumen und gekreuzten Ansichten. Nach rund zehn Metern Fahrt werden vorhandene Instanzpuffer neu befüllt. Alle Module lesen die Daten der Stadt. Die Kontaktsuche und die Rapier-Welt bleiben davon unabhängig.
+
 `src/vehicle.js` bestimmt Lenkanschlag, Gegenlenkhilfe, Drehmomentverteilung und Traktionsgrenze. Pro Tick werden Antriebsstrang und Radrotation in acht Teilschritten berechnet. `src/tyre.js` begrenzt Längs- und Seitenkraft gemeinsam im Reibungskreis. `src/surfaces.js` enthält Reibwert, Rollwiderstand, Geräusch und Partikel. `src/seasons.js` legt Streckenprofil und Reifenfaktoren fest. Ein Belag im Setup überschreibt das Profil an allen Rädern. Die gemittelten Reifenkräfte und Radlasten greifen am Kontaktpunkt an. Rapier integriert den starren Körper einmal pro Tick, einschliesslich Luftkräften und ESP-Giermoment.
 
 ## Daten und Ausgabe
@@ -29,3 +36,11 @@ In Schlieren ersetzt `src/city.js` die lineare Etappe. Ein Raster von 48 m grenz
 ## Diagnose
 
 Mit `?debug=1` stellt das Spiel in der Browserkonsole `window.rally` mit `vehicle`, `input`, `view`, `run`, `audio`, `season` und `stalls` bereit. `src/stalls.js` erfasst Bildabstände von 0,25 bis 30 Sekunden. Hat die Arbeit des letzten Spielbilds mehr als die Hälfte des Abstands beansprucht, lautet die Zuordnung „Spiel“, sonst „Browser/Grafik“. Diese Heuristik kann GPU-Wartezeit, Betriebssystem und Speicherbereinigung nicht sicher unterscheiden.
+
+### Stadtlicht
+
+Auf High und Ultra folgt das Schattenvolumen der Sonne dem Fahrzeug in einem 98 m breiten Ausschnitt. Die Schattenkarte hat 1024 bzw. 2048 Pixel pro Seite. Richtungslicht, Himmelslicht, jahreszeitlicher Nebel und ein prozeduraler Horizont sind in allen Profilen aktiv. Für High und Ultra erzeugt das Stadtmodul beim Laden eine 256 × 128 Pixel grosse HDR-Umgebung aus einer synthetischen Häuserzeile, Himmel, Boden und Sonne. Die Spiegelung ist ortsfest. Sie enthält keine Live-Aufnahme der umgebenden Häuser oder Fahrzeuge. Low und Medium nutzen vorgezeichnete Schatten und Kontaktschatten ohne zusätzliche Schattenkarte.
+
+### Sichtweite in der Stadt
+
+`cityLod.js` ordnet beim Laden Strassen, entfernte Fassaden, Dachabschlüsse und architektonische Details räumlichen Zellen zu. Beim Wechsel einer 16-m-Zelle oder Grafikstufe aktualisiert das Modul den sichtbaren Teil des vorhandenen Indexpuffers. Für kleine Fassadenteile gelten Reichweiten von 32, 65 oder 170 m zuzüglich Übergangsreserve. Grosse Instanzgruppen für Markierungen, Schienen und Laternen werden nach 20 m Fahrt oder einem Profilwechsel neu gepackt. Matrizen und Farben bleiben paarweise zusammen. Die Abstandstests benötigen weder neue Materialien noch zusätzliche Zeichenaufrufe pro Zelle.

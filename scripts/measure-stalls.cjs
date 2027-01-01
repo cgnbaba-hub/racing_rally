@@ -6,7 +6,10 @@ const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
   const file = path.resolve('dist/offline/Racing-Rally.html');
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const city = process.argv.includes('--schlieren');
+  const start = city ? 'schlieren' : 'stockalp';
+  const params = process.argv.slice(2).find(arg => arg.startsWith('&')) ?? '';
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 200, height: 120 } });
   page.on('pageerror', (e) => console.log('Fehler:', e.message));
   await page.addInitScript(() => {
@@ -18,10 +21,11 @@ const path = require('path');
       return link.call(this, p);
     };
   });
-  await page.goto('file://' + file + '?debug=1&start=stockalp' + (process.argv[2] ?? ''));
+  const source = process.env.RALLY_BENCH_URL || 'file://' + file;
+  await page.goto(source + '?debug=1&start=' + start + params);
   await page.waitForFunction(() => window.rally, null, { timeout: 50000 });
   await page.waitForTimeout(1500);
-  const result = await page.evaluate(async () => {
+  const result = await page.evaluate(async (city) => {
     const { view, vehicle, audio, run } = window.rally;
     const pause = () => new Promise((r) => setTimeout(r, 0));
     const measure = (work) => {
@@ -33,7 +37,11 @@ const path = require('path');
     const draw = () => view.render(vehicle, 0, 1, 1 / 60, run);
     const drive = [];
     for (let d = 13000; d < 15400; d += 8) {
+      // Move the city recovery point roughly one metre east on each draw.
+      // City distance stays at zero, so invalidate the parked frame explicitly.
+      if (city) vehicle.position.set(-740 + (d - 13000) / 8, 0, -64.4 + (d - 13000) * .0285);
       vehicle.reset(d);
+      if (city) view.reset();
       drive.push(measure(draw));
       if (drive.length % 10 === 0) await pause();
     }
@@ -54,7 +62,7 @@ const path = require('path');
     }
     out.ton = measure(() => audio.enable());
     return out;
-  });
+  }, city);
   for (const [k, v] of Object.entries(result)) console.log(k.padEnd(24), JSON.stringify(v));
   await browser.close();
 })();

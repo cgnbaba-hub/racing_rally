@@ -11,3 +11,7 @@
 | Automatik auf Low und Medium begrenzen | Der Sprung auf High aktiviert Schatten und Reflexionen und kann mitten in der Fahrt Shader-Kompilierung auslösen. Das Pixelbudget begrenzt auch auf Retina-Displays die Renderlast. | High und Ultra bleiben manuell wählbar. Eine automatische Hochstufung wäre erst nach gemessener, störungsfreier Vorbereitung sinnvoll. |
 | Ghost als Posen in IndexedDB | Ein Zeitlauf und seine Aufzeichnung werden zusammen aktualisiert. Der Geist benötigt keine Kollision und keine eigene Simulation. | Eine reine Eingabeaufzeichnung wäre kleiner, müsste aber dieselbe Physik exakt reproduzieren. |
 | Synthese mit optionalen Aufnahmen | Synthetische Stimmen machen alle Fahrzeuge auch ohne Medienpaket hörbar. Ein AudioWorklet entkoppelt den Motor vom Bildaufbau. | Echte Schleifen sind bei passender Lizenz und sauberer Aufnahme vorzuziehen. Ohne Hörvergleich gibt es keine belastbare Aussage zur Klangähnlichkeit. |
+
+## Kesslerplatz in Schlieren
+
+Der erste Ausbau konzentriert sich auf das Sichtfeld rund um den Start. Offene Dachflächen von swisstopo und die bestehenden OSM-Umrisse geben Proportionen und Lage vor. Die eigene Fassadengeometrie lässt sich mit geteilten Materialien und Instanzen zeichnen. Ein vollständiges fototexturiertes Stadtmodell mit pro Haus unterschiedlichen Texturen würde den Umfang der Offline-Datei und den Speicherbedarf erhöhen. Beim Einkaufsgebäude ist die Ansicht des geplanten Baukörpers aussagekräftiger als die im Dachdatensatz zugeordnete geringe Höhe. Die Abweichung bleibt auf die Darstellung begrenzt.
