@@ -52,7 +52,7 @@ Der nächste Build leert `dist/`. Sichere eigene Exporte vorher. Die [Geodaten-P
 | **Erkunden** (Standard) | Das Auto folgt der Strasse. ← → verschieben die Linie, in der Stadt biegt es damit ab. Die Lenkhilfe ist von 0 bis 100 % einstellbar. | Links oder rechts halten oder mit dem Daumen ziehen. Länger halten biegt ab. Gas geht von selbst, **Bremse** ist rechts unten |
 | **Zielpunkt** | Das Auto fährt zum Leuchtpunkt unter Maus oder Trackpad | Leuchtpunkt mit dem linken Daumen ziehen |
 | **Beifahrer** (nur Bergstrecke) | Am Tor in Kurvenrichtung drücken. Gutes Timing bringt Tempo, Halten einen Drift. | Am Tor in Kurvenrichtung wischen |
-| **Selbst fahren** | Selbst lenken, kurz tippen lenkt wenig. Ohne Lenken hält das Auto auf geraden Strassen die Richtung (abschaltbar) | Linken Daumen irgendwo links auflegen und ziehen |
+| **Selbst fahren** | Selbst lenken, kurz tippen lenkt wenig. Auf geraden Strassen hält das Auto die Richtung, auch bei kleinen Bewegungen (abschaltbar, gilt auch für «Zielpunkt») | Linken Daumen irgendwo links auflegen und ziehen |
 
 Die **Ideallinie** hilft bei «Zielpunkt» und «Selbst fahren»: aussen anfahren, innen am blauen Kegel vorbei, nach aussen tragen lassen. Grün heisst Gas, Rot heisst bremsen, bis sie grün wird. Rot wird sie erst, wenn es ohne Bremsen wirklich nicht mehr reicht. **Tempo der Ideallinie** im Setup: Ruhig, Schnell (Standard) oder Am Limit. Mit der Anzeige «Alles» steht auf der Strasse, wo du bremsen und einlenken musst, und nach jeder Kurve gibt es bis zu drei Sterne und einen Tipp. Im Setup lässt sich stattdessen nur die eigene Spur oder nichts anzeigen. Bestzeiten werden je Steuerung getrennt gespeichert.
 

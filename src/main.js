@@ -604,7 +604,7 @@ async function startGame(a) {
       v(`help-value`).textContent = `${v(`help`).value} %`;
       v(`brakes`).checked = settings.brakes;
       v(`straight`).checked = settings.straight;
-      v(`straight-row`).hidden = settings.scheme !== `classic`;
+      v(`straight-row`).hidden = ![`classic`, `aim`].includes(settings.scheme);
       v(`grip`).value = settings.grip;
       v(`grip-row`).hidden = settings.scheme === `line`;
       v(`pace`).value = settings.pace;

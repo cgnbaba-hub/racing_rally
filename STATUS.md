@@ -45,6 +45,8 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 ## Lenkung am Handy
 
 - Beim Erkunden schaukelte sich die Lenkhilfe auf: Sie zielte nach jedem Tippen nur 0,3 bis 0,5 s voraus. Der GT3 RS war im Winter 25 % der Zeit mehr als 20° quer. `follow()` in `src/driver.js` folgt jetzt der Krümmung der Strasse und dämpft die Drehung. Im selben Test bleibt jedes der acht Autos unter 11°.
+- Kleine Daumenbewegungen stellen bei «Selbst fahren» und «Zielpunkt» nur noch den Winkel zur Strasse ein (`hold()` in `src/driver.js`), ab zwei Dritteln des Wegs lenkt der Daumen allein. Test auf 8 geraden Strassen mit 2 Autos und zitterndem Daumen: «Zielpunkt» blieb vorher in 0 von 16 Fahrten auf der Strasse, jetzt in 16.
+- «Zielpunkt» lenkt auch rückwärts.
 - Abbiegen wird nur noch eingeplant, wenn der Bremsweg reicht.
 - `holdLine()` in `src/vehicle.js` ist die Stabilitätskontrolle hinter «Stabil».
 - Bergstrecke km 14 bis 21 im Sommer bei 80 % Hilfe: Yaris, GT3 RS und Stratos ohne Berührung, Delta S4 mit sechs leichten.

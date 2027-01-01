@@ -29,6 +29,11 @@ export const SCHEMES = {
 const STORAGE = 'rally.steering';
 const PREVIEW_POINTS = 26;
 const RAD = Math.PI / 180;
+// Up to HELD of the full way the thumb only trims, from FREE on it steers alone.
+const HELD = 0.3;
+const FREE = 0.65;
+// Direction of the target point that counts as full steering.
+const FULL_AIM = 0.75;
 // How far the exploring car moves towards the ideal line.
 const SHARE = { stage: 0.7, city: 0.3 };
 // The assisted car explores the city with at most 110 km/h.
@@ -203,8 +208,15 @@ export class Driver {
       this.navigator.ahead = ahead;
       this.way = this.navigator.update(vehicle, near, dt);
     } else this.way = null;
-    if (!reversing && scheme === 'classic') return this.straighten(vehicle, input, want, dt);
-    if (reversing) return input;
+    if (reversing) {
+      // Behind the car there is no target point, so its side turns the wheels.
+      if (scheme !== 'aim' || Math.abs(input.steer) > 0.02) return input;
+      return { ...input, steer: clamp(this.aim.angle / FULL_AIM, -1, 1) };
+    }
+    if (scheme === 'classic') {
+      const guide = this.hold(vehicle, input, want, dt);
+      return guide.weight > 0.01 ? { ...input, guide } : input;
+    }
     if (scheme === 'aim') {
       if (Math.abs(input.steer) > 0.02) return input;
       let angle = this.towards(vehicle, this.aim.angle, this.aim.distance);
@@ -213,6 +225,8 @@ export class Driver {
         const road = this.chase(vehicle, clamp(this.near.lateral, -1.2, 1.2));
         angle += (road - angle) * 0.45 * clamp(1.6 - Math.abs(this.aim.angle) * 2, 0, 1);
       }
+      const held = this.hold(vehicle, input, this.aim.angle / FULL_AIM, dt);
+      angle += (held.angle - angle) * held.weight;
       return { ...input, guide: { angle, weight: 1 } };
     }
     const points = this.line.points;
@@ -242,28 +256,31 @@ export class Driver {
     return brakes ? this.slow(vehicle, out, 0.94 + (1 - help) * 0.35, dt) : out;
   }
 
-  // Nobody holds a key or a thumb perfectly still. Without steering input the car turns gently
-  // parallel to the road. Steering, braking, sliding and bends switch this off.
-  straighten(vehicle, input, want, dt) {
+  // Nobody holds a thumb perfectly still. A small steering input (`hand`, −1 to 1) therefore only tilts
+  // the car a little against the road instead of turning it further and further. Clear steering,
+  // sliding and bends hand over to the driver.
+  hold(vehicle, input, hand, dt) {
     const { near } = this;
-    const quiet = this.settings.straight && near && Math.abs(want) < 0.06 && Math.abs(input.steer) < 0.03 &&
-      input.handbrake < 0.1 && vehicle.forwardSpeed > 4 && Math.abs(vehicle.drift) < 7 * RAD && near.gap < this.line.points[near.index].width / 2 + 0.5;
-    let weight = 0;
-    let angle = 0;
-    if (quiet) {
-      const { points } = this.line;
-      const p = points[clamp(Math.round(near.index + near.along + (vehicle.speed * 0.3) / SPACING), 0, points.length - 1)];
-      const { ahead } = this;
-      const error = Math.atan2(ahead.x * p.tz - ahead.z * p.tx, ahead.x * p.tx + ahead.z * p.tz);
-      const further = points[clamp(near.index + Math.round((vehicle.speed * 0.9) / SPACING), 0, points.length - 1)];
-      const bend = Math.max(Math.abs(p.k), Math.abs(further.k));
-      // Fades out between bends of 160 m and 70 m radius and for clearly different directions.
-      weight = clamp((1 / 70 - bend) / (1 / 70 - 1 / 160), 0, 1) * clamp((16 * RAD - Math.abs(error)) / (6 * RAD), 0, 1);
-      const rate = clamp(error * 1.9, -0.28, 0.28) + vehicle.speed * p.k;
-      angle = Math.atan((vehicle.spec.wheelbase * rate * (1 + vehicle.speed ** 2 * 0.0012)) / vehicle.speed);
-    }
-    this.calm = quiet ? Math.min(1, (this.calm ?? 0) + dt / 0.25) : 0;
-    return weight * this.calm > 0.01 ? { ...input, guide: { angle, weight: weight * this.calm * 0.85 } } : input;
+    const quiet = this.settings.straight && near && Math.abs(hand) < FREE && input.handbrake < 0.1 && vehicle.forwardSpeed > 3 &&
+      Math.abs(vehicle.drift) < 9 * RAD && near.gap < this.line.points[near.index].width / 2 + 1.5;
+    this.calm = clamp((this.calm ?? 0) + (quiet ? dt / 0.2 : -dt / 0.1), 0, 1);
+    if (!quiet) return { angle: 0, weight: 0 };
+    const { points } = this.line;
+    const { ahead } = this;
+    const { speed } = vehicle;
+    const p = points[clamp(Math.round(near.index + near.along + (speed * 0.3) / SPACING), 0, points.length - 1)];
+    const further = points[clamp(near.index + Math.round((speed * 0.9) / SPACING), 0, points.length - 1)];
+    const bend = Math.max(Math.abs(p.k), Math.abs(further.k));
+    const error = Math.atan2(ahead.x * p.tz - ahead.z * p.tx, ahead.x * p.tx + ahead.z * p.tz);
+    // Near the edge the car leans gently back towards the road.
+    const room = Math.max(0.4, points[near.index].width / 2 - vehicle.spec.width / 2 - 0.5);
+    const over = near.lateral - clamp(near.lateral, -room, room);
+    const aim = clamp(hand * 0.16 - clamp(over * 0.07, -0.12, 0.12), -0.16, 0.16);
+    const rate = clamp((error + aim) * 1.9, -0.32, 0.32) + speed * p.k;
+    // Fades out between bends of 130 m and 55 m radius and for clearly different directions.
+    const weight = clamp((1 / 55 - bend) / (1 / 55 - 1 / 130), 0, 1) * clamp((20 * RAD - Math.abs(error)) / (7 * RAD), 0, 1) *
+      clamp((FREE - Math.abs(hand)) / (FREE - HELD), 0, 1) * this.calm;
+    return { angle: Math.atan((vehicle.spec.wheelbase * rate * (1 + speed * speed * 0.0012)) / speed), weight };
   }
 
   // Steering angle that leads to a point seen from the car.

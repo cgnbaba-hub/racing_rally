@@ -48,3 +48,52 @@ test('calm keeps the rear in line, the handbrake still starts a drift', () => {
   assert.ok(slide(true, false) < 8);
   assert.ok(slide(true, true) > 20);
 });
+
+// A straight street, the car slightly askew and a thumb that trembles around a place beside the middle.
+for (const scheme of ['classic', 'aim'])
+  test(`${scheme}: a resting thumb keeps the car on a straight street`, () => {
+    const city = new City(zuerich, 'winter');
+    const vehicle = new Vehicle(city, 0, 'gt3rs', 'winter');
+    const driver = new Driver();
+    Object.assign(driver.settings, { scheme, grip: 'calm' });
+    driver.bind(vehicle);
+    const road = zuerich.roads.find(({ walk, width, points: [[x, z], ...rest] }) => {
+      const [dx, dz] = [rest.at(-1)[0] - x, rest.at(-1)[1] - z];
+      const length = Math.hypot(dx, dz);
+      return !walk && width > 6 && length > 220 && rest.every(([a, b]) => Math.abs((a - x) * dz - (b - z) * dx) / length < 0.5);
+    });
+    const [[x, z], [x1, z1]] = road.points;
+    const length = Math.hypot(x1 - x, z1 - z);
+    const [dx, dz] = [(x1 - x) / length, (z1 - z) / length];
+    vehicle.place(x + dx * 6, z + dz * 6, [dx - dz * 0.03, dz + dx * 0.03]);
+    const start = vehicle.position.clone();
+    for (let n = 0; n < 20 / STEP && vehicle.position.distanceTo(start) < 190; n++) {
+      const hand = 0.05 + 0.12 * Math.sin(n / 23) * Math.sin(n / 71);
+      if (scheme === 'aim') driver.pointAt(hand, 28, STEP);
+      const steer = scheme === 'aim' ? 0 : hand;
+      vehicle.step(driver.step(vehicle, { steer, want: steer, throttle: Number(vehicle.speed < 17), brake: 0, handbrake: 0 }, STEP));
+      const aside = Math.abs((vehicle.position.x - x) * -dz + (vehicle.position.z - z) * dx);
+      assert.ok(aside < road.width / 2, `${aside} m`);
+    }
+    assert.ok(vehicle.position.distanceTo(start) > 185);
+    vehicle.dispose();
+  });
+
+test('the target point steers in reverse', () => {
+  for (const side of [-1, 1]) {
+    const vehicle = new Vehicle(new City(zuerich, 'summer'), 0, 'yaris', 'summer');
+    const driver = new Driver();
+    driver.settings.scheme = 'aim';
+    driver.bind(vehicle);
+    vehicle.reverse();
+    const before = vehicle.rotation.clone();
+    for (let t = 0; t < 2; t += STEP) {
+      driver.pointAt(side * 0.6, 20, STEP);
+      vehicle.step(driver.step(vehicle, { steer: 0, throttle: 1, brake: 0, handbrake: 0 }, STEP));
+    }
+    assert.ok(vehicle.forwardSpeed < -2);
+    assert.ok(Math.sign(vehicle.steering) === side);
+    assert.ok(before.angleTo(vehicle.rotation) > 0.4);
+    vehicle.dispose();
+  }
+});

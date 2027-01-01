@@ -152,7 +152,8 @@ test('the thumb steers from wherever it lands', () => {
   for (const start of [40, 180, 390]) {
     const finger = { middle: start };
     assert.equal(drag(finger, start, reach), 0);
-    assert.ok(Math.abs(drag(finger, start + reach / 2, reach) - 0.5) < 1e-9);
+    assert.equal(drag(finger, start + 4, reach), 0, 'a trembling thumb does not steer');
+    assert.ok(Math.abs(drag(finger, start + reach / 2, reach) - 0.47) < 0.03);
     assert.equal(drag(finger, start + reach * 3, reach), 1);
     // Turning back works at once, without first returning to the start.
     assert.ok(drag(finger, start + reach * 2, reach) < 0.2);

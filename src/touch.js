@@ -4,6 +4,8 @@
 export const steerReach = (width) => Math.max(58, Math.min(92, width * 0.1));
 // A finger that moves less than this is holding, not dragging.
 const STILL = 12;
+// A resting thumb trembles by a few pixels.
+const REST = 5;
 const LEARNED = 'rally.touch.learned';
 const HINTS = {
   line: ['Hier halten:<br>nach links', 'Hier halten:<br>nach rechts', 'Oder Daumen auflegen und ziehen'],
@@ -27,7 +29,15 @@ export function drag(finger, x, reach) {
   const limit = reach * 1.1;
   finger.x = x;
   finger.middle = Math.max(x - limit, Math.min(x + limit, finger.middle));
-  return Math.max(-1, Math.min(1, (x - finger.middle) / reach));
+  return past(x - finger.middle, reach);
+}
+
+const past = (way, reach) => Math.sign(way) * Math.min(1, Math.max(0, Math.abs(way) - REST) / (reach - REST));
+
+// Way of the thumb to the place of the target point across the screen: fine in the middle, quick outside.
+export function aimWay(way, width) {
+  const size = Math.abs(past(way, Math.min(width, 900) / 3.4));
+  return Math.sign(way) * (0.5 * size + 0.5 * size ** 2);
 }
 
 export class TouchControls {
@@ -153,8 +163,7 @@ export class TouchControls {
     if (this.scheme === 'aim') {
       if (finger) {
         // The point moves further than the thumb, so the thumb stays at the edge of the screen.
-        const reach = 3.4 / Math.min(innerWidth, 900);
-        this.spot.x = Math.max(-1, Math.min(1, finger.spot.x + (finger.x - finger.x0) * reach));
+        this.spot.x = aimWay(finger.x - finger.x0, innerWidth);
         this.spot.y = Math.max(-0.9, Math.min(0.3, finger.spot.y - ((finger.y - finger.y0) * 2) / innerHeight));
       }
       return;
