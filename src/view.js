@@ -15,7 +15,7 @@ import {
   Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
-import { loadCar } from './cars/models.js';
+import { loadFleetCar, poseWheel } from './cars/fleet.js';
 import { VEHICLES } from './cars/specs.js';
 import { createWorld } from './world/world.js';
 import { SURFACES } from './surfaces.js';
@@ -48,9 +48,10 @@ export async function createView(e, t, n, season = 'winter', signal) {
   r.shadowMap.type = 1;
   let i = new Scene();
   let a = new PerspectiveCamera(52, 1, 0.06, 1200);
-  let o = await loadCar(t, MODELS[`../assets/vehicles/${t}/model.glb`]);
+  const fleet = await loadFleetCar(t, MODELS[`../assets/vehicles/${t}/model.glb`]);
+  let o = fleet.low;
   let s = VEHICLES[t];
-  let c = o.wheels.map((e) => e.position.y);
+
   i.add(o.root);
   let l;
   let u = new MeshBasicMaterial({
@@ -319,14 +320,21 @@ export async function createView(e, t, n, season = 'winter', signal) {
       }
       T = ee;
       m = false;
+      const model = k.post ? fleet.high : fleet.low;
+      if (model !== o) {
+        i.remove(o.root);
+        if (l) i.remove(l);
+        l = undefined;
+        o = model;
+        i.add(o.root);
+      }
       let { position: te, quaternion: ne } = o.root;
       te.lerpVectors(e.previous, e.position, h);
       ne.slerpQuaternions(e.previousRotation, e.rotation, h);
-      o.wheels.forEach((t, n) => {
-        t.rotation.x = -e.wheels[n].spin;
-        t.rotation.y = n < 2 ? -e.steering : 0;
-        t.position.y = c[n] + e.wheels[n].compression;
-      });
+      for (let wheel = 0; wheel < 4; wheel++) {
+        const { spin, compression } = e.wheels[wheel];
+        poseWheel(o, wheel, spin, e.steering, compression);
+      }
       b.set(0, 0, 1).applyQuaternion(ne);
       let re = Math.atan2(b.x, b.z);
       if (n && !w) {

@@ -72,3 +72,7 @@ Die Abmessungen und Radpositionen beruhen auf den Fahrzeugdaten des Projekts und
 Die Studiobilder wurden mit einer eigenen Licht- und Kameraszene aus den GLB-Dateien erzeugt. Blender, ModernGL, Mesa, Pillow, ImageMagick und FFmpeg dienten nur der Herstellung und Prüfung. Das Spiel lädt diese Werkzeuge und die Studien nicht.
 
 Die Beschriftungen der animierten Übersicht wurden mit [DejaVu Sans Bold](https://dejavu-fonts.github.io/License.html) gerastert. Das Paket enthält keine Schriftdatei.
+
+## Blender-Fahrzeuge im Spiel
+
+Die acht Szenen in [Blender.zip](docs/alpen/Blender.zip) und die 16 GLBs in [public/vehicles](public/vehicles/) sind eigene Weiterentwicklungen der oben dokumentierten Fahrzeugstudien in Blender 4.3.2. Die gleichen Fahrzeugdaten und Bildquellen dienten der Orientierung. Unter anderem wurden Lichtbänder, Aeroelemente, Radkästen, Querschnitte, Kennzeichenschrift, Bremsscheiben und Lackierung überarbeitet. Die Schrift auf den Modelltafeln besteht aus selbst gezeichneten Linien. Die Lackierungen sind eigene Entwürfe. Es wurden keine weiteren externen Modelle, Texturen oder Schriftdateien eingebunden. Die Markenrechte verbleiben bei den jeweiligen Inhabern. Die Szenen sind für das private Spiel erstellt, eine gesonderte Lizenz zur Weitergabe wurde nicht erteilt.

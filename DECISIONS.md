@@ -11,3 +11,7 @@
 | Automatik auf Low und Medium begrenzen | Der Sprung auf High aktiviert Schatten und Reflexionen und kann mitten in der Fahrt Shader-Kompilierung auslösen. Das Pixelbudget begrenzt auch auf Retina-Displays die Renderlast. | High und Ultra bleiben manuell wählbar. Eine automatische Hochstufung wäre erst nach gemessener, störungsfreier Vorbereitung sinnvoll. |
 | Ghost als Posen in IndexedDB | Ein Zeitlauf und seine Aufzeichnung werden zusammen aktualisiert. Der Geist benötigt keine Kollision und keine eigene Simulation. | Eine reine Eingabeaufzeichnung wäre kleiner, müsste aber dieselbe Physik exakt reproduzieren. |
 | Synthese mit optionalen Aufnahmen | Synthetische Stimmen machen alle Fahrzeuge auch ohne Medienpaket hörbar. Ein AudioWorklet entkoppelt den Motor vom Bildaufbau. | Echte Schleifen sind bei passender Lizenz und sauberer Aufnahme vorzuziehen. Ohne Hörvergleich gibt es keine belastbare Aussage zur Klangähnlichkeit. |
+
+## Zwei Blender-Exporte je Fahrzeug
+
+Die Karosserie wird in Blender modelliert und als GLB geliefert. Pro gewähltem Auto werden beide Detailstufen beim Start eingelesen, damit während des Fahrens keine Modelle nachgeladen werden. Der Wechsel zwischen Low und Medium behält dieselbe Geometrie. Ein eigenes Modell kann wie bisher beide Stufen ersetzen. Die alte Code-Geometrie bleibt bei defekten Dateien verfügbar. Die Abmessungen aus den Fahrzeugdaten sind verbindlich, das Dachmass des GT3 RS schliesst den höheren Flügel nicht ein.

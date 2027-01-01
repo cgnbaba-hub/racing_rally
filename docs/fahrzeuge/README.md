@@ -6,7 +6,7 @@ Für eine Rundumansicht den Film beim gewünschten Auto wählen. Jeder Clip zeig
 
 ![Acht Fahrzeugmodelle in der Drehansicht](Drehansicht.webp)
 
-Die Aufnahmen zeigen die exportierten High-Modelle unter Studiolicht. Die Fahrzeuge sind noch nicht ins Spiel eingebaut. Die Links zu Low zeigen jeweils dieselbe Kameraposition wie das grosse Bild.
+Die Aufnahmen zeigen die exportierten High-Modelle unter Studiolicht. Diese Galerie archiviert die ersten Studien. Die [überarbeiteten Blender-Szenen](../alpen/Blender.zip) sind als [High- und Low-GLBs](../../public/vehicles) ins Spiel eingebaut. Die folgenden Studiobilder und Zahlen beziehen sich auf die frühere Fassung. Die Links zu Low zeigen jeweils dieselbe Kameraposition wie das grosse Bild.
 
 ## Porsche 911 GT3 RS · 992
 
@@ -75,4 +75,4 @@ Die Zahlen umfassen Karosserie, Innenraum und alle vier Räder. Gezählt wurden 
 
 Die Formgebung ist eine Annäherung anhand der [Bildquellen](../../ATTRIBUTION.md#fahrzeugstudien). Spaltmasse, Innenräume, Felgen, Sponsorenflächen und Flügel sind vereinfacht. Die Bremssättel sitzen in den Radgruppen und würden beim unveränderten Einbau mitdrehen. Vor einem Fahrtest sollte die Integration sie von der Raddrehung trennen. Welche Schatten und Lackreflexe später im Spiel sichtbar sind, hängt von der Beleuchtung der jeweiligen Strecke ab.
 
-Fahrbetrieb, Leistung, Shader und ein Test auf physischen Mobilgeräten stehen aus. Das Spiel lädt diese Dateien bislang nicht.
+Die ursprünglichen GLBs dieses Archivs werden vom Spiel nicht geladen. Bei der überarbeiteten Fassung sind die Bremssättel im Spiel von der Raddrehung entkoppelt.

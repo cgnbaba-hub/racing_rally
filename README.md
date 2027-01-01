@@ -72,14 +72,18 @@ Im Setup lädt **Fahrt starten** Fahrzeug, Jahreszeit, Start und Modus neu. **We
 
 Die Etappe ist 24,054 km lang. Die einspurige Fruttstrasse ist im Spiel auf rund 4,5 m ausgelegt. Breite, Beläge und der für die Rallye verbreiterte Weg ab Melchsee-Frutt sind Annahmen. Die Szene sagt nichts über reale Freigaben oder Strassenzustände aus.
 
+## Blender-Fahrzeuge
+
+Alle acht Autos sind in zwei Stufen enthalten. **Low**, **Medium** und die Automatik verwenden das kompakte Modell. **High** und **Ultra** zeigen die detaillierte Version mit profilierten Reifen, Bremsscheiben, Innenraum und Karosseriedetails. Der Wechsel erfolgt über **Esc → Grafik**. Für das Spiel wird kein Blender benötigt. Die [acht bearbeitbaren Szenen](docs/alpen/Blender.zip) sind die Grundlage der High-Modelle. Die Abmessungen folgen den Fahrzeugdaten, die Karosserien sind nach Bildreferenzen angenähert.
+
 ## Eigene Modelle und Aufnahmen
 
 Ersetze `<id>` durch den Wert aus der Fahrzeugtabelle. Dateien vor dem Build ablegen und den Entwicklungsserver neu starten. Nur eigene oder lizenzierte Medien verwenden. Die lokalen Medienordner sind von Git ausgeschlossen.
 
-- **Modell** unter `assets/vehicles/<id>/model.glb`. Einheiten in Metern, +Y oben, −Z vorwärts, +X rechts. Ursprung auf dem Boden mittig zwischen den Achsen. Genau fünf direkte Szenenkinder mit Geometrie anlegen, `Body`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`. Radknoten mit neutraler Rotation und Skalierung 1, Pivot im Nabenzentrum. Räder drehen um X und lenken um Y. Die Prüfung erlaubt 9 cm Abstand von der Sollposition aus halber Spurweite, Radradius und halbem Radstand. Maximal 150.000 Dreiecke insgesamt, eingebettete Texturen bis 2048 × 2048 Pixel. Bei fehlendem oder ungültigem GLB bleibt ein prozeduraler Platzhalter.
+- **Modell** unter `assets/vehicles/<id>/model.glb`. Einheiten in Metern, +Y oben, −Z vorwärts, +X rechts. Ursprung auf dem Boden mittig zwischen den Achsen. Genau fünf direkte Szenenkinder mit Geometrie anlegen, `Body`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`. Radknoten mit neutraler Rotation und Skalierung 1, Pivot im Nabenzentrum. Räder drehen um X und lenken um Y. Die Prüfung erlaubt 9 cm Abstand von der Sollposition aus halber Spurweite, Radradius und halbem Radstand. Maximal 150.000 Dreiecke insgesamt, eingebettete Texturen bis 2048 × 2048 Pixel. Ein eigenes GLB hat Vorrang vor beiden mitgelieferten Varianten. Wenn das gewählte Modell nicht geladen werden kann, bleibt ein prozeduraler Platzhalter.
 - **Motorklang** unter `assets/audio/<id>/load_1000.wav` bis `load_8000.wav` für Last und `coast_1000.wav` bis `coast_8000.wav` für Schub. Drehzahlstufen in 1000er-Schritten, nahtlos bei konstanter Drehzahl. Mindestens eine verwendbare Datei pro Lastzustand ist erforderlich. Ohne eigene Aufnahmen spielt die mitgelieferte Klangbank. `node scripts/render-sounds.mjs` erzeugt Hörproben der Synthese unter `dist/sounds/`.
 
-Bei eigenen WAVs und GLBs den Offline-Export ohne Netzwerk testen. Vite kann grössere Dateien separat ausgeben. Der Einzeldatei-Export bettet das Streckenpaket und die Testtexturen ein, er sammelt separate Medien aus `dist/assets/` nicht nachträglich ein.
+Bei eigenen WAVs und GLBs den Offline-Export ohne Netzwerk testen. Vite kann grössere Dateien separat ausgeben. Der Einzeldatei-Export bettet die serienmässigen Fahrzeuge, das Streckenpaket und die Testtexturen ein, er sammelt separate Medien aus `dist/assets/` nicht nachträglich ein.
 
 ## Projektunterlagen
 

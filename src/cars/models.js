@@ -84,24 +84,27 @@ export function validateModel(e, t) {
     wheels: i,
   };
 }
+export async function parseCar(bytes, spec) {
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const manager = new LoadingManager();
+  manager.setURLModifier(url => {
+    if (/^(blob:|data:)/.test(url)) return url;
+    throw Error('All GLB resources must be embedded');
+  });
+  const { scene } = await new GLTFLoader(manager).parseAsync(bytes, '');
+  return validateModel(scene, spec);
+}
+
 export async function loadCar(e, t) {
   let n = VEHICLES[e];
   if (t) {
     try {
-      let { GLTFLoader: e } = await import('three/addons/loaders/GLTFLoader.js');
-      let r = new LoadingManager();
-      r.setURLModifier((e) => {
-        if (/^(blob:|data:)/.test(e)) {
-          return e;
-        }
-        throw Error(`All GLB resources must be embedded`);
-      });
       let i = await fetch(t);
       if (!i.ok) {
         throw Error(`Cannot open model`);
       }
       return {
-        ...validateModel((await new e(r).parseAsync(await i.arrayBuffer(), ``)).scene, n),
+        ...await parseCar(await i.arrayBuffer(), n),
         label: `Eigenes GLB`,
       };
     } catch (e) {

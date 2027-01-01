@@ -36,8 +36,8 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 
 ## Grafik und freies Fahren in Schlieren
 
-- Alle acht Fahrzeuge verwenden eigene prozedurale Karosserien, Heckleuchten, Schriftzüge und Räder. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der GT3-RS-Flügel reicht im Modell bis etwa 1,51 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
-- Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke und höchstens 40 Meshes pro Fahrzeug ohne browserabhängige Texturen. Das ist kein Bildratentest.
+- Alle acht Fahrzeuge verwenden überarbeitete eigene Blender-Modelle in zwei Detailstufen. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der GT3-RS-Flügel reicht im Modell bis etwa 1,51 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
+- Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke auf Low/Medium, 80 000 auf High/Ultra und höchstens 40 Meshes je Stufe ohne browserabhängige Texturen. Das ist kein Bildratentest.
 - Bergstrecke und Übungsplatz haben detailliertere Oberflächen. Auf der Etappe kommen differenzierte Böschungen, Felsen und Dächer hinzu.
 - Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start auf der Zürcherstrasse. Brücken und Unterführungen sind vereinfacht.
 
@@ -55,6 +55,6 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 - Alle acht Autos nutzen eine Klangbank aus KI-erzeugten Motorklängen (siehe `SOUND.md`). Der berechnete Motor läuft nur, bis sie geladen ist oder wenn sie fehlt.
 - Schlieren startet an der Haltestelle Kesslerplatz (Badenerstrasse, Position aus OpenStreetMap).
 
-## Fahrzeugmodelle für die Sichtprüfung
+## Fahrzeugmodelle im Spiel
 
-[Galerie und ZIP mit acht Fahrzeugstudien](docs/fahrzeuge/README.md) liegen separat unter docs. High und Low wurden als GLB geprüft. Das Paket ändert weder Spiel noch Exportwege. Vor der Integration sind insbesondere die Trennung der Bremssättel von der Raddrehung, die Auswahl der Detailstufen und die Einbettung in die Offline-Ausgaben offen. Die Vorschauen zeigen Studiolicht.
+Die [ersten Studien](docs/fahrzeuge/README.md) dokumentieren die Vorstufe. Aktuelle [Blender-Dateien](docs/alpen/Blender.zip) und [16 GLBs](public/vehicles) enthalten die überarbeiteten Fahrzeuge. Während der Fahrt drehen die Bremssättel nicht mit der Felge. Tests prüfen beide Detailstufen einschliesslich Material, Dreiecken, Radzentren und Lenkwinkel. Die realen Karosserieflächen und Innenräume sind nur angenähert.
