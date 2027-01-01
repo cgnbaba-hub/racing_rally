@@ -1,7 +1,9 @@
 import { roadTexture, groundRandom } from './ground.js';
 import * as T from 'three/webgpu';
 import { assetUrl } from '../assets.js';
-import { drawTexture, addProps } from './world.js';
+import { drawTexture } from './world.js';
+
+const CELL = 320;
 
 function stroke(ctx, points, color, width) {
   ctx.beginPath();
@@ -12,13 +14,22 @@ function stroke(ctx, points, color, width) {
 }
 
 // An orthographic street atlas keeps intersections seamless in both directions.
-function streetAtlas({bounds: [w,d], roads, buildings, trees, rails}, winter) {
-  return drawTexture(3360, 2720, (ctx) => {
-    ctx.scale(1.6, 1.6);
-    ctx.translate(w,d);
+// Every cell of the city has its own picture.
+function streetAtlas({left, top, roads, buildings, trees, rails, water, green}, winter) {
+  return drawTexture(512, 512, (ctx) => {
+    ctx.scale(512 / CELL, 512 / CELL);
+    ctx.translate(-left,-top);
     ctx.fillStyle = winter ? '#d9e2eb' : '#819261';
-    ctx.fillRect(-w,-d,2*w,2*d);
+    ctx.fillRect(left,top,CELL,CELL);
     ctx.lineCap = ctx.lineJoin = 'round';
+    for (const [areas, color] of [[green, winter ? '#e3eaf0' : '#71894f'], [water, winter ? '#5d7f94' : '#4a7f97']]) {
+      ctx.fillStyle = color;
+      for (const points of areas) {
+        ctx.beginPath();
+        for (const [x,z] of points) ctx.lineTo(x,z);
+        ctx.fill();
+      }
+    }
     for (const [, , polygon] of buildings) {
       stroke(ctx, [...polygon,polygon[0]], winter ? '#ccd4d9' : '#a99f88', 13);
     }
@@ -45,13 +56,14 @@ function streetAtlas({bounds: [w,d], roads, buildings, trees, rails}, winter) {
 
 // A repeating detail map keeps the tarmac sharp close to the camera. Project
 // in world space so overlapping turns and crossroads sample the same texel.
-function pavement(scene, stage, winter) {
+function pavement({segments, x: cx, z: cz}, material) {
   const positions = [], uvs = [];
   function vertex(x, z) {
-    positions.push(x, 0.003, z);
-    uvs.push(x / 7, z / 8);
+    positions.push(x - cx, 0.003, z - cz);
+    // Whole repetitions are dropped: small numbers keep the texture sharp far from the origin.
+    uvs.push(x / 7 - Math.floor(cx / 7), z / 8 - Math.floor(cz / 8));
   }
-  for (const {x, z, dx, dz, length, road} of stage.segments) {
+  for (const {x, z, dx, dz, length, road} of segments) {
     const r = road.width / 2;
     const nx = dz * r / length, nz = -dx * r / length;
     for (const [u,v] of [[0,-1],[1,-1],[1,1],[0,-1],[1,1],[0,1]]) {
@@ -67,12 +79,7 @@ function pavement(scene, stage, winter) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
-  const material = new T.MeshBasicMaterial({
-    map: roadTexture(winter ? 'wet' : 'dry', winter, false),
-    color: winter ? 0x636879 : 0x797a7e, side: T.DoubleSide,
-    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
-  });
-  scene.add(new T.Mesh(geometry,material));
+  return new T.Mesh(geometry,material);
 }
 
 // Hazy, low ridges around the Limmat valley. The skyline is illustrative.
@@ -135,15 +142,15 @@ function windows() {
 }
 
 // All facades share a texture, with UV repetition based on actual wall length.
-function blocks(scene, stage, winter) {
+function blocks({buildings, x: cx, z: cz}, winter, [facade, roofing]) {
   const positions=[], colors=[], uvs=[], roofs=[], roofColors=[];
   const palette=[0xd6c7ad,0xb69981,0xedeae1,0xa2a8af,0xb9bdad,0xe8dbc8,0xc7aca3];
-  for(const [id,height,points] of stage.data.buildings) {
+  for(const [id,height,points] of buildings) {
     const color=new T.Color(palette[id%palette.length]);
     const roof=new T.Color(winter?0xe4eaf0:id%4===0?0x875142:0x656669);
     const shape = points.map(([x,z])=>new T.Vector2(x,z));
     for(const tri of T.ShapeUtils.triangulateShape(shape,[])) for(const index of tri){
-      roofs.push(shape[index].x,height,shape[index].y);
+      roofs.push(shape[index].x-cx,height,shape[index].y-cz);
       roofColors.push(roof.r,roof.g,roof.b);
     }
     const sign = T.ShapeUtils.isClockWise(shape) ? 1 : -1;
@@ -154,25 +161,51 @@ function blocks(scene, stage, winter) {
       const sun=0.54+0.51*Math.max(0,sign*((b-z)*0.9-(a-x)*0.42)/len);
       const m = Math.max(1,Math.round(len/3.35))/4, n=Math.max(1,Math.round(height/3.2))/4;
       for (const [u,v] of [[0,0],[0,1],[1,0],[1,0],[0,1],[1,1]]) {
-        positions.push(u?a:x,v*height,u?b:z);
+        positions.push((u?a:x)-cx,v*height,(u?b:z)-cz);
         uvs.push(u*m,v*n);
         const shade=sun*(v?1:0.68);
         colors.push(color.r*shade,color.g*shade,color.b*shade);
       }
     }
   }
-  for(const [p,c,map] of [[positions,colors,windows()],[roofs,roofColors,null]]) {
+  return [[positions,colors,facade],[roofs,roofColors,roofing]].map(([p,c,material]) => {
     const geometry=new T.BufferGeometry();
     geometry.setAttribute('position',new T.Float32BufferAttribute(p,3));
     geometry.setAttribute('color',new T.Float32BufferAttribute(c,3));
-    if(map) geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
-    scene.add(new T.Mesh(geometry,new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide})));
-  }
+    if(material.map) geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+    return new T.Mesh(geometry,material);
+  });
 }
 
-function streetFurniture(scene,stage) {
+// One mesh for all small boxes of a cell. Flat ones only need their top.
+const SIDES=[[1,2,6,5],[2,3,7,6],[3,0,4,7],[0,1,5,4]];
+function boxes(groups, cx, cz, material) {
+  const positions=[], colors=[], index=[];
+  const color=new T.Color();
+  for(const [instances,shade] of groups) {
+    color.setHex(shade);
+    for(const [x,y,z,w,h,d,angle=0] of instances) {
+      const first=positions.length/3, flat=h<0.05;
+      const c=Math.cos(angle), s=Math.sin(angle);
+      for(const v of flat?[1]:[-1,1]) for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+        const u=a*w/2, t=b*d/2;
+        positions.push(x+u*c+t*s-cx,y+v*h/2,z-u*s+t*c-cz);
+        colors.push(color.r,color.g,color.b);
+      }
+      const faces=flat?[[0,1,2,3]]:[[4,5,6,7],...SIDES];
+      for(const [a,b,e,f] of faces) index.push(first+a,first+e,first+b,first+a,first+f,first+e);
+    }
+  }
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geometry.setIndex(index);
+  return new T.Mesh(geometry,material);
+}
+
+function streetFurniture({segments, tracks, x: cx, z: cz, left, top}, stage, material) {
   const poles=[],arms=[],lines=[],zebra=[],rails=[],barriers=[];
-  for (const {x,z,dx,dz,length,road,index} of stage.segments) {
+  for (const {x,z,dx,dz,length,road,index} of segments) {
     const angle=Math.atan2(dx,dz);
     if(road.stripe) {
       for(let t=2;t<length;t+=7) lines.push([x+dx*t/length,0.011,z+dz*t/length,0.14,0.006,Math.min(3,length-t),angle]);
@@ -188,24 +221,78 @@ function streetFurniture(scene,stage) {
       arms.push([px-dz*0.83/length,7.17,pz+dx*0.83/length,1.86,0.12,0.33,angle]);
     }
   }
-  for (const track of stage.data.rails) for(let i=1;i<track.length;i++){
-    const [x,z]=track[i-1], [a,b]=track[i], dx=a-x,dz=b-z,len=Math.hypot(dx,dz);
+  for (const [[x,z],[a,b]] of tracks) {
+    const dx=a-x,dz=b-z,len=Math.hypot(dx,dz);
     if(len<0.05)continue;
     for(const sign of [-0.6,0.6]) rails.push([(x+a)/2+dz*sign/len,0.01,(z+b)/2-dx*sign/len,0.105,0.006,len,Math.atan2(dx,dz)]);
   }
-  const [w,d]=stage.data.bounds;
-  for(const side of [-1,1]) {
-    for(let x=-w;x<w;x+=6) barriers.push([x+3,0.55,side*d,5.94,1.1,0.55]);
-    for(let z=-d;z<d;z+=6) barriers.push([side*w,0.55,z+3,0.55,1.1,5.94]);
+  const {area}=stage;
+  const inside=(x,z)=>x>=left&&x<left+CELL&&z>=top&&z<top+CELL;
+  for(const z of [area.top,area.bottom]) for(let x=Math.max(left,area.left);x<Math.min(left+CELL,area.right);x+=6)
+    if(inside(x,Math.min(z,area.bottom-1))) barriers.push([x+3,0.55,z,5.94,1.1,0.55]);
+  for(const x of [area.left,area.right]) for(let z=Math.max(top,area.top);z<Math.min(top+CELL,area.bottom);z+=6)
+    if(inside(Math.min(x,area.right-1),z)) barriers.push([x,0.55,z+3,0.55,1.1,5.94]);
+  return boxes([[lines,0xfff8d9],[zebra,0xf6c641],[poles,0x444a50],[arms,0x73787e],[rails,0xb7bac1],[barriers,0xc84332]],cx,cz,material);
+}
+
+// Two crossed pictures per tree.
+function grove({trees, x: cx, z: cz}, stage, material) {
+  const positions=[], uvs=[], index=[];
+  for (const [x,z,i] of trees) {
+    if (stage.nearest({x,z})?.gap < 0.25) continue;
+    const h=6+(i*37%64)*0.09, w=h*0.32;
+    for(const [a,b] of [[w,0],[0,w]]) {
+      const first=positions.length/3;
+      for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]) {
+        positions.push(x+(2*u-1)*a-cx,h*(v-0.03),z+(2*u-1)*b-cz);
+        uvs.push(u,v);
+      }
+      index.push(first,first+1,first+2,first,first+2,first+3);
+    }
   }
-  const box=new T.BoxGeometry();
-  for(const [instances,color] of [[lines,0xfff8d9],[zebra,0xf6c641],[poles,0x444a50],[arms,0x73787e],[rails,0xb7bac1],[barriers,0xc84332]])
-    addProps(scene,box,new T.MeshBasicMaterial({color, polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),instances,false);
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+  geometry.setIndex(index);
+  return new T.Mesh(geometry,material);
+}
+
+// Sorts the city into cells once. Pictures of the ground also need their neighbours' edges.
+function cellIndex(stage) {
+  const cells=new Map();
+  const at=(u,v)=>{
+    const id=u*1000+v;
+    if(!cells.has(id)) cells.set(id,{id,left:u*CELL,top:v*CELL,x:(u+.5)*CELL,z:(v+.5)*CELL,
+      roads:[],shades:[],rails:[],water:[],green:[],groundTrees:[],segments:[],buildings:[],trees:[],tracks:[]});
+    return cells.get(id);
+  };
+  const {data,area}=stage;
+  for(let u=Math.floor(area.left/CELL);u<=area.right/CELL;u++) for(let v=Math.floor(area.top/CELL);v<=area.bottom/CELL;v++) at(u,v);
+  const cover=(list,name,pointsOf,margin)=>{
+    for(const entry of list) {
+      let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+      for(const [x,z] of pointsOf(entry)) { l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,z);b=Math.max(b,z); }
+      for(let u=Math.floor((l-margin)/CELL);u<=(r+margin)/CELL;u++)
+        for(let v=Math.floor((t-margin)/CELL);v<=(b+margin)/CELL;v++) cells.get(u*1000+v)?.[name].push(entry);
+    }
+  };
+  const same=(points)=>points;
+  cover(data.roads,'roads',(road)=>road.points,9);
+  cover(data.buildings,'shades',(building)=>building[2],22);
+  cover(data.rails,'rails',same,3);
+  cover(data.water??[],'water',same,0);
+  cover(data.green??[],'green',same,0);
+  cover(data.trees.map(([x,z])=>[[x,z]]),'groundTrees',same,8);
+  const own=(x,z)=>at(Math.floor(x/CELL),Math.floor(z/CELL));
+  for(const segment of stage.segments) own(segment.x+segment.dx/2,segment.z+segment.dz/2).segments.push(segment);
+  for(const building of data.buildings) own(...building[2][0]).buildings.push(building);
+  data.trees.forEach(([x,z],i)=>own(x,z).trees.push([x,z,i]));
+  for(const track of data.rails) for(let i=1;i<track.length;i++) own(...track[i]).tracks.push([track[i-1],track[i]]);
+  return [...cells.values()];
 }
 
 export async function createCityWorld(scene, stage, season) {
   const winter=season==='winter';
-  const { bounds:[w,d], trees }=stage.data;
   const sky=valleySky(winter);
   const pine=await new T.TextureLoader().loadAsync(assetUrl('/test/pine'+(winter?'':'-summer')+'.webp'));
   pine.colorSpace=T.SRGBColorSpace;
@@ -216,19 +303,71 @@ export async function createCityWorld(scene, stage, season) {
   const sun=new T.DirectionalLight(0xffefda,2.25);
   sun.position.set(-24,36,-12);
   scene.add(backdrop,sun,new T.HemisphereLight(0xeaf3ff,0x9d9a9b,1.84));
-  const ground=new T.Mesh(new T.PlaneGeometry(w*2,d*2),new T.MeshBasicMaterial({map:streetAtlas(stage.data,winter)}));
+  // Hides the gap below cells that are still being built.
+  const ground=new T.Mesh(new T.PlaneGeometry(1700,1700),new T.MeshBasicMaterial({color:winter?0xd9e2eb:0x819261}));
   ground.rotation.x=-Math.PI/2;
   scene.add(ground);
-  pavement(scene,stage,winter);
-  blocks(scene,stage,winter);
-  streetFurniture(scene,stage);
-  const forest=[];
-  for (const [i,[x,z]] of trees.entries()) {
-    if (stage.nearest({x,z})?.gap < 0.25) continue;
-    const h=6+(i*37%64)*0.09;
-    for(const angle of [0, Math.PI/2]) forest.push([x,h*0.47,z,h*0.64,h,1,angle]);
-  }
-  const branches=addProps(scene,new T.PlaneGeometry(),new T.MeshBasicMaterial({map:pine,alphaTest:0.44,side:T.DoubleSide}),forest,false);
+  const asphalt=new T.MeshBasicMaterial({
+    map: roadTexture(winter ? 'wet' : 'dry', winter, false),
+    color: winter ? 0x636879 : 0x797a7e, side: T.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  });
+  const walls=[windows(),null].map(map=>new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide}));
+  const paint=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const leaves=new T.MeshBasicMaterial({map:pine,alphaTest:0.44,side:T.DoubleSide});
+  const floor=new T.PlaneGeometry(CELL,CELL).rotateX(-Math.PI/2);
+  // One step per frame keeps the picture smooth while new quarters appear.
+  const steps=[
+    (cell)=>new T.Mesh(floor,new T.MeshBasicMaterial({map:streetAtlas({...cell,buildings:cell.shades,trees:cell.groundTrees.map(([p])=>p)},winter)})),
+    (cell)=>pavement(cell,asphalt),
+    (cell)=>blocks(cell,winter,walls),
+    (cell)=>streetFurniture(cell,stage,paint),
+    (cell)=>(cell.grove=grove(cell,stage,leaves)),
+  ];
+  const cells=cellIndex(stage);
+  const grow=(cell)=>{
+    if(!cell.group) {
+      cell.group=new T.Group();
+      cell.group.position.set(cell.x,0,cell.z);
+      cell.step=0;
+      scene.add(cell.group);
+    }
+    const parts=[steps[cell.step++](cell)].flat();
+    for(const part of parts) {
+      if(part.geometry.attributes.position.count) cell.group.add(part);
+      else part.geometry.dispose();
+    }
+  };
+  const drop=(cell)=>{
+    scene.remove(cell.group);
+    for(const part of cell.group.children) {
+      if(part.geometry===floor) {
+        part.material.map.dispose();
+        part.material.dispose();
+      } else part.geometry.dispose();
+    }
+    cell.group=cell.grove=null;
+  };
+  let seen=null;
+  const stream=({x,z},profile)=>{
+    const view=profile.density<0.5?430:580;
+    // After a jump everything around has to be there at once.
+    const jumped=!seen||Math.hypot(x-seen.x,z-seen.z)>200;
+    seen={x,z};
+    let next=null;
+    for(const cell of cells) {
+      const gap=Math.hypot(Math.max(0,Math.abs(x-cell.x)-CELL/2),Math.max(0,Math.abs(z-cell.z)-CELL/2));
+      if(gap>view+150) {
+        if(cell.group) drop(cell);
+        continue;
+      }
+      if(cell.grove) cell.grove.geometry.setDrawRange(0,12*Math.round(cell.grove.geometry.index.count*profile.density/12));
+      if(gap>view||(cell.group&&cell.step===steps.length)) continue;
+      if(jumped||gap<40) while(!cell.group||cell.step<steps.length) grow(cell);
+      else if(!next||gap<next.gap) next={cell,gap};
+    }
+    if(next) grow(next.cell);
+  };
   const shadow=drawTexture(128,256,ctx=>{
     ctx.filter='blur(8px)';
     ctx.fillStyle='#0c1423';
@@ -242,6 +381,7 @@ export async function createCityWorld(scene, stage, season) {
     backdrop.position.copy(camera.position).y+=124;
     shade.position.set(position.x,0.014,position.z);
     shade.rotation.y=heading;
-    branches.count=2*Math.round(forest.length*profile.density/2);
+    ground.position.set(position.x,-0.5,position.z);
+    stream(position,profile);
   };
 }

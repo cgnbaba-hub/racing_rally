@@ -17,6 +17,7 @@ Der frühere TypeScript-Stand ist wieder verfügbar. Die aktive Version bleibt d
 - **Sommer:** Asphalt und Schotter, andere Reifen, eigene Landschaft, Staub.
 - **Fahrzeuge:** GR Yaris Rally1, Audi S1 E2, Delta S4, Impreza WRC '97 und Stratos kommen hinzu.
 - **Fahrgefühl:** ESP und Traktionskontrolle lassen Drifts zu, Lenkhilfe, schnellerer Start.
+- **Absicherung:** Ein Fehler in einem einzelnen Bild hält das Spiel nicht mehr an. Fällt die Grafik aus, startet sie an derselben Stelle neu, nach dem zweiten Mal mit WebGL2. Auslöser für den gemeldeten Hänger in der Fahrschule war hier nicht nachstellbar. Geprüft wurden erzwungener Kontextverlust und erzwungene Fehler.
 - **Klang:** berechneter Motorklang je Fahrzeug mit Turbo, Fehlzündungen und Getriebe.
 
 ## Nicht am echten Gerät geprüft
@@ -29,7 +30,7 @@ Der frühere TypeScript-Stand ist wieder verfügbar. Die aktive Version bleibt d
 
 - Klang an eine Referenzaufnahme angleichen.
 - Manuelles Schalten.
-- Grafik: Fahrzeugmodelle, Vegetation, Felsen.
+- Grafik weiter mit Referenzbildern und Messungen auf echter Hardware abgleichen.
 - Zurückgewonnene Dateien lesbar umbenennen oder mit dem Originalquellcode zusammenführen.
 
 Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik geändert hat.
@@ -39,7 +40,13 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 - Alle acht Fahrzeuge verwenden überarbeitete eigene Blender-Modelle in zwei Detailstufen. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der GT3-RS-Flügel reicht im Modell bis etwa 1,51 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
 - Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke auf Low/Medium, 80 000 auf High/Ultra und höchstens 40 Meshes je Stufe ohne browserabhängige Texturen. Das ist kein Bildratentest.
 - Bergstrecke und Übungsplatz haben detailliertere Oberflächen. Auf der Etappe kommen differenzierte Böschungen, Felsen und Dächer hinzu.
-- Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start auf der Zürcherstrasse. Brücken und Unterführungen sind vereinfacht.
+- Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start am Kesslerplatz. Brücken und Unterführungen sind vereinfacht.
+
+## Zürich und Navigation
+
+- Fahrt vom Kesslerplatz zum Hauptbahnhof und zum Bürkliplatz bei voller Lenkhilfe ohne Berührung: Yaris Rally2 in beiden Jahreszeiten, Huayra im Winter. Delta S4 (Sommer) und GT3 RS (Winter) streifen je einmal eine Wand, kommen aber an. Beim Erkunden fährt das Auto in der Stadt höchstens 110 km/h.
+- Neue Zellen kosten in Chromium mit Software-Grafik höchstens 18 ms pro Bild. Echte Handys und WebGPU sind nicht gemessen.
+- Auf einer geraden Strasse verliess das Auto bei 4° Abweichung ohne Lenken nach rund 4 s die Fahrbahn. Mit der Geradeaus-Hilfe bleibt es darauf.
 
 ## Artifact
 
@@ -62,3 +69,17 @@ Die [ersten Studien](docs/fahrzeuge/README.md) dokumentieren die Vorstufe. Aktue
 ## Bergstrecke und Testzentrum
 
 Die Etappe enthält in Sommer und Winter detailliertere Chalets an 598 vorhandenen Gebäudepositionen, profilierte Leitplanken, Böschungen und Felsen. Der Übungsplatz besitzt eine markierte 400-m-Gerade, zwei Kreisflächen und eine Werkstatt. Die neuen Flächen sind optisch ausgearbeitet. Die Streckendaten, Fahrbahnphysik und Kollisionen sind unverändert.
+
+## Steuerungen
+
+- `src/driver.js` (Fahrlinie, Zielpunkt, Beifahrer, Kurvenbremse), `src/roadLine.js` (Strassenverlauf, Abbiegen, Kurvenansagen), `src/guide.js` (Linie, Zielpunkt und Tor auf der Strasse), `src/coDriverVoice.js` (Stimme des Geräts).
+- Die Hilfen geben dem Fahrzeug nur einen Radwinkel vor (`guide` in `Vehicle.steer`) und dosieren Gas und Bremse. Die Reifenphysik bleibt unverändert.
+- In der Simulation nur mit Gas und 100 % Lenkhilfe: GR Yaris Rally2 über 24 km im Sommer eine Berührung ohne Zurücksetzen, im Winter drei Berührungen und einmal Zurücksetzen (km 9,4). Hecktriebler streifen häufiger die Leitplanke.
+- Noch von niemandem am echten Laptop oder Handy gefahren. Timing-Fenster und Stärken stehen in `RATINGS`, `rate` und `slow`.
+
+## Ideallinie, Fahrschule und Luftbilder
+
+- `src/racingLine.js` berechnet die Ideallinie mit Zieltempo und bewertet Kurven. `src/school.js` und `src/drift.js` enthalten die Lektionen, `src/map.js` beide Karten.
+- Gerechnet geprüft: Ein Testfahrer, der Linie und Bremshinweisen genau folgt, berührt auf 4 km Bergstrasse (km 15 bis 19, Yaris, Sommer) einmal etwas. Die Tasten des Fahrlehrers bestehen alle Lektionen mit acht Autos im Sommer und fünf geprüften Autos im Winter. Mit 0,2 s Verzögerung dreht sich der Huayra im Winter.
+- Die Bilder decken das spielbare Schlieren und einen Streifen entlang der Bergstrecke ab. Weitere Orte brauchen ein eigenes Gebiet in `tools/satellite.py`.
+- Nicht von Menschen auf echten Geräten gefahren.

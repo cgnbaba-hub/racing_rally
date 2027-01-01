@@ -1,3 +1,4 @@
+import { createGuide } from './guide.js';
 import { createCityWorld } from './world/cityWorld.js';
 import {
   BoxGeometry,
@@ -36,13 +37,20 @@ const MODELS = import.meta.glob('../assets/vehicles/*/model.glb', {
 // Aufgewirbelter Schotterstaub, nur bei trockenem Sommerwetter.
 const DUST = { color: 0xbba88b, size: 0.17, rate: 26, minSlip: 0.12, rise: 0.55 };
 
-export async function createView(e, t, n, season = 'winter', signal) {
+// `lost` is called when the browser takes the graphics device away.
+export async function createView(e, t, n, season = 'winter', signal, { lost, forceWebGL = false } = {}) {
   const summer = season === 'summer';
   let r = new WebGPURenderer({
     canvas: e,
     antialias: false,
     powerPreference: `high-performance`,
+    forceWebGL,
   });
+  let released = false;
+  r.onDeviceLost = (info) => {
+    console.warn(`Graphics device lost: ${info.api} ${info.reason ?? ''} ${info.message}`);
+    if (!released) lost?.(info);
+  };
   await r.init();
   r.shadowMap.enabled = true;
   r.shadowMap.type = 1;
@@ -252,6 +260,10 @@ export async function createView(e, t, n, season = 'winter', signal) {
       reset: _,
     };
   })(i);
+  const guide = createGuide(i);
+  const ray = new Vector3();
+  let driver = null;
+  let school = null;
   let p = 0;
   let m = true;
   let h = `isWebGPUBackend` in r.backend ? `WebGPU` : `WebGL2`;
@@ -281,11 +293,27 @@ export async function createView(e, t, n, season = 'winter', signal) {
     backend: h,
     quality: g,
     label: o.label,
+    follow(next, lessons) {
+      driver = next;
+      school = lessons;
+    },
+    // Direction and distance of the road point under a screen position (−1 to 1), seen from the car.
+    pick(screenX, screenY, vehicle) {
+      ray.set(screenX, screenY, 0.5).unproject(a).sub(a.position).normalize();
+      const up = new Vector3(0, 1, 0).applyQuaternion(vehicle.rotation);
+      const fall = -ray.dot(up);
+      const height = a.position.clone().sub(vehicle.position).dot(up);
+      const reach = fall > 0.01 ? Math.min(90, height / fall) : 90;
+      ray.multiplyScalar(reach).add(a.position).sub(vehicle.position);
+      ray.applyQuaternion(vehicle.rotation.clone().invert());
+      return { angle: Math.atan2(ray.x, Math.max(0.5, -ray.z)), distance: Math.hypot(ray.x, ray.z) };
+    },
     suspend() {
       E = false;
     },
     // Release the graphics context, otherwise a few restarts exhaust the browser's limit.
     dispose() {
+      released = true;
       const gl = r.backend.gl;
       r.dispose();
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
@@ -309,7 +337,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
       }
       E = false;
       let k = g.profile;
-      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio].join(
+      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio, driver?.stamp, school?.stamp].join(
         `:`,
       );
       if (!m && (O.finished || (!w && e.speed < 0.001)) && T === ee) {
@@ -411,6 +439,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
         l.visible &&= n > 0.4 && n < 160;
         u.opacity = Math.min(0.26, Math.max(0, n - 0.4) * 0.11);
       })(O, h);
+      guide.update(driver, e, school);
       r.render(i, a);
       E = true;
     },

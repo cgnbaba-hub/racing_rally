@@ -2,11 +2,19 @@
 
 Fahre von Kerns über Stöckalp und Melchsee-Frutt bis zum Tannensee. Der Start ohne Parameter ist in Stöckalp mit dem Toyota GR Yaris Rally2. Beim ersten Aufruf ist Winter eingestellt. Für den Porsche oder Pagani empfiehlt sich zum Einstieg **Esc → Jahreszeit → Sommer → Fahrt starten**. Bei fest gewähltem Belag vorher auf **Streckenprofil** zurückstellen.
 
-## Freies Fahren in Schlieren
+## Freies Fahren von Schlieren bis Zürich
 
-Wähle **Esc → Startort → Schlieren · Kesslerplatz → Fahrt starten**. Du startest am Kesslerplatz auf der Badenerstrasse Richtung Zentrum. Die Karte zeigt Norden oben, die Fahrtrichtung und den aktuellen Strassennamen. Du kannst frei abbiegen. **R** setzt das Auto auf eine nahe Strasse zurück. Für eine erste Fahrt auf trockenem Asphalt wähle Sommer und das Streckenprofil. Im Winter ist die Strasse nass, abseits der Fahrbahn liegt Schnee.
+Wähle **Esc → Startort** und dann Kesslerplatz, Bahnhof Altstetten, Escher-Wyss-Platz, Hauptbahnhof oder Bürkliplatz. Die Karte ist durchgehend: 8,9 × 4,9 km mit 443 km Strassen und 25 590 Gebäuden. Du kannst überall frei abbiegen. **R** setzt das Auto auf eine nahe Strasse zurück. Im Winter ist die Strasse nass, abseits liegt Schnee.
 
-Der rund 2,1 × 1,7 km grosse Ausschnitt basiert auf OpenStreetMap. Die Stadt ist eben, auch an Brücken und Unterführungen. Gebäude und rote Kartenränder begrenzen die Fahrt. Bäume und Laternen sind Kulisse. Die Höhen, Fassaden, das Hintergrundpanorama und die Strassenbreiten sind vereinfacht. Es gibt hier keine Zeitnahme oder vorgegebene Route.
+Die Karte basiert auf OpenStreetMap. Sie ist eben: Brücken und Unterführungen kreuzen auf gleicher Höhe, Tunnel über 60 m fehlen. Höhen, Fassaden und Strassenbreiten sind vereinfacht, Verkehrsregeln gibt es nicht. Wer in den See oder die Limmat fährt, steht kurz darauf wieder auf der Strasse.
+
+## Navigation
+
+**M** oder **Navigation** öffnet die Karte. Strasse oder Ort suchen oder einfach auf die Karte tippen, dann **Hierhin fahren**. Oben steht das nächste Abbiegen, auf beiden Karten ist der Weg blau. Bei «Erkunden» fährt das Auto die Route selbst, du gibst nur Gas. Wer falsch abbiegt, bekommt einen neuen Weg. Einbahnstrassen werden beachtet, solange das Ziel so erreichbar ist.
+
+## Anzeige
+
+**H** wechselt zwischen **Minimal** (Strasse, Linie, Tempo; Standard auf dem Handy), **Rennen** (dazu Drehzahl, Karte, Etappe; Standard am Laptop) und **Alles** (dazu Tipps, Sterne, Fahrhilfen, Tasten). Auf dem Handy stecken alle Knöpfe hinter dem Menüknopf oben rechts.
 
 ## Hörproben
 
@@ -37,6 +45,17 @@ Der nächste Build leert `dist/`. Sichere eigene Exporte vorher. Die [Geodaten-P
 
 ## Steuerung
 
+**V** (am Controller R, auf dem Handy das Lenkrad oben) wechselt zwischen vier Steuerungen. Einstellungen dazu stehen im Setup.
+
+| Steuerung | Laptop | Handy |
+| --- | --- | --- |
+| **Erkunden** (Standard) | Das Auto folgt der Strasse. ← → verschieben die Linie, in der Stadt biegt es damit ab. Die Lenkhilfe ist von 0 bis 100 % einstellbar. | Links oder rechts tippen, Gas geht von selbst, beide Seiten zusammen bremsen |
+| **Zielpunkt** | Das Auto fährt zum Leuchtpunkt unter Maus oder Trackpad | Leuchtpunkt mit dem linken Daumen ziehen |
+| **Beifahrer** (nur Bergstrecke) | Am Tor in Kurvenrichtung drücken. Gutes Timing bringt Tempo, Halten einen Drift. | Am Tor in Kurvenrichtung wischen |
+| **Selbst fahren** | Selbst lenken, kurz tippen lenkt wenig. Ohne Lenken hält das Auto auf geraden Strassen die Richtung (abschaltbar) | Schieber |
+
+Die **Ideallinie** hilft bei «Zielpunkt» und «Selbst fahren»: aussen anfahren, innen am blauen Kegel vorbei, nach aussen tragen lassen. Grün heisst Gas, Rot heisst bremsen, bis sie grün wird. Rot wird sie erst, wenn es ohne Bremsen wirklich nicht mehr reicht. **Tempo der Ideallinie** im Setup: Ruhig, Schnell (Standard) oder Am Limit. Mit der Anzeige «Alles» steht auf der Strasse, wo du bremsen und einlenken musst, und nach jeder Kurve gibt es bis zu drei Sterne und einen Tipp. Im Setup lässt sich stattdessen nur die eigene Spur oder nichts anzeigen. Bestzeiten werden je Steuerung getrennt gespeichert.
+
 | Aktion | Tastatur | Switch Pro mit Standardbelegung |
 | --- | --- | --- |
 | Gas / Bremse | ↑ / ↓ oder W / S | ZR / ZL |
@@ -44,15 +63,26 @@ Der nächste Build leert `dist/`. Sichere eigene Exporte vorher. Die [Geodaten-P
 | Handbremse | Leertaste | B |
 | Vorwärts / rückwärts unter 1 m/s | X | L |
 | Kamera wechseln | C | A |
+| Steuerung wechseln | V | R |
+| Karte und Navigation | M | − |
+| Anzeige wechseln | H | Steuerkreuz hoch |
 | Zurücksetzen | R | Y |
 | Telemetrie | T | X |
 | Setup und Pause | Esc | + |
 
-**Handy und Tablet:** Links auf dem Lenkfeld wischen, rechts Gas, Bremse und Handbremse halten. **R** wechselt im Stand die Fahrtrichtung, **↺** setzt das Auto zurück. Querformat ist am bequemsten.
+**Handy und Tablet:** Bei «Direkt» links auf dem Lenkfeld wischen, rechts Gas, Bremse und Handbremse halten. **R** wechselt im Stand die Fahrtrichtung, **↺** setzt das Auto zurück. Querformat ist am bequemsten.
 
 Die Pfeiltasten bleiben immer verfügbar. Die Gamepad-Belegung hängt vom Browser ab. Beim **Nintendo Switch Pro Controller** zuerst in macOS per Bluetooth koppeln, dann im aktiven Spielfenster ZR drücken. Unter **Controller prüfen** den grünen Punkt und die Rohwerte beobachten. Bei falscher Lenkung **Lenkung einlernen** wählen, den Stick loslassen und nacheinander ganz links und rechts halten. Die Kalibrierung gilt für das gespeicherte Eingabeprofil. Nach Gerätewechsel bei Bedarf erneut einlernen. Falls keine Achse reagiert, bietet **Switch Pro direkt verbinden** in unterstützten Browsern die Geräteauswahl über WebHID. Separate Pedalachsen beim Switch Pro leer lassen.
 
 **T** zeigt pro Rad Belag, Schlupf, Schräglaufwinkel, Kräfte und Radlast. Bei Hängern sind Backend, Grafikstufe, FPS, Auflösung, Kilometer und die Dauer des letzten Hängers hilfreich. Die Zuordnung zu Spiel oder Browser/Grafik ist eine Schätzung. Für Vergleichsfahrten zuerst Automatisch und dann Low wählen.
+
+## Fahrschule
+
+Der Knopf **Fahrschule** (auf dem Handy im Menü) startet fünf Lektionen an der Kreuzung Bernstrasse und Engstringerstrasse in Schlieren: bremsen, Ideallinie, Drift auslösen, Drift halten, Drift nach links. **Vormachen** zeigt den Fahrlehrer im eigenen Auto mit genau den Tasten, die du auch drückst. Beim **Selber fahren** leuchten die nötigen Tasten gelb. Die Zeitlupe verlangsamt den Drift.
+
+## Karten
+
+Die kleine Karte zeigt die Umgebung als Luftbild. Ein Klick darauf oder **M** öffnet die grosse Karte mit Strassennamen, Koordinaten und einem Link zur gleichen Stelle in Google Maps. Ziehen verschiebt, Mausrad oder zwei Finger zoomen. Die Bilder liegen in `public/map` und entstehen mit `python3 tools/satellite.py zuerich` und `frutt`.
 
 ## Strecke und Modi
 
@@ -60,7 +90,7 @@ Im Setup lädt **Fahrt starten** Fahrzeug, Jahreszeit, Start und Modus neu. **We
 
 | Parameter | Werte |
 | --- | --- |
-| `start` | `schlieren` für die Stadt, `kerns` ab km 0, `stockalp` ab km 12,960, `kehren` ab km 16,995, `frutt` ab km 20,697 oder `test` für den Übungsplatz |
+| `start` | `schlieren`, `altstetten`, `hardbruecke`, `hauptbahnhof` oder `buerkliplatz` für die Stadt, `kerns` ab km 0, `stockalp` ab km 12,960, `kehren` ab km 16,995, `frutt` ab km 20,697 oder `test` für den Übungsplatz |
 | `season` | `winter` oder `summer`. Die Wahl im Setup wird lokal gespeichert. |
 | `car` | `yaris` Rally2, `yaris1` Rally1, `s1e2` Audi Sport quattro, `deltas4` Lancia Delta S4, `impreza` Subaru WRC ’97, `stratos` Lancia Stratos HF, `gt3rs` Porsche 911 oder `huayra` Pagani |
 | `surface` | Optional fester Belag mit `dry`, `wet`, `gravel`, `slush`, `snow` oder `ice` |

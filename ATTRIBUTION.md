@@ -15,6 +15,7 @@ Die [Geodatenwerkzeuge](tools/README.md) verwenden lokal [Python](https://docs.p
 - © OpenStreetMap contributors. [Urheberrecht und Daten](https://www.openstreetmap.org/copyright), [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die abgeleitete OSM-Datenbank (Wegverlauf, Strassenklassen und vereinfachte Gebäude) steht ebenfalls unter ODbL 1.0. Die exportierten Weg-IDs und die bearbeitete Geometrie sind in `public/stage/road.json`, die Gebäude in `terrain.json` enthalten.
 - © swisstopo. [Nutzungsbedingungen für kostenlose Geodaten](https://www.swisstopo.admin.ch/de/nutzungsbedingungen-kostenlose-geodaten-und-geodienste). swissALTI3D (2022/2025, 2 m, LV95/LN02) liefert das Gelände. SWISSIMAGE (2021/2024, 2 m) liefert die Bodenbilder. Ausschnitt, Glättung, Geländeanpassung entlang der Fahrbahn, reduzierte Detailstufen, Texturatlas, Winter- und Sommerfärbung sind eigene Bearbeitungen.
 - [Quelldateien mit URL und SHA-256](public/stage/sources.json). Vier OSM-Kartenausschnitte und je 45 swisstopo-Raster. Der Kartendienst liefert hier keinen einheitlichen OSM-Zeitstempel. Die Rohdaten bleiben lokal. [Tourismusinformation zum Winterwanderweg](https://www.melchsee-frutt.ch/app/uploads/2024/12/24_SMF_Schneeschuhtrails_Erzegg.pdf) als Ortsabgleich. Kein Kartenmaterial aus dem PDF übernommen.
+- Luftbilder der Karten in `public/map`: SWISSIMAGE, © swisstopo, bezogen am 1. Januar 2027 über `wms.geo.admin.ch`, zugeschnitten, verkleinert und neu komprimiert mit `tools/satellite.py`.
 - Der Ausbau für die Rallye ist fiktiv. Die Szene ist keine Wegbeschreibung oder Verkehrsfreigabe. Die Winterroute folgt ab dem Dorf der Tannalpstrasse Richtung Tannensee, die OSM abschnittsweise mit `piste:type=hike` erfasst. Breiten, Beläge, Randobjekte und Vegetation sind angenähert.
 
 ## Toyota GR Yaris Rally2
@@ -48,6 +49,10 @@ Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`)
 ## Schlieren
 
 © OpenStreetMap contributors, [Kartenausschnitt Schlieren](https://api.openstreetmap.org/api/0.6/map?bbox=8.433,47.388,8.462,47.404), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die [abgeleitete Datenbank](public/stage/schlieren.json) steht unter derselben Lizenz und enthält die Quelladresse und die SHA-256-Prüfsumme des OSM-Exports. Strassen, Gebäudeumrisse, Baumstandorte, Übergänge und Gleise sind vereinfacht. Die Szene ist eben. Fahrbahnbreiten und Gebäudehöhen sind bei fehlenden Angaben geschätzt. Befahrbarkeit und Verkehrsregeln sind fiktiv.
+
+## Schlieren bis Zürich
+
+© OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), geladen über api.openstreetmap.org (rund 8,433 bis 8,553° Ost und 47,360 bis 47,404° Nord). Die [abgeleitete Datenbank](public/stage/zuerich.json) steht unter derselben Lizenz und entsteht mit `tools/zuerich.py`. Luftbilder in `public/map/zuerich`: © swisstopo (SWISSIMAGE).
 
 ## Details der Bergstrecke und des Übungsplatzes
 
