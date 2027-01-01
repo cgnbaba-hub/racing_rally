@@ -379,6 +379,7 @@ export class Vehicle {
     );
     this.previous.copy(this.position);
     this.previousRotation.copy(rotation);
+    this.stage?.walls?.(this.world, this.position);
     this.world.step(this.events);
     this.events.drainCollisionEvents((_a, _b, started) => {
       if (started) this.impact = clamp(this.speed / 15, 0.08, 1);

@@ -6,8 +6,10 @@ const out = 'dist/artifact';
 const packed = ['height.bin'];
 rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/stage`, { recursive: true });
-for (const folder of ['assets', 'engines', 'test', 'map']) cpSync(`dist/${folder}`, `${out}/${folder}`, { recursive: true });
-for (const name of ['ortho.jpg', 'road.json', 'schlieren.json', 'terrain.json'])
+for (const folder of ['assets', 'engines', 'test', 'map']) 
+  // The Zurich pictures already contain those of Schlieren.
+  cpSync(`dist/${folder}`, `${out}/${folder}`, { recursive: true, filter: (from) => !/map.schlieren/.test(from) });
+for (const name of ['ortho.jpg', 'road.json', 'zuerich.json', 'terrain.json'])
   cpSync(`dist/stage/${name}`, `${out}/stage/${name}`);
 for (const name of packed)
   writeFileSync(`${out}/stage/${name}.json`, JSON.stringify({ base64: readFileSync(`dist/stage/${name}`, 'base64') }));

@@ -62,11 +62,12 @@ export class StageLine {
   }
 }
 
-const nodeKey = ([x, z]) => `${x},${z}`;
+// Far apart points never share a number: one centimetre steps within 80 km.
+const nodeKey = ([x, z]) => Math.round(x * 100) * 8388608 + Math.round(z * 100);
 const AHEAD = 110;
 const BEHIND = 14;
 
-// Follows the street network of Schlieren. It goes straight on at junctions unless a turn is requested.
+// Follows the street network of the city. It goes straight on at junctions unless a turn is requested.
 export class CityLine {
   nodes = new Map();
   route = [];
@@ -89,32 +90,39 @@ export class CityLine {
     this.turn.age = 0;
   }
 
-  branches({ road, index, sign }) {
+  // `all` also lists one-way streets against their direction.
+  branches({ road, index, sign }, all = false) {
     const end = index + sign;
     const at = road.points[end];
     const from = road.points[index];
     const list = [];
-    const [width, depth] = this.city.data.bounds;
+    const { left, right, top, bottom } = this.city.area;
     for (const { road: next, index: i } of this.nodes.get(nodeKey(at)))
       for (const way of [-1, 1]) {
         const to = next.points[i + way];
         if (!to || (next === road && i + way === index)) continue;
-        if (Math.abs(to[0]) > width - 12 || Math.abs(to[1]) > depth - 12) continue;
+        if (to[0] < left + 12 || to[0] > right - 12 || to[1] < top + 12 || to[1] > bottom - 12) continue;
         if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 0.5) continue;
         list.push({
           road: next,
           index: i,
           sign: way,
+          against: !!next.oneway && way < 0,
           angle: angleBetween(at[0] - from[0], at[1] - from[1], to[0] - at[0], to[1] - at[1]),
         });
       }
-    return { list, at };
+    if (all) return { list, at };
+    // Prefer the legal way, but do not get stuck.
+    const legal = list.filter(({ against }) => !against);
+    return { list: legal.length ? legal : list, at };
   }
 
   choose(edge, distance, speed) {
+    const { turn } = this;
+    const planned = !turn && this.plan?.get(`${edge.road.key}/${edge.index}/${edge.sign}`);
+    if (planned) return planned;
     const { list, at } = this.branches(edge);
     if (!list.length) return null;
-    const { turn } = this;
     if (turn) {
       const id = nodeKey(at);
       const sharp = list.filter(({ angle }) => angle * turn.side > 0.45 && Math.abs(angle) < 2.5);
@@ -130,7 +138,7 @@ export class CityLine {
   find(vehicle, ahead) {
     const { x, z } = vehicle.position;
     let best;
-    for (const segment of this.city.segments) {
+    for (const segment of this.city.around(x, z, 24)) {
       const { dx, dz, length, road, index } = segment;
       const t = clamp(((x - segment.x) * dx + (z - segment.z) * dz) / (length * length), 0, 1);
       const gap = Math.hypot(segment.x + dx * t - x, segment.z + dz * t - z) - road.width / 2;
@@ -143,6 +151,14 @@ export class CityLine {
     return best?.edge;
   }
 
+  // Wherever the car stands: the closest street, in the direction the car looks.
+  edgeAt(position, ahead) {
+    const segment = this.city.nearest(position, true)?.segment;
+    if (!segment) return null;
+    const { road, index, dx, dz } = segment;
+    return ahead.x * dx + ahead.z * dz >= 0 ? { road, index, sign: 1 } : { road, index: index + 1, sign: -1 };
+  }
+
   // `strict` leaves the route sooner when the player turns off alone.
   update(vehicle, ahead, dt, strict = false) {
     if (this.turn && (this.turn.age += dt) > 6) this.turn = null;
@@ -150,7 +166,8 @@ export class CityLine {
     const near = this.points.length && locate(this.points, vehicle.position, 0, this.points.length);
     const here = near && this.points[near.index];
     const lost = !here || near.gap > here.width / 2 + 5 || here.tx * ahead.x + here.tz * ahead.z < (strict && vehicle.speed > 2 ? 0.45 : -0.2);
-    if (!lost && this.clock > 0) return near;
+    if (!lost && this.clock > 0 && !this.replan) return near;
+    this.replan = false;
     this.clock = 0.1;
     if (lost) {
       const edge = this.find(vehicle, ahead);
@@ -209,6 +226,21 @@ export class CityLine {
           edge: part,
         });
       carry -= length;
+    }
+    // Junctions are wider than the street itself, so a turn may use more room there.
+    for (let i = 1; i < route.length; i++) {
+      const p = route[i - 1];
+      const q = route[i];
+      const from = p.road.points[p.index];
+      const at = q.road.points[q.index];
+      const to = q.road.points[q.index + q.sign];
+      const angle = Math.abs(angleBetween(at[0] - from[0], at[1] - from[1], to[0] - at[0], to[1] - at[1]));
+      if (angle < 0.6 || q.back) continue;
+      const extra = Math.min(4.5, 1.5 + Math.min(p.road.width, q.road.width) * 0.3);
+      for (const point of raw) {
+        const gap = Math.hypot(point.x - at[0], point.z - at[1]);
+        if (gap < 16) point.room = Math.max(point.room ?? 0, point.width + extra * Math.min(1, (16 - gap) / 7));
+      }
     }
     // Round the corners of the map data off.
     let smooth = raw;

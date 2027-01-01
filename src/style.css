@@ -1313,3 +1313,124 @@ html {
   .touch.schooling :is([data-mode='intro'], [data-mode='result'])#school { top: 10px; }
   .touch.schooling:has(#school:is([data-mode='intro'], [data-mode='result'])) :is(#touch, aside) { visibility: hidden; }
 }
+
+/* Navigation */
+#way {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: 8px 8px 9px 16px;
+  color: #fff;
+  background: #14538fe8;
+  border-radius: 14px;
+  pointer-events: none;
+}
+#way[hidden] { display: none; }
+#way svg { width: 44px; height: 44px; flex: none; }
+#way div { min-width: 0; line-height: 1.2; }
+#way strong { white-space: nowrap; font-size: 25px; margin-right: 10px; }
+#way small { font-size: 14px; opacity: 0.85; white-space: nowrap; }
+#way span { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#way div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; }
+#way div span { grid-row: 2; grid-column: 1 / -1; }
+#way-stop { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: none; border: 0; pointer-events: auto; }
+#way:not([hidden]) ~ #toast { top: 96px; }
+#map-search { position: absolute; left: 12px; top: 12px; width: min(330px, calc(100% - 24px)); z-index: 1; }
+#map-text { width: 100%; height: 44px; padding: 0 14px; color: #fff; background: #0b1625ee; border: 1px solid #ffffff5c; border-radius: 10px; font: inherit; font-size: 16px; }
+#map-text::placeholder { color: #c9d5e0; }
+#map-found { list-style: none; margin: 6px 0 0; padding: 0; border-radius: 10px; overflow: hidden; background: #0b1625f2; }
+#map-found button { width: 100%; min-height: 44px; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; background: none; border: 0; border-radius: 0; }
+#map-found button:is(:hover, :focus-visible) { background: #ffffff1f; }
+#map-found small { opacity: 0.75; font-size: 13px; }
+#map-goal { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100% - 24px); padding: 8px 8px 8px 18px; background: #0b1625f2; border: 1px solid #ffffff3d; border-radius: 14px; }
+#map-goal[hidden],
+#map-goal [hidden] { display: none; }
+#map-goal strong { font-size: 18px; }
+#map-goal button { min-height: 44px; padding: 0 18px; white-space: nowrap; }
+#map-go { background: #1f78d8; }
+
+/* One button for everything else, on phones and in the minimal display */
+#more { display: none; }
+:is(.touch, [data-hud='mini']) #more { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; }
+:is(.touch, [data-hud='mini']) nav:not(.open) > button:not(#more) { display: none; }
+:is(.touch, [data-hud='mini']) nav.open {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, auto));
+  gap: 6px;
+  padding: 8px;
+  background: #0b1625f2;
+  border-radius: 14px;
+  z-index: 5;
+}
+:is(.touch, [data-hud='mini']) nav.open > button:not([hidden], #none) { display: flex; align-items: center; gap: 10px; width: auto; height: 44px; padding: 0 14px; justify-content: flex-start; }
+nav.open > #more:not(#none) { order: 9; grid-column: 1 / -1; justify-content: center; }
+:is(.touch, [data-hud='mini']) nav.open span { display: inline; }
+.touch nav.open kbd { display: none; }
+nav.open :is(#mute, #full)::after { content: attr(aria-label); }
+
+/* Displays: everything, race, minimal */
+:is([data-hud='race'], [data-hud='mini']) :is(footer, .vehicle, .location) { display: none; }
+:root:not(.touch)[data-hud='race'] #city-map.mountain { top: calc(var(--edge) + 142px); }
+[data-hud='mini'] :is(header, #city-map, .dial, #rev, #gear),
+[data-hud='mini'] #stage > div:first-child { display: none; }
+[data-hud='mini'] #stage:has(#race[hidden]) { display: none; }
+[data-hud='mini'] aside { width: auto; aspect-ratio: auto; background: none; text-shadow: 0 2px 8px #031025; bottom: var(--edge); }
+[data-hud='mini'] .readout { position: static; padding: 0; gap: 0; }
+[data-hud='mini'] .readout span { font-size: 13px; }
+[data-hud='mini'] .readout b { font-size: 58px; }
+.touch aside { right: 60px; }
+.touch[data-hud='mini'] aside { top: 8px; right: 64px; bottom: auto; }
+.touch[data-hud='mini'] .readout b { font-size: 36px; }
+.touch[data-hud='mini'] .readout span { font-size: 10px; }
+.touch[data-hud='mini'] :is(#touch-steer, #touch-pedals [data-pedal], #touch-actions button, #touch-row > *) { opacity: 0.62; }
+.touch[data-hud='mini'] :is(.held, #touch-stop:active) { opacity: 1 !important; }
+.touch[data-hud='mini'] #touch-field span { opacity: 0.16; }
+.touch[data-hud='mini'] :is(#touch-field[data-turn='-1'] span:first-child, #touch-field[data-turn='1'] span:last-child) { opacity: 0.8; }
+.touch #way { top: 8px; padding: 4px 4px 5px 12px; gap: 10px; max-width: min(340px, calc(100vw - 300px)); }
+.touch #way svg { width: 34px; height: 34px; }
+.touch #way strong { font-size: 20px; }
+.touch #way span { font-size: 14px; }
+.touch #way small { font-size: 12px; }
+@media (orientation: portrait) and (width <= 700px) {
+  .touch[data-hud='mini'] aside { top: 8px; right: 64px; }
+  .touch #way { top: 62px; max-width: calc(100vw - 16px); }
+  .touch:not([data-hud='mini']) #way { top: 176px; }
+  .touch #way:not([hidden]) ~ #toast { top: 126px; }
+}
+@media (width <= 700px) {
+  #map-search { top: 64px; }
+  #map-goal { bottom: 112px; width: calc(100% - 24px); justify-content: space-between; }
+}
+@media (height <= 520px) {
+  #map-head button { padding: 0 9px; font-size: 13px; min-width: 40px; }
+  #map-search { width: min(270px, 38vw); }
+  #map-found { max-height: 58vh; overflow-y: auto; }
+}
+#school[data-hint='1'] #school-text { display: block; margin: 0 0 8px; text-align: center; color: #ffd23c; }
+.schooling #way { display: none; }
+@media (width <= 1450px) {
+  :root:not(.touch)[data-hud='race'] header { display: none; }
+  :root:not(.touch)[data-hud='race'] #city-map { top: var(--edge); }
+  :root:not(.touch)[data-hud='race'] #stage { top: var(--edge); }
+  :root:not(.touch)[data-hud='race'] #city-map.mountain { top: calc(var(--edge) + 84px); }
+  :root:not(.touch):not([data-hud='mini']) nav kbd { display: none; }
+}
+
+:root:not(.touch, [data-hud='mini']) #way { top: calc(var(--edge) + 58px); }
+:root:not(.touch, [data-hud='mini']) #way:not([hidden]) ~ #toast { top: calc(var(--edge) + 142px); }
+:root:not(.touch) #way:not([hidden]) ~ #coach { top: calc(var(--edge) + 142px); }
+.touch #way:not([hidden]) ~ #coach { top: 76px; }
+/* The sources stay readable at the start and are always shown on the map. */
+[data-hud='mini'] #attribution { animation: fade-away 1s 8s forwards; }
+@keyframes fade-away { to { opacity: 0; } }
+.touch.schooling[data-hud='mini'] aside { left: 14px; right: auto; }
+@media (orientation: portrait) and (width <= 700px) {
+  .touch.schooling[data-hud='mini'] aside { left: auto; right: 14px; top: auto; bottom: 190px; }
+}

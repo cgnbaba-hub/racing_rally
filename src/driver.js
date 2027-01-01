@@ -1,12 +1,13 @@
 import { Vector3 } from 'three/webgpu';
-import { Coach, RacingLine } from './racingLine.js';
+import { Coach, PACES, RacingLine } from './racingLine.js';
+import { Navigator } from './navigator.js';
 import { CityLine, SPACING, StageLine, gripAt, paceNotes } from './roadLine.js';
 import { clamp } from './tyre.js';
 
 export const SCHEMES = {
   line: {
     name: 'Erkunden',
-    keys: 'Das Auto folgt der Strasse, du gibst nur Gas. ← → verschieben deine Linie, in Schlieren biegst du damit ab.',
+    keys: 'Das Auto folgt der Strasse, du gibst nur Gas. ← → verschieben deine Linie, in der Stadt biegst du damit ab.',
     touch: 'Tippe links oder rechts, um deine Linie zu verschieben. Gas geht von selbst, beide Seiten zusammen bremsen.',
   },
   aim: {
@@ -29,9 +30,17 @@ const STORAGE = 'rally.steering';
 const PREVIEW_POINTS = 26;
 const RAD = Math.PI / 180;
 // How far the exploring car moves towards the ideal line.
-const IDEAL_SHARE = 0.7;
+const SHARE = { stage: 0.7, city: 0.3 };
+// The assisted car explores the city with at most 110 km/h.
+const CITY_SPEED = 110 / 3.6;
 
-export const PREVIEWS = { ideal: 'Ideallinie mit Tipps', path: 'Nur meine Spur', off: 'Aus' };
+export const HUDS = {
+  mini: { name: 'Minimal', text: 'Nur Strasse, Linie und Tempo.' },
+  race: { name: 'Rennen', text: 'Mit Drehzahl, Karte und Etappe.' },
+  full: { name: 'Alles', text: 'Mit Tipps, Fahrhilfen und Tasten.' },
+};
+
+export const PREVIEWS = { ideal: 'Ideallinie', path: 'Nur meine Spur', off: 'Aus' };
 
 export const RATINGS = {
   perfect: { text: 'Perfekt', points: 100, pace: 1.08, inside: 0.55 },
@@ -49,7 +58,7 @@ export function rate(seconds) {
 }
 
 export class Driver {
-  settings = { scheme: 'line', help: 0.8, brakes: true, preview: 'ideal' };
+  settings = { scheme: 'line', help: 0.8, brakes: true, preview: 'ideal', pace: 'fast', straight: true, hud: globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches ? 'mini' : 'race' };
   coach = new Coach();
   // Set by the mouse or a finger: direction (radians, right positive) and distance in metres.
   aim = { angle: 0, distance: 30 };
@@ -59,6 +68,9 @@ export class Driver {
       if (Object.hasOwn(SCHEMES, saved.scheme)) this.settings.scheme = saved.scheme;
       if (saved.help >= 0 && saved.help <= 1) this.settings.help = saved.help;
       if (typeof saved.brakes === 'boolean') this.settings.brakes = saved.brakes;
+      if (typeof saved.straight === 'boolean') this.settings.straight = saved.straight;
+      if (Object.hasOwn(HUDS, saved.hud)) this.settings.hud = saved.hud;
+      if (Object.hasOwn(PACES, saved.pace)) this.settings.pace = saved.pace;
       if (Object.hasOwn(PREVIEWS, saved.preview)) this.settings.preview = saved.preview;
       else if (saved.preview === false) this.settings.preview = 'off';
     } catch {}
@@ -83,6 +95,7 @@ export class Driver {
     const stage = vehicle?.stage;
     this.vehicle = vehicle;
     this.line = stage ? (stage.city ? new CityLine(stage) : new StageLine(stage)) : null;
+    this.navigator = stage?.city ? new Navigator(this.line) : null;
     this.notes = stage && !stage.city ? paceNotes(this.line.points) : [];
     this.ideal = null;
     this.coach.clear();
@@ -91,11 +104,11 @@ export class Driver {
 
   // The ideal line follows the route, the tyres and the surface.
   refreshIdeal(vehicle) {
-    const id = `${this.line.version ?? 0}/${vehicle.override ?? ''}`;
+    const id = `${this.line.version ?? 0}/${vehicle.override ?? ''}/${this.settings.pace}`;
     if (this.ideal && this.idealId === id) return;
     const same = this.ideal?.road === this.line.points;
     if (!same) this.ideal = new RacingLine(this.line.points, vehicle.spec.width / 2 + 1);
-    this.ideal.tune(vehicle);
+    this.ideal.tune(vehicle, PACES[this.settings.pace]);
     this.idealId = id;
   }
 
@@ -129,10 +142,15 @@ export class Driver {
     return scheme === 'line' && !this.line ? 'classic' : scheme;
   }
 
+  // City lanes are narrow and the map has small kinks, so the car stays closer to the middle there.
+  get share() {
+    return this.line?.city ? SHARE.city : SHARE.stage;
+  }
+
   // Changes whenever the drawn guide changes while the car stands.
   get stamp() {
-    const { scheme, preview } = this.settings;
-    return `${scheme}${preview}${this.aim.angle.toFixed(2)}/${this.aim.distance.toFixed(1)}/${this.lane.toFixed(1)}`;
+    const { scheme, preview, pace, hud } = this.settings;
+    return `${scheme}${preview}${pace}${hud}${this.navigator?.goal?.name ?? ''}${this.aim.angle.toFixed(2)}/${this.aim.distance.toFixed(1)}/${this.lane.toFixed(1)}`;
   }
 
   // Best times with different aids are kept apart.
@@ -169,7 +187,12 @@ export class Driver {
       return this.step(vehicle, input, dt);
     }
     const reversing = vehicle.drive.gear < 0 || vehicle.forwardSpeed < -0.5;
-    if (reversing || scheme === 'classic') return input;
+    if (this.navigator?.goal) {
+      this.navigator.ahead = ahead;
+      this.way = this.navigator.update(vehicle, near, dt);
+    } else this.way = null;
+    if (!reversing && scheme === 'classic') return this.straighten(vehicle, input, want, dt);
+    if (reversing) return input;
     if (scheme === 'aim') {
       if (Math.abs(input.steer) > 0.02) return input;
       let angle = this.towards(vehicle, this.aim.angle, this.aim.distance);
@@ -184,6 +207,13 @@ export class Driver {
     if (!near) return input;
     if (scheme === 'codriver') return this.codriver(vehicle, input, want, dt);
 
+    // The route starts the other way: stop and turn around.
+    if (this.way?.turn?.back && this.way.gap < 30 && !this.line.request) {
+      if (vehicle.speed > 1.2) return { ...input, throttle: 0, brake: 1, guide: { angle: this.follow(vehicle, 0), weight: 1 } };
+      vehicle.turnAround();
+      this.navigator.plan(vehicle, this.ahead.negate());
+      return this.step(vehicle, input, dt);
+    }
     const { help, brakes } = this.settings;
     const room = Math.max(0.3, points[near.index].width / 2 - vehicle.spec.width / 2 - 0.2);
     if (Math.abs(want) > 0.05) {
@@ -192,12 +222,36 @@ export class Driver {
       this.side = side;
       if (this.line.request && this.held > 0.18) this.line.request(side);
       const wanted = this.lane + want * dt * 5.5;
-      const base = this.ideal.points[near.index].shift * IDEAL_SHARE;
+      const base = this.ideal.points[near.index].shift * this.share;
       this.lane = clamp(wanted, near.lateral - base - 2.2, near.lateral - base + 2.2);
     } else this.side = this.held = 0;
     this.lane = clamp(this.lane, -room, room);
-    const out = { ...input, guide: { angle: this.follow(vehicle, this.lane, IDEAL_SHARE), weight: help } };
+    const out = { ...input, guide: { angle: this.follow(vehicle, this.lane, this.share), weight: help } };
     return brakes ? this.slow(vehicle, out, 0.94 + (1 - help) * 0.35, dt) : out;
+  }
+
+  // Nobody holds a key or a thumb perfectly still. Without steering input the car turns gently
+  // parallel to the road. Steering, braking, sliding and bends switch this off.
+  straighten(vehicle, input, want, dt) {
+    const { near } = this;
+    const quiet = this.settings.straight && near && Math.abs(want) < 0.06 && Math.abs(input.steer) < 0.03 &&
+      input.handbrake < 0.1 && vehicle.forwardSpeed > 4 && Math.abs(vehicle.drift) < 7 * RAD && near.gap < this.line.points[near.index].width / 2 + 0.5;
+    let weight = 0;
+    let angle = 0;
+    if (quiet) {
+      const { points } = this.line;
+      const p = points[clamp(Math.round(near.index + near.along + (vehicle.speed * 0.3) / SPACING), 0, points.length - 1)];
+      const { ahead } = this;
+      const error = Math.atan2(ahead.x * p.tz - ahead.z * p.tx, ahead.x * p.tx + ahead.z * p.tz);
+      const further = points[clamp(near.index + Math.round((vehicle.speed * 0.9) / SPACING), 0, points.length - 1)];
+      const bend = Math.max(Math.abs(p.k), Math.abs(further.k));
+      // Fades out between bends of 160 m and 70 m radius and for clearly different directions.
+      weight = clamp((1 / 70 - bend) / (1 / 70 - 1 / 160), 0, 1) * clamp((16 * RAD - Math.abs(error)) / (6 * RAD), 0, 1);
+      const rate = clamp(error * 1.9, -0.28, 0.28) + vehicle.speed * p.k;
+      angle = Math.atan((vehicle.spec.wheelbase * rate * (1 + vehicle.speed ** 2 * 0.0012)) / vehicle.speed);
+    }
+    this.calm = quiet ? Math.min(1, (this.calm ?? 0) + dt / 0.25) : 0;
+    return weight * this.calm > 0.01 ? { ...input, guide: { angle, weight: weight * this.calm * 0.85 } } : input;
   }
 
   // Steering angle that leads to a point seen from the car.
@@ -230,7 +284,7 @@ export class Driver {
   }
 
   follow(vehicle, lane, ideal = 0) {
-    const reach = this.line.request ? clamp(3 + vehicle.speed * 0.34, 4, 16) : clamp(3.5 + vehicle.speed * 0.42, 5, 22);
+    const reach = this.line.request ? clamp(3 + vehicle.speed * 0.34, 4, 16) : clamp(3.5 + vehicle.speed * 0.42, 5, this.line.city ? 32 : 22);
     const target = this.at(reach, lane, ideal);
     const dx = target.x - vehicle.position.x;
     const dz = target.z - vehicle.position.z;
@@ -256,6 +310,9 @@ export class Driver {
       // A dead end.
       if (this.line.closed) limit = Math.min(limit, 7 * Math.max(0, (points.length - 5 - index - along) * SPACING));
       this.limit = Math.sqrt(limit);
+      // Slower on wet roads, above all with rear-wheel drive.
+      if (this.line.city)
+        this.limit = Math.min(this.limit, CITY_SPEED * clamp(gripAt(vehicle, points[index]) / 9, 0.5, 1) * (vehicle.spec.drive === 'AWD' ? 1 : vehicle.season === 'winter' ? 0.85 : 1));
     }
     const over = vehicle.speed - this.limit;
     // Tyres that corner hard have little grip left for the engine. Rear-wheel drive feels it most.
@@ -336,14 +393,15 @@ export class Driver {
     const list = [];
     const speed = vehicle.speed;
     for (let i = Math.ceil(from + 1); i < Math.min(ideal.points.length - 1, from + PREVIEW_POINTS); i++)
-      list.push({ ...ideal.points[i], load: 0.55 + ((speed - ideal.limit[i] * 0.92) / (ideal.limit[i] * 0.14)) * 0.5 });
+      list.push({ ...ideal.points[i], load: ideal.load(i, speed) });
     return list;
   }
 
-  // Signs on the road: where to brake, turn in and touch the inside.
+  // Signs on the road: where to brake, turn in and touch the inside. Without tips only the inside is marked.
   marks(vehicle) {
     if (!this.coaching || !this.near || vehicle.finished) return [];
-    return lineMarks(this.ideal, this.near.index + this.near.along, vehicle.speed);
+    const marks = lineMarks(this.ideal, this.near.index + this.near.along, vehicle.speed);
+    return this.settings.hud === 'full' ? marks : marks.filter(({ apex }) => apex);
   }
 
   // Points of the drawn lane with the share of the grip they need, 1 = at the limit.
@@ -356,12 +414,12 @@ export class Driver {
     const sliding = speed > 4 ? Math.max(0, Math.abs(vehicle.drift) - 6 * RAD) / (12 * RAD) : 0;
     if (scheme !== 'classic' && scheme !== 'aim') {
       if (!this.near) return list;
-      const base = this.lane + (scheme === 'line' && this.ideal ? this.ideal.points[this.near.index].shift * IDEAL_SHARE : 0);
+      const base = this.lane + (scheme === 'line' && this.ideal ? this.ideal.points[this.near.index].shift * this.share : 0);
       const shift = clamp(this.near.lateral - base, -2, 2);
       for (let i = 0; i < PREVIEW_POINTS; i++) {
         const gap = 4 + i * 2.4;
         if ((this.near.index + this.near.along) * SPACING + gap > (this.line.points.length - 1.1) * SPACING) break;
-        const p = this.at(gap, this.lane + shift * Math.exp(-gap / 9), scheme === 'line' ? IDEAL_SHARE : 0);
+        const p = this.at(gap, this.lane + shift * Math.exp(-gap / 9), scheme === 'line' ? this.share : 0);
         const grip = gripAt(vehicle, p.point);
         const left = Math.max(0, speed * speed - grip * gap);
         list.push({ x: p.x, y: p.y, z: p.z, load: Math.max((left * Math.abs(p.k)) / grip, sliding) });

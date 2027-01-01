@@ -17,6 +17,7 @@ Der frühere TypeScript-Stand ist wieder verfügbar. Die aktive Version bleibt d
 - **Sommer:** Asphalt und Schotter, andere Reifen, eigene Landschaft, Staub.
 - **Fahrzeuge:** GR Yaris Rally1, Audi S1 E2, Delta S4, Impreza WRC '97 und Stratos kommen hinzu.
 - **Fahrgefühl:** ESP und Traktionskontrolle lassen Drifts zu, Lenkhilfe, schnellerer Start.
+- **Absicherung:** Ein Fehler in einem einzelnen Bild hält das Spiel nicht mehr an. Fällt die Grafik aus, startet sie an derselben Stelle neu, nach dem zweiten Mal mit WebGL2. Auslöser für den gemeldeten Hänger in der Fahrschule war hier nicht nachstellbar. Geprüft wurden erzwungener Kontextverlust und erzwungene Fehler.
 - **Klang:** berechneter Motorklang je Fahrzeug mit Turbo, Fehlzündungen und Getriebe.
 
 ## Nicht am echten Gerät geprüft
@@ -40,6 +41,12 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 - Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke und höchstens 40 Meshes pro Fahrzeug ohne browserabhängige Texturen. Das ist kein Bildratentest.
 - Bergstrecke und Übungsplatz haben detailliertere Oberflächen. Auf der Etappe kommen differenzierte Böschungen, Felsen und Dächer hinzu.
 - Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start auf der Zürcherstrasse. Brücken und Unterführungen sind vereinfacht.
+
+## Zürich und Navigation
+
+- Fahrt vom Kesslerplatz zum Hauptbahnhof und zum Bürkliplatz bei voller Lenkhilfe ohne Berührung: Yaris Rally2 in beiden Jahreszeiten, Huayra im Winter. Delta S4 (Sommer) und GT3 RS (Winter) streifen je einmal eine Wand, kommen aber an. Beim Erkunden fährt das Auto in der Stadt höchstens 110 km/h.
+- Neue Zellen kosten in Chromium mit Software-Grafik höchstens 18 ms pro Bild. Echte Handys und WebGPU sind nicht gemessen.
+- Auf einer geraden Strasse verliess das Auto bei 4° Abweichung ohne Lenken nach rund 4 s die Fahrbahn. Mit der Geradeaus-Hilfe bleibt es darauf.
 
 ## Artifact
 

@@ -93,6 +93,7 @@ export class School {
   result = null;
   keyboard = new Keyboard();
   coach = new Coach();
+  rehearsed = new Map();
 
   constructor() {
     try {
@@ -126,7 +127,7 @@ export class School {
     this.line = this.build(vehicle);
     this.ghosts = [];
     this.track = [];
-    if (this.drifting) this.rehearse(vehicle);
+    if (this.drifting) this.recall(vehicle);
     this.ready('intro');
   }
 
@@ -151,10 +152,22 @@ export class School {
     return new RacingLine(bend(points), vehicle.spec.width / 2 + 1).tune(vehicle);
   }
 
+  // The rehearsal costs a moment, so it runs once per car and surface.
+  recall(vehicle) {
+    const id = [this.lesson.side, vehicle.id, vehicle.season, vehicle.override, JSON.stringify(vehicle.assists)].join('/');
+    const known = this.rehearsed.get(id);
+    if (known) Object.assign(this, known);
+    else {
+      this.rehearse(vehicle);
+      this.rehearsed.set(id, { track: this.track, ghosts: this.ghosts });
+    }
+  }
+
   // The instructor drives once out of sight to find the path and the places to act.
   rehearse(vehicle) {
     const city = Object.create(vehicle.stage);
     city.collide = (world) => world.createCollider(RAPIER.ColliderDesc.cuboid(1050, 1, 850).setTranslation(0, -1, 0));
+    city.walls = () => {};
     const car = new Vehicle(city, 0, vehicle.id, vehicle.season);
     Object.assign(car.assists, vehicle.assists);
     car.override = vehicle.override;
@@ -196,7 +209,8 @@ export class School {
   ready(mode) {
     this.mode = mode;
     this.idle = false;
-    this.time = 0;
+    this.hint = '';
+    this.time = this.still = 0;
     this.keys = KEYS;
     this.place(this.vehicle);
     this.resets = this.vehicle.resets;
@@ -211,7 +225,7 @@ export class School {
 
   // Share of real time. The drift itself runs in slow motion while learning.
   get pace() {
-    if (!this.active || !this.slow || !this.drifting || (this.mode !== 'demo' && this.mode !== 'drive')) return 1;
+    if (!this.active || !this.slow || !this.drifting || (this.mode !== 'demo' && this.mode !== 'drive') || this.vehicle.speed < 3) return 1;
     const at = this.corner.read(this.vehicle);
     return at.before < DRIFT.start + 9 && at.after < 22 ? 0.45 : 1;
   }
@@ -238,6 +252,10 @@ export class School {
     this.keys = this.teacher.next(vehicle, dt, this.mode === 'demo' ? this.keyboard.steer : vehicle.steering / 0.3);
     const out = this.mode === 'demo' ? this.keyboard.input(this.keys, dt) : input;
     this.time += vehicle.parked ? 0 : dt;
+    this.still = vehicle.speed < 0.6 ? this.still + dt : 0;
+    this.hint = this.mode !== 'drive' || this.still < 0.8 ? ''
+      : out.handbrake > 0.3 && out.throttle > 0.3 ? 'Handbremse loslassen, dann fährt das Auto los.'
+        : this.still > 2 ? 'Gib Gas, um loszufahren.' : '';
     this.watch(vehicle, out, dt);
     return out;
   }
@@ -259,7 +277,9 @@ export class School {
       seen.spun ||= at.left < -75 || at.drift > 88;
     }
     const stopped = this.time > 2 && at.speed < 1.5;
-    let done = this.time > TIME_LIMIT || seen.hit || seen.spun;
+    // Whoever stops on the way gets the result at once instead of waiting for the time limit.
+    seen.stalled = seen.top > 12 && this.still > 1.6;
+    let done = this.time > TIME_LIMIT || seen.hit || seen.spun || seen.stalled;
     if (lesson.id === 'brake') done ||= (seen.top > 20 && stopped) || at.before < 8;
     else if (lesson.id === 'throw') done ||= (seen.throwSpeed !== null && (at.after > 14 || stopped)) || at.before < -20 || at.after > 30;
     else done ||= at.after > 40 || at.before < -32 || (at.before < 30 && stopped);
@@ -293,10 +313,12 @@ export class School {
     }
     if (lesson.id === 'bend') {
       const { review } = this.coach;
+      if (seen.stalled && at.after < 30) return { stars: 0, text: 'Du bist stehen geblieben. Fahr in einem Zug durch die Kurve.' };
       if (at.after < 30 || Math.abs(at.exitLateral) > 8) return { stars: 0, text: 'Du bist von der Strasse abgekommen. Vor dem Einlenken fertig bremsen.' };
       if (!review) return { stars: 0, text: 'Folge der Linie durch die Kurve nach rechts.' };
       return seen.off > 0.25 ? { stars: Math.min(1, review.stars), text: `Neben der Strasse. ${review.text}` } : review;
     }
+    if (seen.stalled && seen.throwSpeed === null) return { stars: 0, text: 'Du bist vorher stehen geblieben. Bleib auf dem Gas bis zum roten Schild.' };
     const { throwSpeed: speed, throwAt, drift, driftTime } = seen;
     if (seen.spun) return { stars: 0, text: 'Gedreht! Lass die Handbremse früher los und lenk sofort dagegen.' };
     if (speed === null) return { stars: 0, text: 'Ohne Handbremse kommt das Heck nicht. Zieh sie beim roten Schild.' };
@@ -324,7 +346,7 @@ export class School {
     if (this.drifting) return this.track;
     if (this.lesson.id === 'bend') {
       const from = Math.max(0, this.near.index + 1);
-      return this.line.points.slice(from, from + 42).map((p, i) => ({ ...p, load: this.load(vehicle.speed, this.line.limit[from + i]) }));
+      return this.line.points.slice(from, from + 42).map((p, i) => ({ ...p, load: this.line.load(from + i, vehicle.speed) }));
     }
     const list = [];
     const { before } = this.corner.read(vehicle);
@@ -334,7 +356,7 @@ export class School {
   }
 
   load(speed, limit) {
-    return 0.55 + ((speed - limit * 0.92) / (limit * 0.14 + 0.01)) * 0.5;
+    return 0.6 + ((speed - limit) / (limit * 0.08 + 0.4)) * 0.4;
   }
 
   marks(vehicle) {

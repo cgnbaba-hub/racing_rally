@@ -1,9 +1,9 @@
 """Cuts SWISSIMAGE aerial pictures (© swisstopo) into small tiles for the maps of the game.
 
-Usage: python3 tools/satellite.py [schlieren|frutt] [jobs]
+Usage: python3 tools/satellite.py [schlieren|frutt|zuerich] [jobs]
 Writes public/map/<area>/<level>-<column>-<row>.webp and public/map/<area>.json.
 """
-import io, json, sys, time, urllib.parse, urllib.request
+import io, json, shutil, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from math import ceil, cos, hypot, radians
 from pathlib import Path
@@ -14,17 +14,29 @@ SERVICE = 'https://wms.geo.admin.ch/?'
 SIZE = 512
 
 
-def schlieren():
-    data = json.loads((ROOT / 'stage/schlieren.json').read_text())
-    (lon, lat), (w, d) = data['origin'], data['bounds']
-
+def degrees(lon, lat):
+    # The game works with metres around one point, so the cut runs along degrees.
     def box(x0, z0, x1, z1):
-        # The game works with metres around one point, so the cut runs along degrees.
         east = lambda x: lon + x / (111320 * cos(radians(lat)))
         north = lambda z: lat - z / 111170
         return 'EPSG:4326', (north(z1), east(x0), north(z0), east(x1))
 
-    return dict(area=(-w, -d, w, d), box=box, levels=(3, 0.6), near=lambda *_: True)
+    return box
+
+
+def schlieren():
+    data = json.loads((ROOT / 'stage/schlieren.json').read_text())
+    w, d = data['bounds']
+    return dict(area=(-w, -d, w, d), box=degrees(*data['origin']), levels=(3, 0.6), near=lambda *_: True)
+
+
+def zuerich():
+    data = json.loads((ROOT / 'stage/zuerich.json').read_text())
+    # The sharpest level only covers Schlieren. Both maps start in the same corner, so its tiles are copied.
+    old = json.loads((ROOT / 'map/schlieren.json').read_text())
+    copies = {f'2-{tile}': ROOT / f'map/schlieren/1-{tile}.webp' for tile in old['levels'][1]['tiles']}
+    return dict(area=tuple(data['area']), box=degrees(*data['origin']), levels=(6, 1.25, 0.6),
+                near=lambda *_: True, only={2: old['levels'][1]['tiles']}, copies=copies, quality={1: 60})
 
 
 def frutt():
@@ -39,7 +51,7 @@ def frutt():
     return dict(area=(-2100, -300, 2800, 15300), box=box, levels=(8, 1.25), near=near)
 
 
-def fetch(box, file):
+def fetch(box, file, quality=68):
     crs, values = box
     query = dict(SERVICE='WMS', VERSION='1.3.0', REQUEST='GetMap', LAYERS='ch.swisstopo.swissimage', STYLES='',
                  CRS=crs, BBOX=','.join(f'{v:.8f}' for v in values), WIDTH=SIZE, HEIGHT=SIZE, FORMAT='image/jpeg')
@@ -53,11 +65,11 @@ def fetch(box, file):
                 raise
             time.sleep(2 ** attempt)
     file.parent.mkdir(parents=True, exist_ok=True)
-    picture.save(file, 'WEBP', quality=68, method=5)
+    picture.save(file, 'WEBP', quality=quality, method=5)
 
 
 def build(name, jobs):
-    plan = dict(schlieren=schlieren, frutt=frutt)[name]()
+    plan = dict(schlieren=schlieren, frutt=frutt, zuerich=zuerich)[name]()
     x0, z0, x1, z1 = plan['area']
     levels, work = [], []
     for index, scale in enumerate(plan['levels']):
@@ -67,12 +79,17 @@ def build(name, jobs):
             for column in range(ceil((x1 - x0) / step)):
                 left, top = x0 + column * step, z0 + row * step
                 area = left, top, left + step, top + step
-                if index and not plan['near'](*area):
+                only = plan.get('only', {}).get(index)
+                if (index and not plan['near'](*area)) or (only is not None and f'{column}-{row}' not in only):
                     continue
                 tiles.append(f'{column}-{row}')
                 file = ROOT / f'map/{name}/{index}-{column}-{row}.webp'
-                if not file.exists():
-                    work.append((plan['box'](*area), file))
+                copy = plan.get('copies', {}).get(f'{index}-{column}-{row}')
+                if copy and not file.exists():
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(copy, file)
+                elif not file.exists():
+                    work.append((plan['box'](*area), file, plan.get('quality', {}).get(index, 68)))
         levels.append(dict(scale=scale, tiles=tiles))
     print(name, [len(level['tiles']) for level in levels], 'missing', len(work), flush=True)
     with ThreadPoolExecutor(jobs) as pool:

@@ -68,6 +68,26 @@ for (const season of ['summer', 'winter'])
     });
   });
 
+test('whoever stops in a lesson gets an answer soon', () => {
+  const car = new Vehicle(new City(schlieren, 'summer'), 0, 'yaris', 'summer');
+  for (const index of LESSONS.keys()) {
+    const school = new School();
+    school.start(car, index);
+    school.ready('drive');
+    let time = 0;
+    for (; time < 12 && school.mode === 'drive'; time += STEP)
+      car.step(school.step(car, { steer: 0, throttle: Number(time < 2.2), brake: Number(time >= 2.2), handbrake: 0 }, STEP));
+    assert.equal(school.mode, 'result', LESSONS[index].id);
+  }
+  // Gas against the handbrake looks like a frozen game, so the reason is shown.
+  const school = new School();
+  school.start(car, 2);
+  school.ready('drive');
+  for (let time = 0; time < 1.5; time += STEP) car.step(school.step(car, { steer: 0, throttle: 1, brake: 0, handbrake: 1 }, STEP));
+  assert.match(school.hint, /Handbremse loslassen/);
+  assert.equal(school.pace, 1);
+});
+
 test('positions match the real world', () => {
   // Checked against the published LV95 example of swisstopo: 2 700 000 / 1 100 000.
   const { lat, lon } = geographic({ data: { origin: [2664000, 1195000] } }, 36000, 95000);
@@ -77,7 +97,7 @@ test('positions match the real world', () => {
 });
 
 test('every map tile exists', () => {
-  for (const area of ['schlieren', 'frutt'])
+  for (const area of ['schlieren', 'zuerich', 'frutt'])
     read(`map/${area}.json`).levels.forEach(({ tiles }, level) => {
       assert.ok(tiles.length);
       for (const id of tiles) assert.ok(readFileSync(new URL(`../public/map/${area}/${level}-${id}.webp`, import.meta.url)).length > 500);

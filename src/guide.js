@@ -53,8 +53,19 @@ export function createGuide(scene) {
   const gate = new Mesh(new PlaneGeometry(1, 0.9).rotateX(-Math.PI / 2), overlay(0.85));
   const posts = new InstancedMesh(new BoxGeometry(0.12, 1.3, 0.12), overlay(0.9), 2);
   posts.frustumCulled = false;
+  // One lasting material per text. Exchanging textures while driving stalls some graphics drivers.
+  const papers = new Map();
+  const paper = (text, color) => {
+    const id = `${text}/${color}`;
+    if (!papers.has(id)) {
+      const material = overlay(0.95);
+      material.map = new CanvasTexture(sign(text, color));
+      papers.set(id, material);
+    }
+    return papers.get(id);
+  };
   const marks = Array.from({ length: 6 }, () => {
-    const mark = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), overlay(0.95));
+    const mark = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), paper('GAS', 0x12c96f));
     mark.visible = false;
     return mark;
   });
@@ -106,13 +117,7 @@ export function createGuide(scene) {
       const entry = list.filter(({ text }) => text)[i];
       mark.visible = !!entry;
       if (!entry) return;
-      const id = `${entry.text}/${entry.color}`;
-      if (mark.userData.id !== id) {
-        mark.userData.id = id;
-        mark.material.map?.dispose();
-        mark.material.map = new CanvasTexture(sign(entry.text, entry.color));
-        mark.material.needsUpdate = true;
-      }
+      mark.material = paper(entry.text, entry.color);
       const y = (entry.y ?? 0) + 0.08;
       from.set(entry.x, y, entry.z);
       to.set(entry.x + entry.tx, y, entry.z + entry.tz);

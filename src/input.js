@@ -3,17 +3,17 @@ import { clamp } from './tyre.js';
 
 export const ACTIONS = [
   'left', 'right', 'throttle', 'brake', 'handbrake', 'camera', 'reset', 'telemetry', 'pause', 'reverse', 'scheme',
-  'blinkLeft', 'blinkRight', 'map',
+  'blinkLeft', 'blinkRight', 'map', 'hud',
 ];
 export const PAD_ACTIONS = ACTIONS.slice(2);
 const STORAGE_KEY = 'racing-rally.input.v2';
 const OLD_STORAGE_KEY = 'racing-rally.input.v1';
 const DEFAULT_KEYS = {
   left: 'KeyA', right: 'KeyD', throttle: 'KeyW', brake: 'KeyS', handbrake: 'Space',
-  camera: 'KeyC', reset: 'KeyR', telemetry: 'KeyT', pause: 'Escape', reverse: 'KeyX', scheme: 'KeyV', blinkLeft: 'KeyQ', blinkRight: 'KeyE', map: 'KeyM',
+  camera: 'KeyC', reset: 'KeyR', telemetry: 'KeyT', pause: 'Escape', reverse: 'KeyX', scheme: 'KeyV', blinkLeft: 'KeyQ', blinkRight: 'KeyE', map: 'KeyM', hud: 'KeyH',
 };
 const DEFAULT_BUTTONS = {
-  throttle: 7, brake: 6, handbrake: 0, camera: 1, reset: 2, telemetry: 3, pause: 9, reverse: 4, scheme: 5, blinkLeft: 10, blinkRight: 11, map: 8,
+  throttle: 7, brake: 6, handbrake: 0, camera: 1, reset: 2, telemetry: 3, pause: 9, reverse: 4, scheme: 5, blinkLeft: 10, blinkRight: 11, map: 8, hud: 12,
 };
 const FIXED_KEYS = { left: ['ArrowLeft'], right: ['ArrowRight'], throttle: ['ArrowUp'], brake: ['ArrowDown'] };
 const DEFAULT_DEADZONE = 0.1;
@@ -48,8 +48,14 @@ function dpadSteer(pad) {
 // Kurz tippen lenkt wenig, halten lenkt immer mehr. Zurück zur Mitte geht es schneller.
 export function softTurn(now, turn, dt) {
   const grows = turn && now * turn >= 0 && Math.abs(turn) > Math.abs(now);
-  const rate = !grows ? 10 : Math.abs(now) < 0.3 ? 5 : 1.6;
+  const rate = !grows ? 10 : Math.abs(now) < 0.25 ? 2.8 : 2;
   return now + clamp(turn - now, -rate * dt, rate * dt);
+}
+
+// Small movements of a stick or slider steer much less, so the car keeps straight easily.
+export function calmCentre(value) {
+  const size = clamp((Math.abs(value) - 0.04) / 0.96, 0, 1);
+  return Math.sign(value) * (0.45 * size + 0.55 * size ** 3);
 }
 
 export class Input {
@@ -187,7 +193,7 @@ export class Input {
     const digitalBrake = this.keyHeld('brake') || this.switchPro || this.touch.brake > 0;
     this.gas = digitalGas ? Math.min(state.throttle, this.gas + dt / 0.19) : state.throttle;
     this.brakePressure = digitalBrake ? Math.min(state.brake, this.brakePressure + dt / 0.095) : state.brake;
-    const steer = clamp(state.stick + this.softTurn(state.turn, dt), -1, 1);
+    const steer = clamp(calmCentre(state.stick) + this.softTurn(state.turn, dt), -1, 1);
     return { ...state, want: state.steer, steer, throttle: this.gas, brake: this.brakePressure };
   }
 

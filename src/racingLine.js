@@ -2,8 +2,11 @@ import { SPACING, gripAt } from './roadLine.js';
 import { clamp } from './tyre.js';
 
 // Share of the grip that the line asks for in bends and under braking.
-const CORNERING = 0.74;
-const BRAKING = 0.62;
+export const PACES = {
+  calm: { name: 'Ruhig', corner: 0.7, brake: 0.6, late: 0.06 },
+  fast: { name: 'Schnell', corner: 0.8, brake: 0.8, late: 0.14 },
+  race: { name: 'Am Limit', corner: 0.88, brake: 0.95, late: 0.2 },
+};
 
 // Finds the smoothest path between the edges of the road: outside, inside, outside.
 // Points need x, z and the side direction (−tz, tx). Returns metres right of the centre.
@@ -11,7 +14,7 @@ export function smoothest(points, margin) {
   const n = points.length;
   const shift = new Float64Array(n);
   if (n < 5) return shift;
-  const room = points.map(({ width }) => Math.max(0, width / 2 - margin));
+  const room = points.map(({ width, room: wide = width }) => Math.max(0, wide / 2 - margin));
   // Coarse steps first: long bends need points far apart to settle quickly.
   for (const step of [8, 4, 2, 1]) {
     const picks = [];
@@ -65,16 +68,20 @@ export class RacingLine {
   }
 
   // Highest sensible speed in m/s at every point, including the way needed for braking.
-  tune(vehicle) {
+  tune(vehicle, pace = PACES.calm) {
     const { points } = this;
     const limit = (this.limit = new Float64Array(points.length));
     this.grip = new Float64Array(points.length);
-    let next = Infinity;
-    for (let i = points.length - 1; i >= 0; i--) {
-      const grip = (this.grip[i] = gripAt(vehicle, points[i]));
-      const bend = Math.sqrt((CORNERING * grip) / Math.max(0.0008, Math.abs(points[i].k)));
-      limit[i] = Math.min(bend, Math.sqrt(next * next + 2 * BRAKING * grip * SPACING));
-      next = limit[i];
+    // Above `late` even hard braking no longer saves the bend. Only then does the line turn red.
+    const late = (this.late = new Float64Array(points.length));
+    for (let i = points.length - 1; i >= 0; i--) this.grip[i] = gripAt(vehicle, points[i]);
+    for (const [list, corner, brake] of [[limit, pace.corner, pace.brake], [late, pace.corner + pace.late, Math.min(1, pace.brake + pace.late)]]) {
+      let next = Infinity;
+      for (let i = points.length - 1; i >= 0; i--) {
+        const grip = this.grip[i];
+        const bend = Math.sqrt((corner * grip) / Math.max(0.0008, Math.abs(points[i].k)));
+        next = list[i] = Math.min(bend, Math.sqrt(next * next + 2 * brake * grip * SPACING));
+      }
     }
     this.corners = this.findCorners();
     return this;
@@ -106,9 +113,16 @@ export class RacingLine {
     return corners;
   }
 
-  // Where a car with this speed has to start braking, as a fractional index.
+  // Colour value of the line: below 0.55 green, 0.9 yellow, above 1.05 red.
+  load(i, speed) {
+    const { [i]: limit } = this.limit;
+    const span = this.late[i] + 0.4 - limit;
+    return 0.6 + ((speed - limit) / span) * 0.4;
+  }
+
+  // Where a car with this speed has to start braking at the latest, as a fractional index.
   brakePoint(from, speed) {
-    const { limit } = this;
+    const { late: limit } = this;
     for (let i = Math.max(1, Math.floor(from)); i < limit.length; i++)
       if (limit[i] < speed) {
         const before = limit[i - 1];
@@ -143,18 +157,17 @@ export class Coach {
   // place is a fractional index on the line, lateral metres right of the road centre.
   step(line, place, lateral, vehicle, dt) {
     this.age += dt;
-    const { limit, points, corners } = line;
+    const { late, points, corners } = line;
     const speed = vehicle.speed;
     const i = clamp(Math.floor(place), 0, points.length - 1);
-    const soon = clamp(Math.round(place + (speed * 0.25) / SPACING), 0, points.length - 1);
+    const soon = clamp(Math.round(place + (speed * 0.12) / SPACING), 0, points.length - 1);
     const corner = corners.find((each) => each.exit > place);
     this.next = corner ?? null;
     const gap = corner ? (corner.turnIn - place) * SPACING : Infinity;
-    const allowed = limit[soon];
     this.target = corner && gap < 130 ? corner.speed : null;
     this.advice =
-      speed > allowed + 1.6 ? 'brake'
-        : speed > allowed + 0.4 ? 'lift'
+      speed > late[soon] + 0.4 ? 'brake'
+        : this.advice === 'brake' && speed > line.limit[soon] + 0.5 ? 'brake'
           : corner && gap < speed * 0.45 && gap > -4 ? 'turn'
             : corner && place > corner.turnIn && place < corner.apex - 0.5 ? 'apex'
               : 'gas';
@@ -165,7 +178,7 @@ export class Coach {
       if (!this.corner || this.corner.apex !== key) {
         // Corners entered half way, for example after a reset, are not rated.
         this.corner = place < corner.apex
-          ? { apex: key, side: corner.side, target: corner.speed, allowed: limit[corner.turnIn], entry: speed, slowest: speed, closest: Infinity, hit: false, slid: 0 }
+          ? { apex: key, side: corner.side, target: corner.speed, allowed: late[corner.turnIn], entry: speed, slowest: speed, closest: Infinity, hit: false, slid: 0 }
           : null;
       }
       const rated = this.corner;
@@ -192,7 +205,7 @@ export class Coach {
 const kmh = (speed) => Math.round(speed * 3.6);
 
 export function review({ target, allowed, entry, slowest, closest, hit }) {
-  const over = entry - allowed * 1.1;
+  const over = entry - allowed * 1.08;
   const under = target * 0.78 - slowest;
   const miss = Number.isFinite(closest) ? closest : 0;
   if (hit) return { stars: 0, text: over > 0 ? `Zu schnell: ${kmh(entry)} statt ${kmh(allowed)} km/h. Früher bremsen.` : 'Angestossen. Ruhiger lenken und der Linie folgen.' };

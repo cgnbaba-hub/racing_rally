@@ -50,6 +50,10 @@ Motorklang, Reifen, Wind und Aufprall werden im Browser berechnet (`src/audio/`)
 
 © OpenStreetMap contributors, [Kartenausschnitt Schlieren](https://api.openstreetmap.org/api/0.6/map?bbox=8.433,47.388,8.462,47.404), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die [abgeleitete Datenbank](public/stage/schlieren.json) steht unter derselben Lizenz und enthält die Quelladresse und die SHA-256-Prüfsumme des OSM-Exports. Strassen, Gebäudeumrisse, Baumstandorte, Übergänge und Gleise sind vereinfacht. Die Szene ist eben. Fahrbahnbreiten und Gebäudehöhen sind bei fehlenden Angaben geschätzt. Befahrbarkeit und Verkehrsregeln sind fiktiv.
 
+## Schlieren bis Zürich
+
+© OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), geladen über api.openstreetmap.org (rund 8,433 bis 8,553° Ost und 47,360 bis 47,404° Nord). Die [abgeleitete Datenbank](public/stage/zuerich.json) steht unter derselben Lizenz und entsteht mit `tools/zuerich.py`. Luftbilder in `public/map/zuerich`: © swisstopo (SWISSIMAGE).
+
 ## Details der Bergstrecke und des Übungsplatzes
 
 Die Fahrbahnmuster, Felsen, Böschungen und Dachformen entstehen im Spiel aus eigenen Zeichenfunktionen und Geometrien. Die Positionen und Grössen der Details sind gestalterische Annahmen. Die Beläge sind keine Messung des aktuellen Strassenzustands.

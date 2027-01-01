@@ -38,3 +38,16 @@ npm run build
 ## Stadtgebiet Schlieren
 
 `python3 tools/schlieren.py` lädt bei fehlendem Cache den OSM-Ausschnitt nach `tools/raw/schlieren.osm` und erzeugt `public/stage/schlieren.json`. Der Export nutzt lokale Meterkoordinaten um 8,4475° Ost und 47,396° Nord. Die Spielfläche misst 2100 × 1700 m. Der Stadtmodus verwendet eine Ebene mit Gebäudekollisionen. Brücken und Unterführungen liegen in dieser Fassung auf derselben Höhe. Bei einem neuen Export Startpunkt und Kreuzungen erneut prüfen.
+
+## Stadtkarte Schlieren bis Zürich
+
+```sh
+python3 tools/zuerich.py
+python3 tools/satellite.py zuerich
+```
+
+`zuerich.py` erzeugt `public/stage/zuerich.json`, eine durchgehende flache Karte von Schlieren bis zum Zürcher Zentrum (8950 × 4850 m, gleiche Projektion wie Schlieren). Benötigt werden NumPy und shapely. Das Skript lädt die Ausschnitte nacheinander über die OSM-API nach `tools/raw/zuerich/` und verwendet den Cache weiter; `python3 tools/zuerich.py download` lädt nur die Ausschnitte. Für See, Flüsse und Wälder am Rand holt es einzelne Relationen vollständig nach.
+
+Koordinaten stehen in Dezimetern als flache Listen: erster Punkt absolut, danach Differenzen. Strassen verbinden sich über gleiche Koordinaten. `flags`: 1 Mittellinie, 2 Einbahn in Punktrichtung, 4 Fussgängerstrasse. Nur das grösste zusammenhängende Strassennetz bleibt erhalten. Gebäude, in die eine Strasse (1,5 m je Seite) schneiden würde, fallen weg. Brücken, Unterführungen und kurze Tunnel liegen auf einer Ebene; Tunnel über 60 m fehlen.
+
+`satellite.py zuerich` liest die Fläche aus `zuerich.json` und legt die Luftbilder in drei Stufen (6 m, 1,25 m, 0,6 m je Pixel) unter `public/map/zuerich/` ab. Die schärfste Stufe gibt es nur für Schlieren; sie wird aus `public/map/schlieren/` kopiert.

@@ -37,13 +37,20 @@ const MODELS = import.meta.glob('../assets/vehicles/*/model.glb', {
 // Aufgewirbelter Schotterstaub, nur bei trockenem Sommerwetter.
 const DUST = { color: 0xbba88b, size: 0.17, rate: 26, minSlip: 0.12, rise: 0.55 };
 
-export async function createView(e, t, n, season = 'winter', signal) {
+// `lost` is called when the browser takes the graphics device away.
+export async function createView(e, t, n, season = 'winter', signal, { lost, forceWebGL = false } = {}) {
   const summer = season === 'summer';
   let r = new WebGPURenderer({
     canvas: e,
     antialias: false,
     powerPreference: `high-performance`,
+    forceWebGL,
   });
+  let released = false;
+  r.onDeviceLost = (info) => {
+    console.warn(`Graphics device lost: ${info.api} ${info.reason ?? ''} ${info.message}`);
+    if (!released) lost?.(info);
+  };
   await r.init();
   r.shadowMap.enabled = true;
   r.shadowMap.type = 1;
@@ -305,6 +312,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
     },
     // Release the graphics context, otherwise a few restarts exhaust the browser's limit.
     dispose() {
+      released = true;
       const gl = r.backend.gl;
       r.dispose();
       gl?.getExtension('WEBGL_lose_context')?.loseContext();

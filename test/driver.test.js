@@ -39,9 +39,13 @@ test('ein kurzer Tastendruck lenkt wenig, ein langer voll', () => {
   assert.ok(press(0.05) < 0.35);
   assert.ok(press(0.15) < 0.6);
   assert.equal(press(0.8), 1);
-  // Der Stick bleibt ungefiltert.
+  // Der Stick ist um die Mitte ruhig, lenkt am Anschlag aber voll und ohne Verzögerung.
   input.turned = 0;
-  assert.equal(input.pedals({ steer: 0.7, stick: 0.7, turn: 0, throttle: 0, brake: 0 }, DT).steer, 0.7);
+  const stick = (value) => input.pedals({ steer: value, stick: value, turn: 0, throttle: 0, brake: 0 }, DT).steer;
+  assert.equal(stick(0.03), 0);
+  assert.ok(stick(0.2) < 0.1);
+  assert.equal(stick(1), 1);
+  assert.equal(stick(-1), -1);
 });
 
 test('die Fahrlinie hält das Auto nur mit Gas auf der Kehrenstrecke', () => {
