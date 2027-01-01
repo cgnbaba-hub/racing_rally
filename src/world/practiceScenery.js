@@ -11,6 +11,7 @@ export const PAD_Z = -54;
 export const PAD_RADIUS = 24;
 export const PIT_Z = -90;
 const PADS = [-PAD_OFFSET, PAD_OFFSET];
+const FLAGS = [-13.5, -32, -383, -405].flatMap(z => [-1, 1].map(side => ({x: 11 * side, z, side})));
 
 export function addPracticeScenery(scene, summer, addProps, drawTexture) {
   const box = new BoxGeometry();
@@ -98,6 +99,12 @@ export function addPracticeScenery(scene, summer, addProps, drawTexture) {
     for (let y = 1; y < 2.4; y += 0.5) put(white, x, y, gateZ + 0.56, 0.55, 0.18, 0.02);
   }
 
+  // Feather flags use the same box instances for their ballast and mast.
+  for (const { x, z } of FLAGS) {
+    put(dark, x, .086, z, .78, .17, .78);
+    put(steel, x, 2.13, z, .061, 4.26, .061);
+  }
+
   // Low trackside signs remain outside the driving corridors.
   const signs = [
     { x: 10.4, z: -20, y: 1.7, width: 3.8, title: 'SPRINT', label: '400 m', angle: 0 },
@@ -119,11 +126,11 @@ export function addPracticeScenery(scene, summer, addProps, drawTexture) {
   for (const [x, z, sx, sz] of TEST_WALLS) put(concrete, x, 0.19, z, sx * 2, 0.38, sz * 2);
   for (const x of [-140.08, 140.08]) {
     put(steel, x, 0.63, -247.5, 0.13, 0.27, 665);
-    for (let z = -577; z < 85; z += 6) put(steel, x, 0.42, z, 0.17, 0.84, 0.13);
+    for (let z = -577; z < 85; z += 7) put(steel, x, 0.42, z, 0.17, 0.84, 0.13);
   }
   for (const z of [-580.07, 85.07]) {
     put(steel, 0, 0.63, z, 280, 0.27, 0.12);
-    for (let x = -138; x < 140; x += 6) put(steel, x, 0.42, z, 0.14, 0.84, 0.16);
+    for (let x = -138; x < 140; x += 7) put(steel, x, 0.42, z, 0.14, 0.84, 0.16);
   }
   for (const [x, z] of [[16, -27], [48, -50], [-17, -83], [-12, -47], [11, -360]]) {
     put(steel, x, 3.7, z, 0.15, 7.4, 0.15);
@@ -201,6 +208,41 @@ function addPracticeMarks(scene, summer, drawTexture, gateZ) {
         context.lineTo(side * 5.8, z + 0.36);
         context.fill();
       }
+    }
+    // Printed pad IDs, dashed inner targets and launch arrows use the same decal.
+    for (const side of [-1, 1]) {
+      const x = side * PAD_OFFSET;
+      const z = PAD_Z - centerZ;
+      context.font = 'bold 8px sans-serif';
+      context.fillText(side < 0 ? '03' : '04', x, z + 2.8);
+      context.strokeStyle = summer ? '#e6d6a58c' : '#60799187';
+      context.lineWidth = .25;
+      for (let k = 0; k < 12; k++) {
+        const a = k * Math.PI / 6;
+        context.beginPath();
+        context.arc(x, z, 9, a, a + .32);
+        context.stroke();
+      }
+      const lane = side * 3.7;
+      for (const start of [-12, -29]) {
+        const y = start - centerZ;
+        context.fillRect(lane - .16, y + 1, .32, 2.7);
+        context.beginPath();
+        context.moveTo(lane, y);
+        context.lineTo(lane + 1.1, y + 1.8);
+        context.lineTo(lane, y + 1.25);
+        context.lineTo(lane - 1.1, y + 1.8);
+        context.fill();
+      }
+    }
+    context.fillStyle = 'rgba(17, 32, 55, 0.26)';
+    for (const {x, z, side} of FLAGS) {
+      if (z < centerZ - length / 2) continue;
+      context.save();
+      context.transform(1, 0, 2, 1, x, z - centerZ);
+      context.fillRect(-.06, 0, .12, 2.12);
+      context.fillRect(0, .54, side * 1.16, 1.59);
+      context.restore();
     }
     const random = groundRandom(6161);
     for (const x of PADS) {
@@ -295,13 +337,39 @@ function addPanels(scene, drawTexture, signs, gateZ) {
       } else text('0' + (3-i), x+128, y+115, 53, 96);
       panel(i === 3 ? -41.1 : -22.6 - 6*i, 1.65, PIT_Z-0.36, i === 3 ? 5.47 : 4.76, 2.69, 0, x, y, 256, 148);
     }
-    rect('#615f57', 512, 296, 512, 104);
-    for (let i = 512; i < 1024; i += 12) {
+    rect('#615f57', 512, 296, 192, 104);
+    for (let i = 512; i < 704; i += 6) {
       rect('#474940', i, 296, 3, 104);
       rect('#938c78', i+3, 296, 2, 104);
     }
     for (const side of [-1,1]) {
-      panel(-32+side*12.52, 2.13, PIT_Z-5, 8.98, 3.48, side*Math.PI/2, 512, 296, 512, 104);
+      panel(-32+side*12.52, 2.13, PIT_Z-5, 8.98, 3.48, side*Math.PI/2, 512, 296, 192, 104);
+    }
+    // Use a sideways slice of the cladding atlas for all eight flags.
+    const silk = ctx.createLinearGradient(704, 296, 704, 400);
+    for (const [offset, color] of [[0, '#851322'], [.22, '#ec4250'], [.64, '#ac172b'], [1, '#f03e43']]) {
+      silk.addColorStop(offset, color);
+    }
+    rect(silk, 704, 296, 320, 104);
+    rect('#481b24', 704, 296, 320, 7);
+    rect('#fff9ec', 887, 339, 58, 18);
+    rect('#fff9ec', 907, 318, 18, 60);
+    for (let k = 0; k < 6; k++) {
+      rect('#fff9ec', 762 + (k % 2) * 16, 303 + k * 16, 16, 16);
+    }
+    for (const { x, z, side } of FLAGS) {
+      // Rows follow the bent mast at the crown and curl in the wind.
+      const rows = [[0, 0, .06], [.14, 0, .98], [.43, 0, 1], [.78, 0, .99],
+        [.9, .08, .98], [.97, .34, .97], [1, .74, .96]];
+      for (const [j, [t, inner, outer]] of rows.entries()) {
+        const i = positions.length / 3;
+        for (const u of [inner, outer]) {
+          positions.push(x + side * 1.18 * u, .55 + 4.6 * t, z + .14 * u * Math.sin(9 * t));
+          uvs.push((706 + t * 316) / 1024, 1 - (298 + u * 100) / 512);
+        }
+        // Reverse winding for the return run without changing the sign material.
+        if (j) indices.push(i-2, i-1, i, i, i-1, i+1, i, i-1, i-2, i+1, i-1, i);
+      }
     }
     rect('#17232c', 0, 400, 1024, 112);
     rect('#c32b38', 0, 404, 152, 104);

@@ -2,6 +2,7 @@ import { roadTexture, groundRandom } from './ground.js';
 import * as T from 'three/webgpu';
 import { assetUrl } from '../assets.js';
 import { drawTexture } from './world.js';
+import { placeStops, stopFurniture, onTrack } from './cityStops.js';
 
 const CELL = 320;
 
@@ -273,33 +274,39 @@ export function cityBlocks({buildings, x: cx, z: cz}, winter, facade) {
 }
 
 // One mesh for all small boxes of a cell. Flat ones only need their top.
-const SIDES=[[1,2,6,5],[2,3,7,6],[3,0,4,7],[0,1,5,4]];
+const CORNERS=[[-1,-1],[1,-1],[1,1],[-1,1]];
+const QUAD=[[0,1,2,3]];
+const BOX=[[4,5,6,7],[1,2,6,5],[2,3,7,6],[3,0,4,7],[0,1,5,4]];
 function boxes(groups, cx, cz, material) {
   const positions=[], colors=[], index=[];
   const color=new T.Color();
   for(const [instances,shade] of groups) {
     color.setHex(shade);
+    const top=[Math.round(color.r*255),Math.round(color.g*255),Math.round(color.b*255)];
+    const base=[Math.round(color.r*146),Math.round(color.g*146),Math.round(color.b*146)];
     for(const [x,y,z,w,h,d,angle=0] of instances) {
-      const first=positions.length/3, flat=h<0.05;
+      const first=positions.length/3, flat=h<0.05, ribbon=w===0;
       const c=Math.cos(angle), s=Math.sin(angle);
-      for(const v of flat?[1]:[-1,1]) for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+      // The contact wire uses a single double-sided vertical ribbon.
+      for(const v of flat||ribbon?[1]:[-1,1]) for(const [a,b] of CORNERS) {
         const u=a*w/2, t=b*d/2;
-        positions.push(x+u*c+t*s-cx,y+v*h/2,z-u*s+t*c-cz);
-        colors.push(color.r,color.g,color.b);
+        positions.push(x+u*c+t*s-cx,y+(ribbon?a:v)*h/2,z-u*s+t*c-cz);
+        const rgb = v===1 ? top : base;
+        colors.push(rgb[0],rgb[1],rgb[2]);
       }
-      const faces=flat?[[0,1,2,3]]:[[4,5,6,7],...SIDES];
+      const faces=flat||ribbon?QUAD:BOX;
       for(const [a,b,e,f] of faces) index.push(first+a,first+e,first+b,first+a,first+f,first+e);
     }
   }
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geometry.setAttribute('color',new T.Uint8BufferAttribute(colors,3,true));
   geometry.setIndex(index);
   return new T.Mesh(geometry,material);
 }
 
-function streetFurniture({segments, tracks, x: cx, z: cz, left, top}, stage, material) {
-  const poles=[],arms=[],lines=[],zebra=[],rails=[],barriers=[],kerbs=[],grates=[];
+export function streetFurniture({segments, tracks, stops, rails: railLines, x: cx, z: cz, left, top}, stage, material) {
+  const poles=[],arms=[],wire=[],lines=[],zebra=[],rails=[],barriers=[],kerbs=[],grates=[];
   for (const {x,z,dx,dz,length,road,index} of segments) {
     const angle=Math.atan2(dx,dz);
     // Trim at crossings and junctions. Omit the whole section if another
@@ -325,6 +332,7 @@ function streetFurniture({segments, tracks, x: cx, z: cz, left, top}, stage, mat
       const offset=road.width/2+1.45;
       const px=x+dx*t/length+dz*offset/length,pz=z+dz*t/length-dx*offset/length;
       if(stage.nearest({x:px,z:pz})?.gap<0.75)continue;
+      if (stops.some(p=>(p.x-px)**2+(p.z-pz)**2<22)) continue;
       poles.push([px,3.6,pz,0.105,7.2,0.105]);
       arms.push([px-dz*0.83/length,7.17,pz+dx*0.83/length,1.86,0.12,0.33,angle]);
     }
@@ -332,6 +340,20 @@ function streetFurniture({segments, tracks, x: cx, z: cz, left, top}, stage, mat
   for (const [[x,z],[a,b]] of tracks) {
     const dx=a-x,dz=b-z,len=Math.hypot(dx,dz);
     if(len<0.05)continue;
+    const s=dx/len,c=dz/len,angle=Math.atan2(dx,dz);
+    wire.push([(x+a)/2,5.65,(z+b)/2,0,0.06,len,angle]);
+    // Keep support masts off adjacent rails and out of the traffic lanes.
+    for(let t=19;t<len;t+=48) {
+      for(const side of [-2.25,2.25]) {
+        const px=x+s*t+c*side,pz=z+c*t-s*side;
+        const gap=stage.nearest({x:px,z:pz})?.gap;
+        if(!(gap>=0.7 && gap<=6) || stops.some(p=>(p.x-px)**2+(p.z-pz)**2<22)) continue;
+        if(railLines.some(line=>onTrack(line,px,pz,s,c,1.35,1.35))) continue;
+        poles.push([px,3,pz,0.14,6,0.14]);
+        arms.push([px-c*side/2,5.73,pz+s*side/2,2.7,0.11,0.1,angle]);
+        break;
+      }
+    }
     for(const sign of [-0.6,0.6]) rails.push([(x+a)/2+dz*sign/len,0.01,(z+b)/2-dx*sign/len,0.105,0.006,len,Math.atan2(dx,dz)]);
   }
   const {area}=stage;
@@ -340,7 +362,7 @@ function streetFurniture({segments, tracks, x: cx, z: cz, left, top}, stage, mat
     if(inside(x,Math.min(z,area.bottom-1))) barriers.push([x+3,0.55,z,5.94,1.1,0.55]);
   for(const x of [area.left,area.right]) for(let z=Math.max(top,area.top);z<Math.min(top+CELL,area.bottom);z+=6)
     if(inside(Math.min(x,area.right-1),z)) barriers.push([x,0.55,z+3,0.55,1.1,5.94]);
-  return boxes([[kerbs,0xd3cfc4],[grates,0x30363b],[lines,0xfff8d9],[zebra,0xf6c641],[poles,0x444a50],[arms,0x73787e],[rails,0xb7bac1],[barriers,0xc84332]],cx,cz,material);
+  return boxes([...stopFurniture(stops,stage.season==='winter'),[wire,0x39404a],[kerbs,0xd3cfc4],[grates,0x30363b],[lines,0xfff8d9],[zebra,0xf6c641],[poles,0x444a50],[arms,0x73787e],[rails,0xb7bac1],[barriers,0xc84332]],cx,cz,material);
 }
 
 // Two crossed pictures per tree.
@@ -366,12 +388,12 @@ function grove({trees, x: cx, z: cz}, stage, material) {
 }
 
 // Sorts the city into cells once. Pictures of the ground also need their neighbours' edges.
-function cellIndex(stage) {
+export function cellIndex(stage) {
   const cells=new Map();
   const at=(u,v)=>{
     const id=u*1000+v;
     if(!cells.has(id)) cells.set(id,{id,left:u*CELL,top:v*CELL,x:(u+.5)*CELL,z:(v+.5)*CELL,
-      roads:[],shades:[],rails:[],water:[],green:[],groundTrees:[],segments:[],buildings:[],trees:[],tracks:[]});
+      roads:[],shades:[],rails:[],water:[],green:[],groundTrees:[],segments:[],buildings:[],trees:[],tracks:[],stops:[]});
     return cells.get(id);
   };
   const {data,area}=stage;
@@ -387,7 +409,7 @@ function cellIndex(stage) {
   const same=(points)=>points;
   cover(data.roads,'roads',(road)=>road.points,9);
   cover(data.buildings,'shades',(building)=>building[2],22);
-  cover(data.rails,'rails',same,3);
+  cover(data.rails,'rails',same,6);
   cover(data.water??[],'water',same,0);
   cover(data.green??[],'green',same,0);
   cover(data.trees.map(([x,z])=>[[x,z]]),'groundTrees',same,8);
@@ -396,6 +418,7 @@ function cellIndex(stage) {
   for(const building of data.buildings) own(...building[2][0]).buildings.push(building);
   data.trees.forEach(([x,z],i)=>own(x,z).trees.push([x,z,i]));
   for(const track of data.rails) for(let i=1;i<track.length;i++) own(...track[i]).tracks.push([track[i-1],track[i]]);
+  placeStops(stage,own);
   return [...cells.values()];
 }
 

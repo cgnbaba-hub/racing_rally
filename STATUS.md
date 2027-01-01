@@ -97,3 +97,10 @@ Die Etappe enthält in Sommer und Winter detailliertere Chalets an 598 vorhanden
 - Gerechnet geprüft: Ein Testfahrer, der Linie und Bremshinweisen genau folgt, berührt auf 4 km Bergstrasse (km 15 bis 19, Yaris, Sommer) einmal etwas. Die Tasten des Fahrlehrers bestehen alle Lektionen mit acht Autos im Sommer und fünf geprüften Autos im Winter. Mit 0,2 s Verzögerung dreht sich der Huayra im Winter.
 - Die Bilder decken das spielbare Schlieren und einen Streifen entlang der Bergstrecke ab. Weitere Orte brauchen ein eigenes Gebiet in `tools/satellite.py`.
 - Nicht von Menschen auf echten Geräten gefahren.
+
+## Mehr Details auf allen Karten
+
+- Schlieren und Zürich erhalten 185 dekorative Wartehallen einschliesslich der fünf Startorte, mit Bänken, Fahrplänen, Abfallkübeln und Platten. Oberleitungen und Masten folgen den Gleisen. Die Farben der Strassenobjekte sind als normalisierte Bytes gespeichert.
+- Auf der Bergstrecke stehen 70 gelbe Wegweiser, 24 Holzstapel und zehn Rallyebanner. Low zeigt im Nahbereich etwa die Hälfte der Grasbüschel und Schneeverwehungen. Die Elemente nutzen die vorhandenen Instanzgruppen.
+- Auf dem Übungsplatz helfen acht Rennflaggen, Pfeile und die nummerierten Zielfelder 03 und 04 bei der Orientierung. Etwas grössere Pfostenabstände halten die Geometrie bei sieben Meshes und unter den bisherigen Dreiecksgrenzen.
+- Die neuen Dekorationen verändern weder das Strassennetz noch Kollisionen. Standorte und Gestaltung sind angenähert.

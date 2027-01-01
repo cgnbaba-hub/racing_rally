@@ -101,3 +101,7 @@ Die neuen Fenster, Ladenfronten, Geländer, Storen, Schienenunterlagen und Stras
 ## Alpendetails und Vergleichsbilder
 
 Eigene prozedurale Texturen für Holz, Mauerwerk, Fenster, Schotterrand und Fahrspuren, eigene Torgeometrie-Ergänzungen und Weidezäune. Der Baumschatten wird im Arbeitsspeicher in die Ansicht der bereits genannten SWISSIMAGE-Orthofotos eingerechnet. Die Standorte der Zäune und die Gestaltung der Häuser sind geschätzt. Die Bilder in `docs/strecken` sind eigene Bildschirmaufnahmen mit den oben dokumentierten Karten von © OpenStreetMap contributors (ODbL) und © swisstopo. Die selbst erstellten Grafiken und Bildschirmaufnahmen sind für dieses private Projekt bestimmt. Es wird keine gesonderte Lizenz zur Weitergabe erteilt.
+
+### Haltestellen, Wanderwege und Übungsplatz
+
+Eigene Geometrie und prozedurale Motive in `cityStops.js`, `cityWorld.js`, `trailFurniture.js`, `stageWorld.js` und `practiceScenery.js`. Die Platzierung verwendet die oben genannten bestehenden Kartendaten (© OpenStreetMap-Mitwirkende, ODbL, sowie die bereits dokumentierten Höhen- und Streckendaten). Wartehallen, Oberleitungen, Wegweiser, Holzstapel, Rallyefahnen und Bodenmotive sind frei gestaltet. Keine neuen externen Assets oder Datenlizenzen.

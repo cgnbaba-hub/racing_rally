@@ -1,3 +1,4 @@
+import { trailFurniture } from './trailFurniture.js';
 import { asphaltDetailTextures, groundRandom, groundTexture, roadTexture } from './ground.js';
 import { chaletAtlas } from './chaletAtlas.js';
 import { addAlpineBuildings, guardrailGeometry } from './alpineScenery.js';
@@ -312,7 +313,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       }
       return o[t];
     };
-    let c = (e, t, n, r, i, a = 1, o = 1, c = 1, l = 0, u = 0) => {
+    let c = (e, t, n, r, i, a = 1, o = 1, c = 1, l = 0, u = 0, roll = 0) => {
       let d = s(t);
       let f = d.batches.get(e);
       if (!f) {
@@ -327,6 +328,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         sz: c,
         yaw: l,
         pitch: u,
+        roll,
       });
     };
     let l = (e, t, n) => ({
@@ -439,6 +441,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       snowPoleTip: [p, m.reflector],
       grass: [clump, { color: new Color(0x717c39) }],
       straw: [clump, { color: new Color(0xc5a95e) }],
+      trailYellow: [f, { color: new Color(0xffbd06) }],
       timber: [f, { color: new Color(0x78563b) }],
       railWood: [f, { color: new Color(0xb19872) }],
       railBeam: [beam, m.steel],
@@ -687,6 +690,9 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         s(f).group.add(r);
       }
     }
+    trailFurniture({
+      start: i, end: a, gates: y, sample: u, offset: l, turn: d, terrainHeight, summer, add: c,
+    });
     let x = new Object3D();
     let S = new MeshStandardMaterial({
       roughness: 0.62,
@@ -700,22 +706,28 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
           continue;
         }
         let i = new InstancedMesh(t, S, r);
+        // Alternate grass clumps and drifts between the front and back of
+        // the buffer. Low can draw half without stripping one end of a tile.
+        const thin = t === clump || t === drift;
         let a = 0;
         for (let [e, t] of n) {
           let n = h[e][1].color;
           for (let e of t) {
             x.position.set(e.x, e.y, e.z);
-            x.rotation.set(e.pitch, e.yaw, 0, `YXZ`);
+            x.rotation.set(e.pitch, e.yaw, e.roll, `YXZ`);
             x.scale.set(e.sx, e.sy, e.sz);
             x.updateMatrix();
-            i.setMatrixAt(a, x.matrix);
-            i.setColorAt(a++, n);
+            const slot = thin ? (a >> 1) + (a % 2) * Math.ceil(r / 2) : a;
+            i.setMatrixAt(slot, x.matrix);
+            i.setColorAt(slot, n);
+            a++;
           }
         }
         i.instanceMatrix.needsUpdate = true;
         i.castShadow = t === f || t === beam || t === stone;
         i.receiveShadow = true;
-        if (t === clump || t === drift || t === stone) e.small.push(i);
+        if (thin) i.computeBoundingSphere();
+        if (thin || t === stone) e.small.push({ mesh: i, full: r, low: thin ? Math.ceil(r/2) : r });
         e.group.add(i);
       }
       e.group.traverse(freezePlacement);
@@ -726,7 +738,10 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         let i = r.to >= t - 85 && r.from <= t + n;
         // Keep signs and rails at full range. Grass and scattered stones
         // more than 100 metres ahead occupy very few pixels on Low.
-        if (i) for (const detail of r.small) detail.visible = n > 300 || r.from <= t + 100;
+        if (i) for (const {mesh, full, low} of r.small) {
+          mesh.visible = n > 300 || r.from <= t + 100;
+          mesh.count = n > 300 ? full : low;
+        }
         if (i && !r.group.parent) {
           e.add(r.group);
         } else if (!i && r.group.parent) {
