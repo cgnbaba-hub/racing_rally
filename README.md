@@ -104,6 +104,8 @@ Die Etappe ist 24,054 km lang. Die einspurige Fruttstrasse ist im Spiel auf rund
 
 ## Blender-Fahrzeuge
 
+[28-Sekunden-Film](docs/alpen/Autos.mp4) · [Vergleichsbilder der Autos und Strecken mit Messprotokoll](docs/alpen/README.md)
+
 Alle acht Autos sind in zwei Stufen enthalten. **Low**, **Medium** und die Automatik verwenden das kompakte Modell. **High** und **Ultra** zeigen die detaillierte Version mit profilierten Reifen, Bremsscheiben, Innenraum und Karosseriedetails. Der Wechsel erfolgt über **Esc → Grafik**. Für das Spiel wird kein Blender benötigt. Die [acht bearbeitbaren Szenen](docs/alpen/Blender.zip) sind die Grundlage der High-Modelle. Die Abmessungen folgen den Fahrzeugdaten, die Karosserien sind nach Bildreferenzen angenähert.
 
 ## Eigene Modelle und Aufnahmen
