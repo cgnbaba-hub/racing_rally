@@ -1,6 +1,9 @@
 import { City } from './city.js';
 import { cityMap } from './cityMap.js';
 import { Input, SteeringLesson } from './input.js';
+import { CoDriverVoice } from './coDriverVoice.js';
+import { Driver, RATINGS, SCHEMES } from './driver.js';
+import { noteText } from './roadLine.js';
 import { SEASONS } from './seasons.js';
 import { StallLog } from './stalls.js';
 import { SwitchProReader } from './switchPro.js';
@@ -27,6 +30,7 @@ export const ACTION_LABELS = {
   camera: `Kamera`,
   telemetry: `Telemetrie`,
   pause: `Setup`,
+  scheme: `Steuerung`,
 };
 export const ICONS = {
   camera: `M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0`,
@@ -38,6 +42,7 @@ export const ICONS = {
   road: `M8 3 3 21M16 3l5 18M12 3v4m0 3v4m0 3v4`,
   full: `M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5`,
   close: `M5 5l14 14M19 5 5 19`,
+  wheel: `M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M3.5 10.5l6.6.9 M20.5 10.5l-6.6.9 M12 14v7`,
 };
 export function icon(e) {
   return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[e]}"/></svg>`;
@@ -53,6 +58,15 @@ const START_KEY = 'rally.start';
 // One input for all rides keeps the controller connection and learned steering.
 const input = new Input();
 const touch = new TouchControls(input);
+const driver = new Driver();
+const voice = new CoDriverVoice();
+// Mouse position for the target point, −1 to 1.
+const mouse = { x: 0, y: -0.12 };
+window.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'touch') return;
+  mouse.x = (event.clientX / innerWidth) * 2 - 1;
+  mouse.y = 1 - (event.clientY / innerHeight) * 2;
+});
 let physicsReady;
 let soundOn = false;
 
@@ -119,6 +133,10 @@ async function startGame(a) {
     d.override = d.surface = f;
     d.reset();
   }
+  driver.bind(d);
+  d.control = driver.key;
+  u.follow(driver);
+  touch.setScheme(driver.scheme);
   let p = new CarAudio(s, VEHICLES[s].limiter);
   let m = new Run(city ? 'free' : (t = a.get(`mode`)) === `drift` || t === `time` ? t : `free`, d);
   let h = new FixedClock();
@@ -128,6 +146,7 @@ async function startGame(a) {
     disposed = true;
     life.abort();
     soundOn = p.enabled;
+    voice.stop();
     p.close();
     u.dispose();
     d.dispose();
@@ -191,6 +210,7 @@ async function startGame(a) {
       <div class="location"><i></i>${w.toUpperCase()} <span>/</span> ${T}</div>
     </header>
     <nav>
+      <button id="scheme-next" aria-label="Steuerung wechseln">${icon(`wheel`)}<span></span><kbd></kbd></button>
       <button id="cam">${icon(`camera`)}<span>Verfolger</span><kbd></kbd></button>
       <button id="tel">${icon(`graph`)}<span>Telemetrie</span><kbd></kbd></button>
       <button id="mute" aria-label="Ton"></button>
@@ -212,6 +232,8 @@ async function startGame(a) {
         <button id="again" hidden>Erneut starten</button>
       </div>
     </section>
+    <section id="toast" role="status" hidden><strong></strong><span></span></section>
+    <section id="calls" hidden><div id="call"><b></b><strong></strong><span></span></div><div id="call-next"></div><div id="beat"><i></i></div><div id="rating"></div><small id="series"></small></section>
     <section class="vehicle"><small>${d.toUpperCase()} <em>${t.spec.drive}</em></small>
       <h1>${f.join(` `)}</h1>
       <button id="surface" title="Untergrund im Setup ändern"></button>
@@ -271,6 +293,12 @@ async function startGame(a) {
         <label for="start">Startort</label><select id="start">${Object.entries(y)
           .map(([e, t]) => `<option value="${e}" ${e === x ? `selected` : ``}>${t}</option>`)
           .join(``)}</select><button id="start-route" type="button">Fahrt starten</button></div>
+      <div class="steering">
+        <label>Steuerung<select id="scheme">${Object.entries(SCHEMES).map(([id, { name }]) => `<option value="${id}">${name}</option>`).join(``)}</select></label>
+        <p id="scheme-text"></p>
+        <label id="help-row">Lenkhilfe der Fahrlinie<input type="range" id="help" min="0" max="100" step="5"><output id="help-value"></output></label>
+        <div class="switches"><label id="brakes-row"><input type="checkbox" id="brakes">Bremst vor Kurven</label><label><input type="checkbox" id="preview">Spurvorschau</label></div>
+      </div>
       <div class="line"><small id="model">${i} · ${t.spec.mass} kg · ${t.spec.powerKW} kW${t.spec.powerEstimated ? ` (geschätzt)` : ``}</small></div>
       <label id="ghost-row" ${C ? `` : `hidden`}>Ghost der Bestzeit<input type="checkbox" id="ghost" checked></label>
       <label>Untergrund<select id="ground">${S ? `` : `<option value="profile">Streckenprofil</option>`}${Object.entries(
@@ -356,6 +384,75 @@ async function startGame(a) {
       s.showGhost = O(`ghost`).checked;
       te();
     };
+    let toastTimer;
+    function toast() {
+      const { name, keys, touch: gestures } = SCHEMES[driver.scheme];
+      const chosen = SCHEMES[driver.settings.scheme].name;
+      const note = chosen === name ? `` : `${chosen} gibt es nur auf der Strecke. `;
+      v(`toast`).querySelector(`strong`).textContent = name;
+      v(`toast`).querySelector(`span`).textContent = note + (touch.visible ? gestures : keys);
+      v(`toast`).hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => signal.aborted || (v(`toast`).hidden = true), 5500);
+    }
+    function syncScheme(announce) {
+      const { settings, scheme } = driver;
+      t.control = driver.key;
+      touch.setScheme(scheme);
+      voice.stop();
+      v(`scheme`).value = settings.scheme;
+      v(`scheme-text`).textContent = SCHEMES[settings.scheme][touch.visible ? `touch` : `keys`];
+      v(`scheme-next`).querySelector(`span`).textContent = SCHEMES[scheme].name;
+      v(`help-row`).hidden = v(`brakes-row`).hidden = settings.scheme !== `line`;
+      v(`help`).value = String(Math.round(settings.help * 100));
+      v(`help-value`).textContent = `${v(`help`).value} %`;
+      v(`brakes`).checked = settings.brakes;
+      v(`preview`).checked = settings.preview;
+      v(`calls`).hidden = scheme !== `codriver`;
+      s.configure(t);
+      if (announce) toast();
+    }
+    function setSteering(change, announce) {
+      Object.assign(driver.settings, change);
+      if (change.scheme) driver.fresh();
+      driver.save();
+      syncScheme(announce);
+    }
+    function nextScheme() {
+      const list = Object.keys(SCHEMES).filter((id) => (id !== `codriver` || driver.notes.length) && (id !== `line` || driver.line));
+      setSteering({ scheme: list[(list.indexOf(driver.scheme) + 1) % list.length] }, true);
+    }
+    v(`scheme-next`).onclick = (event) => {
+      nextScheme();
+      event.currentTarget.blur();
+    };
+    v(`scheme`).onchange = () => setSteering({ scheme: v(`scheme`).value }, true);
+    v(`help`).oninput = () => setSteering({ help: Number(v(`help`).value) / 100 });
+    v(`brakes`).onchange = () => setSteering({ brakes: v(`brakes`).checked });
+    v(`preview`).onchange = () => setSteering({ preview: v(`preview`).checked });
+    // The start hint already explains the steering.
+    syncScheme(!document.getElementById(`focus-hint`));
+    const setText = (element, text) => element.textContent !== text && (element.textContent = text);
+    function showCalls() {
+      if (driver.scheme !== `codriver`) return;
+      const [note, next] = driver.note;
+      const { score } = driver;
+      const seconds = note ? (note.start - driver.here) / Math.max(6, t.speed) : 9;
+      const [arrow, grade, extra] = v(`call`).children;
+      setText(arrow, note ? (note.side < 0 ? `←` : `→`) : `·`);
+      setText(grade, note ? String(note.grade) : `Frei`);
+      setText(extra, note ? note.extra || `${Math.max(0, Math.round((note.start - driver.here) / 5) * 5)} m` : ``);
+      setText(v(`call-next`), next ? `dann ${noteText(next)}` : ``);
+      v(`beat`).firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, 1 - seconds / 2.5))})`;
+      v(`beat`).dataset.now = Math.abs(seconds) < 0.25 ? `1` : ``;
+      const fresh = score.last && score.age < 1.1;
+      v(`rating`).dataset.result = fresh ? score.last : ``;
+      setText(v(`rating`), fresh ? RATINGS[score.last].text : ``);
+      setText(v(`series`), `${Math.round(score.points)} Punkte · Serie ${score.streak}`);
+      if (note && seconds < 3.4 && seconds > 0.5 && t.speed > 3 && a.enabled) {
+        voice.call(note, noteText(note), re / 100);
+      }
+    }
     let ne = v(`mode`);
     const startSelect = v('start');
     function syncMode() {
@@ -486,6 +583,7 @@ async function startGame(a) {
       for (let [e, t] of [
         [`cam`, `camera`],
         [`tel`, `telemetry`],
+        [`scheme-next`, `scheme`],
         [`open`, `pause`],
       ]) {
         v(e).querySelector(`kbd`).textContent = keyLabel(n.bindings[t]);
@@ -643,6 +741,7 @@ async function startGame(a) {
       if (!E.open) {
         n.clear();
         touch.release();
+        voice.stop();
         fe();
         v(`active-tier`).textContent = `${r} · ${o.level.toUpperCase()}`;
         E.showModal();
@@ -850,6 +949,9 @@ async function startGame(a) {
           if (n.consume(`telemetry`)) {
             de();
           }
+          if (n.consume(`scheme`)) {
+            nextScheme();
+          }
           if (n.consume(`camera`)) {
             ue();
           }
@@ -866,6 +968,7 @@ async function startGame(a) {
         if (ce !== t.surface) {
           le();
         }
+        showCalls();
         if (city) updateMap(t);
         else if (!S && t.stage) {
           let e = Math.max(0, t.distance);
@@ -959,6 +1062,7 @@ async function startGame(a) {
     };
   })(n, d, r, u.backend, u.label, p, u.quality, m, u.stats, () => {
     m.reset(d);
+    driver.fresh();
     u.reset();
   }, a, leave);
   let _ = performance.now();
@@ -978,8 +1082,14 @@ async function startGame(a) {
     if (!C) {
       stalls.frame(t, work, `${season === `summer` ? `Sommer` : `Winter`}, km ${(d.distance / 1000).toFixed(1).replace(`.`, `,`)}`);
     }
+    touch.update(d, t);
     let n = r.sample();
     if (touch.visible && r.gamepadHeld.size) touch.show(false);
+    if (driver.scheme === 'aim' && !C) {
+      const { x, y } = touch.visible ? touch.spot : mouse;
+      const spot = u.pick(x, y, d);
+      driver.pointAt(spot.angle, spot.distance, t);
+    }
     touch.root.hidden = m.finished;
     g.actions(n);
     let i = 0;
@@ -988,7 +1098,7 @@ async function startGame(a) {
       S = 0;
     } else {
       v = h.advance(t, () => {
-        w = r.pedals(n, STEP);
+        w = driver.step(d, r.pedals(n, STEP), STEP);
         m.step(d, w);
         i = Math.max(i, d.impact);
       });
@@ -1025,7 +1135,7 @@ async function startGame(a) {
   // Nach einem Tabwechsel ist die lange Pause kein Hänger.
   document.addEventListener(`visibilitychange`, () => (_ = performance.now()), { signal });
   if (a.has('debug')) {
-    window.rally = { vehicle: d, view: u, input: r, audio: p, run: m, stalls, season };
+    window.rally = { vehicle: d, view: u, input: r, audio: p, run: m, stalls, season, driver, touch };
   }
   requestAnimationFrame(T);
 }
@@ -1035,8 +1145,8 @@ function focusHint() {
   const hint = document.createElement('button');
   hint.id = 'focus-hint';
   hint.innerHTML = TouchControls.preferred
-    ? '<strong>Zum Fahren tippen</strong>Links wischen zum Lenken, rechts Gas und Bremse. Quer halten ist am bequemsten.'
-    : '<strong>Zum Fahren hier klicken</strong>Pfeiltasten oder Gamepad · Auto, Strecke und Jahreszeit unter «Setup»';
+    ? `<strong>Zum Fahren tippen</strong>${SCHEMES[driver.settings.scheme].touch} Quer halten ist am bequemsten.`
+    : `<strong>Zum Fahren hier klicken</strong>${SCHEMES[driver.settings.scheme].keys} V wechselt die Steuerung, alles Weitere steht unter «Setup».`;
   const close = () => hint.remove();
   hint.onclick = close;
   window.addEventListener('keydown', close, { once: true });

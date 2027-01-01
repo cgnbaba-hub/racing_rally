@@ -58,3 +58,10 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 ## Fahrzeugmodelle für die Sichtprüfung
 
 [Galerie und ZIP mit acht Fahrzeugstudien](docs/fahrzeuge/README.md) liegen separat unter docs. High und Low wurden als GLB geprüft. Das Paket ändert weder Spiel noch Exportwege. Vor der Integration sind insbesondere die Trennung der Bremssättel von der Raddrehung, die Auswahl der Detailstufen und die Einbettung in die Offline-Ausgaben offen. Die Vorschauen zeigen Studiolicht.
+
+## Steuerungen
+
+- `src/driver.js` (Fahrlinie, Zielpunkt, Beifahrer, Kurvenbremse), `src/roadLine.js` (Strassenverlauf, Abbiegen, Kurvenansagen), `src/guide.js` (Linie, Zielpunkt und Tor auf der Strasse), `src/coDriverVoice.js` (Stimme des Geräts).
+- Die Hilfen geben dem Fahrzeug nur einen Radwinkel vor (`guide` in `Vehicle.steer`) und dosieren Gas und Bremse. Die Reifenphysik bleibt unverändert.
+- In der Simulation nur mit Gas und 100 % Lenkhilfe: GR Yaris Rally2 über 24 km im Sommer eine Berührung ohne Zurücksetzen, im Winter drei Berührungen und einmal Zurücksetzen (km 9,4). Hecktriebler streifen häufiger die Leitplanke.
+- Noch von niemandem am echten Laptop oder Handy gefahren. Timing-Fenster und Stärken stehen in `RATINGS`, `rate` und `slow`.

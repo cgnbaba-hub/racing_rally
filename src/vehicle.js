@@ -207,6 +207,12 @@ export class Vehicle {
       });
   }
 
+  // In einer Sackgasse: auf der Strasse wenden.
+  turnAround() {
+    this.rotation.premultiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI));
+    this.reset();
+  }
+
   dispose() {
     this.events.free();
     this.world.free();
@@ -228,7 +234,8 @@ export class Vehicle {
 
   // Lenkung. Rechts ist positiv. Bei hohem Tempo wird der Einschlag kleiner, rutscht das Auto quer,
   // steht in Gegenlenkrichtung wieder fast der volle Einschlag zur Verfügung.
-  steer(input, forward) {
+  // `guide` ist der Radwinkel einer Steuerhilfe und ihr Anteil, siehe driver.js.
+  steer(input, forward, guide) {
     const ease = 1 - this.assists.difficulty;
     const normal = 0.56 / (1 + forward * (0.049 + 0.035 * ease));
     const slide = forward > 4 ? this.drift : 0;
@@ -237,8 +244,15 @@ export class Vehicle {
     // Lenkhilfe: Wie der Nachlauf echter Vorderräder zieht sie die Lenkung in Fahrtrichtung.
     const strength = this.assists.steer ? 0.42 + 0.4 * ease : 0.12;
     const align = Math.sign(slide) * Math.max(0, Math.abs(slide) - 4 * RAD) * strength;
-    const target = clamp(input * limit + align, -MAX_LOCK, MAX_LOCK);
-    const rate = (target * this.steering <= 0 || input * slide > 0 ? 3.6 : 2.1) * STEP;
+    let target = clamp(input * limit + align, -MAX_LOCK, MAX_LOCK);
+    if (guide) {
+      // Die Hilfe kennt das Tempo der Kurve und darf darum weiter einschlagen.
+      const reach = Math.min(MAX_LOCK, normal * 1.6);
+      const aided = clamp(guide.angle, Math.min(0, slide) - reach, Math.max(0, slide) + reach);
+      target = clamp(target + (aided - target) * guide.weight, -MAX_LOCK, MAX_LOCK);
+    }
+    const quick = guide || target * this.steering <= 0 || input * slide > 0;
+    const rate = (quick ? 3.6 : 2.1) * STEP;
     this.steering += clamp(target - this.steering, -rate, rate);
   }
 
@@ -303,7 +317,7 @@ export class Vehicle {
       this.surface = this.override ?? this.stage.contact(this.position, this.distance).surface;
       if (this.finished || (this.parked && input.throttle < 0.01)) {
         // Auch im Stand am Berg sollen die Vorderräder auf den Stick reagieren.
-        if (!this.finished) this.steer(input.steer, 0);
+        if (!this.finished) this.steer(input.steer, 0, input.guide);
         for (const wheel of this.wheels) wheel.surface = this.surface;
         return;
       }
@@ -320,7 +334,7 @@ export class Vehicle {
     const forward = Math.abs(signedForward);
     const grip = SURFACES[this.surface].mu * this.gripFactor(this.surface);
 
-    this.steer(input.steer, forward);
+    this.steer(input.steer, forward, input.guide);
     const front = this.frontTorque(input.throttle);
     const throttle = this.limitThrottle(input.throttle, forward, front);
     const contacts = this.wheels.map((_, i) => this.touch(i, { ahead, right, up }));

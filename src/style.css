@@ -1015,7 +1015,7 @@ dialog .buttons {
   width: 112px;
   font-size: 11.2px;
   top: 6px;
-  right: 212px;
+  right: 262px;
   bottom: auto;
 }
 .touch #stage,
@@ -1053,3 +1053,125 @@ html {
   .touch #tel,
   .touch #telemetry { display: none !important; }
 }
+
+/* Steering schemes */
+#toast {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  top: 92px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 18px 12px;
+  text-align: center;
+  line-height: 1.4;
+  color: #fff;
+  background: #0b1625d9;
+  border: 1px solid #ffffff3d;
+  border-radius: 12px;
+  pointer-events: none;
+}
+#toast[hidden],
+#calls[hidden] { display: none; }
+#toast strong { display: block; font-size: 20px; }
+#calls {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  top: 150px;
+  transform: translateX(-50%);
+  width: 232px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 2px 8px #03102599;
+  pointer-events: none;
+}
+#toast:not([hidden]) ~ #calls { top: 196px; }
+#call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 14px;
+  background: #0b1625c7;
+  border-radius: 14px 14px 0 0;
+}
+#call b { font-size: 46px; line-height: 1; }
+#call strong { font-size: 40px; line-height: 1.1; }
+#call span { font-size: 16px; min-width: 52px; text-align: left; }
+#call-next { padding: 0 10px 6px; min-height: 24px; font-size: 14px; background: #0b1625c7; }
+#beat { height: 8px; background: #ffffff3d; border-radius: 0 0 8px 8px; overflow: hidden; }
+#beat i { display: block; height: 100%; background: #ffd23c; transform-origin: 0 50%; transform: scaleX(0); }
+#beat[data-now='1'] i { background: #2fe08b; }
+#rating { min-height: 36px; margin-top: 4px; font-size: 26px; font-weight: 700; color: #ffd23c; }
+#rating[data-result='perfect'] { color: #2fe08b; }
+#rating[data-result='missed'],
+#rating[data-result='wrong'] { color: #ff6b78; }
+#series { font-size: 13px; }
+.steering p { margin: 4px 0 8px; font-size: 14px; line-height: 1.4; opacity: 0.85; }
+.steering label[hidden] { display: none; }
+#touch-field,
+#touch-row { display: none; }
+#touch-field {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24vh 22px 0;
+}
+#touch-field span { font-size: 40px; opacity: 0.3; pointer-events: none; text-shadow: 0 1px 6px #000a; }
+#touch-field[data-turn='-1'] span:first-child,
+#touch-field[data-turn='1'] span:last-child { opacity: 1; }
+.touch:is([data-steering='line'], [data-steering='codriver'], [data-steering='aim']) #touch-field { display: flex; }
+.touch #app,
+.touch :is(aside, #city-map, #attribution, #cockpit) { pointer-events: none; }
+.touch #app > :is(nav, #stage, dialog, #telemetry) { pointer-events: auto; }
+[data-steering='aim'] #touch-field span { display: none; }
+:is([data-steering='line'], [data-steering='codriver'], [data-steering='aim']) #touch-steer { display: none; }
+:is([data-steering='line'], [data-steering='codriver']) #touch-pedals { display: none; }
+:is([data-steering='line'], [data-steering='codriver']) #touch-row {
+  position: fixed;
+  display: flex;
+  gap: 8px;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+}
+#touch-row > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  min-width: 52px;
+  padding: 0 14px;
+  color: #fff;
+  font-size: 17px;
+  background: #0b1625a6;
+  border: 1px solid #ffffff3d;
+  border-radius: 14px;
+  touch-action: none;
+}
+#touch-stop { background: #b51f33cc; }
+.touch nav,
+.touch #stage,
+.touch #city-map { z-index: 2; }
+.touch #toast { top: 128px; font-size: 14px; padding: 7px 14px 9px; }
+.touch #calls { top: 62px; transform: translateX(-50%) scale(0.82); transform-origin: 50% 0; }
+.touch #toast:not([hidden]) ~ #calls { top: 218px; }
+@media (height <= 520px) {
+  .touch #calls { left: 8px; top: 72px; transform: scale(0.82); transform-origin: 0 0; }
+  .touch #toast { left: 8px; top: 128px; transform: none; max-width: min(400px, calc(100vw - 260px)); }
+  .touch #toast:not([hidden]) ~ #calls { display: none; }
+}
+@media (orientation: portrait) and (width <= 700px) {
+  .touch #calls { top: 180px; }
+  .touch #toast { top: 190px; }
+  .touch #toast:not([hidden]) ~ #calls { top: 320px; }
+}
+@media (width <= 1400px) {
+  :root:not(.touch) #toast { top: 182px; }
+  :root:not(.touch) #toast:not([hidden]) ~ #calls { display: none; }
+}
+:root:not(.touch) #calls { top: 96px; }

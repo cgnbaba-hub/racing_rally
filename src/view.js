@@ -1,3 +1,4 @@
+import { createGuide } from './guide.js';
 import { createCityWorld } from './world/cityWorld.js';
 import {
   BoxGeometry,
@@ -251,6 +252,9 @@ export async function createView(e, t, n, season = 'winter', signal) {
       reset: _,
     };
   })(i);
+  const guide = createGuide(i);
+  const ray = new Vector3();
+  let driver = null;
   let p = 0;
   let m = true;
   let h = `isWebGPUBackend` in r.backend ? `WebGPU` : `WebGL2`;
@@ -280,6 +284,20 @@ export async function createView(e, t, n, season = 'winter', signal) {
     backend: h,
     quality: g,
     label: o.label,
+    follow(next) {
+      driver = next;
+    },
+    // Direction and distance of the road point under a screen position (−1 to 1), seen from the car.
+    pick(screenX, screenY, vehicle) {
+      ray.set(screenX, screenY, 0.5).unproject(a).sub(a.position).normalize();
+      const up = new Vector3(0, 1, 0).applyQuaternion(vehicle.rotation);
+      const fall = -ray.dot(up);
+      const height = a.position.clone().sub(vehicle.position).dot(up);
+      const reach = fall > 0.01 ? Math.min(90, height / fall) : 90;
+      ray.multiplyScalar(reach).add(a.position).sub(vehicle.position);
+      ray.applyQuaternion(vehicle.rotation.clone().invert());
+      return { angle: Math.atan2(ray.x, Math.max(0.5, -ray.z)), distance: Math.hypot(ray.x, ray.z) };
+    },
     suspend() {
       E = false;
     },
@@ -308,7 +326,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
       }
       E = false;
       let k = g.profile;
-      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio].join(
+      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio, driver?.stamp].join(
         `:`,
       );
       if (!m && (O.finished || (!w && e.speed < 0.001)) && T === ee) {
@@ -403,6 +421,7 @@ export async function createView(e, t, n, season = 'winter', signal) {
         l.visible &&= n > 0.4 && n < 160;
         u.opacity = Math.min(0.26, Math.max(0, n - 0.4) * 0.11);
       })(O, h);
+      guide.update(driver, e);
       r.render(i, a);
       E = true;
     },

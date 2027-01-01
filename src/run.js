@@ -120,6 +120,7 @@ export const Run = class {
       +t.esp,
       +t.tc,
       t.difficulty,
+      ...(e.control ? [e.control] : []),
     ].join(`/`);
     if (this.key !== n) {
       if (this.ticks) {

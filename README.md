@@ -37,6 +37,17 @@ Der nächste Build leert `dist/`. Sichere eigene Exporte vorher. Die [Geodaten-P
 
 ## Steuerung
 
+**V** (am Controller R, auf dem Handy das Lenkrad oben) wechselt zwischen vier Steuerungen. Einstellungen dazu stehen im Setup.
+
+| Steuerung | Laptop | Handy |
+| --- | --- | --- |
+| **Fahrlinie** (Standard) | Das Auto folgt der Strasse. ← → verschieben die Linie, in Schlieren biegt es damit ab. Die Lenkhilfe ist von 0 bis 100 % einstellbar. | Links oder rechts tippen, Gas geht von selbst, beide Seiten zusammen bremsen |
+| **Zielpunkt** | Das Auto fährt zum Leuchtpunkt unter Maus oder Trackpad | Leuchtpunkt mit dem linken Daumen ziehen |
+| **Beifahrer** (nur Bergstrecke) | Am Tor in Kurvenrichtung drücken. Gutes Timing bringt Tempo, Halten einen Drift. | Am Tor in Kurvenrichtung wischen |
+| **Direkt** | Selbst lenken, kurz tippen lenkt wenig | Schieber |
+
+Die **Spurvorschau** auf der Strasse zeigt, wohin das Auto fährt: grün mit Haftung, gelb im Grenzbereich, rot zu schnell. Bestzeiten werden je Steuerung getrennt gespeichert.
+
 | Aktion | Tastatur | Switch Pro mit Standardbelegung |
 | --- | --- | --- |
 | Gas / Bremse | ↑ / ↓ oder W / S | ZR / ZL |
@@ -44,11 +55,12 @@ Der nächste Build leert `dist/`. Sichere eigene Exporte vorher. Die [Geodaten-P
 | Handbremse | Leertaste | B |
 | Vorwärts / rückwärts unter 1 m/s | X | L |
 | Kamera wechseln | C | A |
+| Steuerung wechseln | V | R |
 | Zurücksetzen | R | Y |
 | Telemetrie | T | X |
 | Setup und Pause | Esc | + |
 
-**Handy und Tablet:** Links auf dem Lenkfeld wischen, rechts Gas, Bremse und Handbremse halten. **R** wechselt im Stand die Fahrtrichtung, **↺** setzt das Auto zurück. Querformat ist am bequemsten.
+**Handy und Tablet:** Bei «Direkt» links auf dem Lenkfeld wischen, rechts Gas, Bremse und Handbremse halten. **R** wechselt im Stand die Fahrtrichtung, **↺** setzt das Auto zurück. Querformat ist am bequemsten.
 
 Die Pfeiltasten bleiben immer verfügbar. Die Gamepad-Belegung hängt vom Browser ab. Beim **Nintendo Switch Pro Controller** zuerst in macOS per Bluetooth koppeln, dann im aktiven Spielfenster ZR drücken. Unter **Controller prüfen** den grünen Punkt und die Rohwerte beobachten. Bei falscher Lenkung **Lenkung einlernen** wählen, den Stick loslassen und nacheinander ganz links und rechts halten. Die Kalibrierung gilt für das gespeicherte Eingabeprofil. Nach Gerätewechsel bei Bedarf erneut einlernen. Falls keine Achse reagiert, bietet **Switch Pro direkt verbinden** in unterstützten Browsern die Geräteauswahl über WebHID. Separate Pedalachsen beim Switch Pro leer lassen.
 

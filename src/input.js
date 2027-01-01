@@ -2,17 +2,17 @@ import { SwitchProReader } from './switchPro.js';
 import { clamp } from './tyre.js';
 
 export const ACTIONS = [
-  'left', 'right', 'throttle', 'brake', 'handbrake', 'camera', 'reset', 'telemetry', 'pause', 'reverse',
+  'left', 'right', 'throttle', 'brake', 'handbrake', 'camera', 'reset', 'telemetry', 'pause', 'reverse', 'scheme',
 ];
 export const PAD_ACTIONS = ACTIONS.slice(2);
 const STORAGE_KEY = 'racing-rally.input.v2';
 const OLD_STORAGE_KEY = 'racing-rally.input.v1';
 const DEFAULT_KEYS = {
   left: 'KeyA', right: 'KeyD', throttle: 'KeyW', brake: 'KeyS', handbrake: 'Space',
-  camera: 'KeyC', reset: 'KeyR', telemetry: 'KeyT', pause: 'Escape', reverse: 'KeyX',
+  camera: 'KeyC', reset: 'KeyR', telemetry: 'KeyT', pause: 'Escape', reverse: 'KeyX', scheme: 'KeyV',
 };
 const DEFAULT_BUTTONS = {
-  throttle: 7, brake: 6, handbrake: 0, camera: 1, reset: 2, telemetry: 3, pause: 9, reverse: 4,
+  throttle: 7, brake: 6, handbrake: 0, camera: 1, reset: 2, telemetry: 3, pause: 9, reverse: 4, scheme: 5,
 };
 const FIXED_KEYS = { left: ['ArrowLeft'], right: ['ArrowRight'], throttle: ['ArrowUp'], brake: ['ArrowDown'] };
 const DEFAULT_DEADZONE = 0.1;
@@ -61,7 +61,8 @@ export class Input {
   activeGamepadIndex = null;
   selectedGamepadIndex = null;
   // Written by the on-screen controls, see touch.js.
-  touch = { steer: 0, throttle: 0, brake: 0, handbrake: 0 };
+  touch = { steer: 0, turn: 0, throttle: 0, brake: 0, handbrake: 0 };
+  turned = 0;
   gas = 0;
   brakePressure = 0;
   heldKeys = new Set();
@@ -166,13 +167,22 @@ export class Input {
     );
   }
 
-  // Digitale Tasten (Tastatur, ZR/ZL) weich einblenden.
+  // Kurz tippen lenkt wenig, halten lenkt immer mehr. Zurück zur Mitte geht es schneller.
+  softTurn(turn, dt) {
+    const now = this.turned;
+    const grows = turn && now * turn >= 0 && Math.abs(turn) > Math.abs(now);
+    const rate = !grows ? 10 : Math.abs(now) < 0.3 ? 5 : 1.6;
+    return (this.turned = now + clamp(turn - now, -rate * dt, rate * dt));
+  }
+
+  // Digitale Tasten (Tastatur, ZR/ZL) weich einblenden. `want` bleibt die ungefilterte Lenkung.
   pedals(state, dt) {
     const digitalGas = this.keyHeld('throttle') || this.switchPro || this.touch.throttle > 0;
     const digitalBrake = this.keyHeld('brake') || this.switchPro || this.touch.brake > 0;
     this.gas = digitalGas ? Math.min(state.throttle, this.gas + dt / 0.19) : state.throttle;
     this.brakePressure = digitalBrake ? Math.min(state.brake, this.brakePressure + dt / 0.095) : state.brake;
-    return { ...state, throttle: this.gas, brake: this.brakePressure };
+    const steer = clamp(state.stick + this.softTurn(state.turn, dt), -1, 1);
+    return { ...state, want: state.steer, steer, throttle: this.gas, brake: this.brakePressure };
   }
 
   readPads() {
@@ -255,7 +265,8 @@ export class Input {
       this.resetActivePad();
       this.activeGamepadIndex = pad?.index ?? null;
     }
-    let steer = 0;
+    let stick = 0;
+    let turn = 0;
     let throttle = 0;
     let brake = 0;
     let handbrake = 0;
@@ -272,7 +283,8 @@ export class Input {
       };
       const button = (action) => pressure(pad.buttons[this.buttons[action]]);
       const pedalAxis = (axis) => (axis === null ? 0 : unit(((pad.axes[axis] ?? -1) + 1) / 2));
-      steer = this.shapeStick(this.stick(pad)) + dpadSteer(pad);
+      stick = this.shapeStick(this.stick(pad));
+      turn = dpadSteer(pad);
       throttle = Math.max(button('throttle'), pedalAxis(this.axisBindings.throttle));
       brake = Math.max(button('brake'), pedalAxis(this.axisBindings.brake));
       handbrake = button('handbrake');
@@ -285,8 +297,12 @@ export class Input {
     this.gamepadHeld = held;
     const { touch } = this;
     const key = (action) => Number(this.keyHeld(action));
+    stick = clamp(stick + Math.sign(touch.steer) * Math.abs(touch.steer) ** 1.3, -1, 1);
+    turn = clamp(turn + key('right') - key('left') + touch.turn, -1, 1);
     return {
-      steer: clamp(steer + key('right') - key('left') + Math.sign(touch.steer) * Math.abs(touch.steer) ** 1.3, -1, 1),
+      steer: clamp(stick + turn, -1, 1),
+      stick,
+      turn,
       throttle: Math.max(key('throttle'), throttle, touch.throttle),
       brake: Math.max(key('brake'), brake, touch.brake),
       handbrake: Math.max(key('handbrake'), handbrake, touch.handbrake),
@@ -298,7 +314,7 @@ export class Input {
   }
 
   clear() {
-    this.gas = this.brakePressure = 0;
+    this.gas = this.brakePressure = this.turned = 0;
     this.heldKeys.clear();
     this.pending.clear();
   }
