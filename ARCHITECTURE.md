@@ -45,3 +45,7 @@ Die Modellprüfung in `src/cars/models.js` gilt auch für lokale Modelle. `asset
 ## Übungsplatz
 
 `practiceScenery.js` bündelt Markierungen, Baukörper, Kegel und Felsen nach Form. Pro Instanz sind Transformation und Farbe gespeichert. Schilder und Werkstatt teilen sich eine Textur. Der Schatten der Startbrücke und die alten Gummispuren liegen auf einer gemeinsamen Fläche. Die 3D-Kulissen ändern keine Kollisionsgrenzen.
+
+## Stadtzellen
+
+`cityWorld.js` erzeugt beim Laden einen gemeinsamen Fassadenatlas mit vier Stilen. Eine indizierte Geometrie pro Zelle enthält Dächer und Wände. Gebäude werden nach der Umlaufrichtung ihrer Grundfläche ausgerichtet. Für Strassen teilen sich benachbarte Dreiecke die Eckpunkte des Abschnitts. Randsteine liegen in der schon vorhandenen Gruppe für Markierungen. Sobald alle sichtbaren Zellen geladen sind, erfolgt die nächste Prüfung nach zwei Metern Bewegung oder beim Wechsel der Vegetationsdichte.

@@ -93,3 +93,7 @@ Eigene Aufnahmen für dieses private Projekt. Autos.mp4 und Autos.jpg zeigen die
 ## Übungsplatz mit Startbrücke
 
 Brücke, Boxenbeschriftungen, Streckenmarkierungen und Reifenspuren sind eigene, fiktive Entwürfe für das private Spiel. Die Beschriftung verwendet die lokal verfügbare Systemschrift. Keine zusätzliche Schriftdatei oder externe Bildvorlage ist enthalten.
+
+## Stadtdetails von Schlieren bis Zürich
+
+Die neuen Fenster, Ladenfronten, Geländer, Storen, Schienenunterlagen und Strassenränder sind eigens für Racing Rally generiert. Die Aufschriften bezeichnen fiktive Läden. Lage und Abmessungen orientieren sich an den oben genannten OSM-Daten. Keine zusätzlichen externen Fotos, Schriftdateien oder Modelle.

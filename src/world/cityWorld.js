@@ -37,7 +37,12 @@ function streetAtlas({left, top, roads, buildings, trees, rails, water, green}, 
     for (const [margin, shade] of [[5.3,'#747575'],[4.8,winter?'#c6cbd1':'#b8afa1'],[0.6,'#e0dccb'],[0,winter?'#515862':'#53555a']]) {
       for (const r of roads) stroke(ctx, r.points, shade, r.width+margin);
     }
-    for (const track of rails) stroke(ctx, track, '#b6aea6', 1.35);
+    // Paint ballast and sleepers into the existing tile, below the steel rails.
+    ctx.lineCap = 'butt';
+    ctx.setLineDash([0.43, 0.88]);
+    for (const track of rails) stroke(ctx, track, '#474440ad', 2.3);
+    ctx.setLineDash([]);
+    for (const track of rails) stroke(ctx, track, '#988c7940', 1.35);
     // Bake shadows on the ground once, including at the lowest graphics setting.
     ctx.fillStyle = '#14263d4d';
     for (const [,height,polygon] of buildings) {
@@ -56,29 +61,35 @@ function streetAtlas({left, top, roads, buildings, trees, rails, water, green}, 
 
 // A repeating detail map keeps the tarmac sharp close to the camera. Project
 // in world space so overlapping turns and crossroads sample the same texel.
-function pavement({segments, x: cx, z: cz}, material) {
-  const positions = [], uvs = [];
+export function cityPavement({segments, x: cx, z: cz}, material) {
+  const positions = [], uvs = [], indices = [];
+  // Mirrored repeats need even offsets to stay continuous across cell boundaries.
+  const ox = 2*Math.floor(cx/14), oz = 2*Math.floor(cz/16);
   function vertex(x, z) {
-    positions.push(x - cx, 0.003, z - cz);
-    // Whole repetitions are dropped: small numbers keep the texture sharp far from the origin.
-    uvs.push(x / 7 - Math.floor(cx / 7), z / 8 - Math.floor(cz / 8));
+    positions.push(x-cx, 0.003, z-cz);
+    uvs.push(x/7-ox, z/8-oz);
   }
-  for (const {x, z, dx, dz, length, road} of segments) {
-    const r = road.width / 2;
-    const nx = dz * r / length, nz = -dx * r / length;
-    for (const [u,v] of [[0,-1],[1,-1],[1,1],[0,-1],[1,1],[0,1]]) {
-      vertex(x + u*dx + v*nx, z + u*dz + v*nz);
-    }
-    for (let j = 0; j < 10; j++) {
-      const a = Math.PI*j/5, b = Math.PI*(j+1)/5;
-      vertex(x,z);
+  for (const {x,z,dx,dz,length,road} of segments) {
+    const r = road.width/2;
+    const nx = dz*r/length, nz = -dx*r/length;
+    const first = positions.length/3;
+    vertex(x-nx,z-nz);
+    vertex(x+dx-nx,z+dz-nz);
+    vertex(x+dx+nx,z+dz+nz);
+    vertex(x+nx,z+nz);
+    indices.push(first,first+1,first+2, first,first+2,first+3);
+    // One indexed octagon per joint. Keep only upward-facing triangles.
+    const base = first+4;
+    for (let j = 0; j < 8; j++) {
+      const a = Math.PI*j/4;
       vertex(x + Math.cos(a)*r, z + Math.sin(a)*r);
-      vertex(x + Math.cos(b)*r, z + Math.sin(b)*r);
+      if (j >= 2) indices.push(base,base+j,base+j-1);
     }
   }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+  geometry.setIndex(indices);
   return new T.Mesh(geometry,material);
 }
 
@@ -109,72 +120,156 @@ function valleySky(winter) {
   return map;
 }
 
-function windows() {
-  const map = drawTexture(512,512,(ctx) => {
-    ctx.fillStyle='#eeeae0';
-    ctx.fillRect(0,0,512,512);
-    for(let j=0;j<4;j++) {
-      ctx.fillStyle='#c7c6c2';
-      ctx.fillRect(0,j*128,512,3);
-      for(let i=0;i<4;i++) {
-        const x=i*128+22,z=j*128+18;
-        ctx.fillStyle='#676a6c';
-        ctx.fillRect(x-3,z-3,90,83);
-        const glass=ctx.createLinearGradient(x,z,x,z+75);
-        glass.addColorStop(0,'#a4b6bf');
-        glass.addColorStop(0.6,'#445c70');
-        glass.addColorStop(1,'#233142');
-        ctx.fillStyle=glass;
-        ctx.fillRect(x,z,84,76);
-        ctx.fillStyle='#d9d9d4';
-        ctx.fillRect(x+54,z,3,76);
-        ctx.fillRect(x-7,z+76,98,6);
-        ctx.fillStyle='#24202855';
-        ctx.fillRect(x-7,z+82,98,4);
-        const length = ((i*5+j*7)%6)*10;
-        ctx.fillStyle='#b4b3ac';
-        for(let k=0;k<length;k+=4)ctx.fillRect(x,z+k,84,3);
+// Each strip starts at the shop floor. A whole wall, including the recessed
+// windows and balcony shadows, usually fits onto a single indexed quad.
+const BAYS = 8, ROWS = 6, STYLES = 4;
+const BAY = 96, LEVEL = 84, ATLAS = ROWS * STYLES * LEVEL + 16;
+
+function windows(winter) {
+  const map = drawTexture(BAYS * BAY, ATLAS, ctx => {
+    const random = groundRandom(39286);
+    const rect = (color, x, y, w, h) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    };
+    // The top margin is also the roof swatch.
+    rect('#ffffff', 0, 0, BAYS * BAY, ATLAS);
+    for (let style = 0; style < STYLES; style++) {
+      for (let level = 0; level < ROWS; level++) {
+        for (let bay = 0; bay < BAYS; bay++) {
+          ctx.save();
+          ctx.translate(bay * BAY, ATLAS - (style * ROWS + level + 1) * LEVEL);
+          ctx.scale(1, LEVEL / 88);
+          const shop = !level && (style === 0 || style === 2);
+          const balcony = level && style === 1 && bay % 3 !== 2;
+          const office = style === 3;
+          const inset = shop || office ? 4 : balcony ? 9 : style === 2 ? 21 : 15;
+          const top = shop ? 23 : 10;
+          const bottom = shop ? 82 : balcony ? 76 : 66;
+          rect(office ? '#cbd2cf' : '#f4f2ea', 0, 0, BAY, 88);
+          if (style === 2 || !level) {
+            for (let y = 0; y < LEVEL; y += 11) rect('#4f3c302b', 0, y, BAY, 1);
+          }
+          rect('#25313b45', 0, 0, BAY, office ? 5 : 2);
+          rect('#fcfaf1', 0, 2, BAY, 1);
+          if (!level) rect('#726f6c', 0, 75, BAY, 13);
+          const w = BAY - 2 * inset;
+          rect('#3d4347', inset-3, top-3, w+6, bottom-top+6);
+          const pane = ctx.createLinearGradient(0, top, 0, bottom);
+          pane.addColorStop(0, '#516571');
+          pane.addColorStop(0.15, '#bdd6df');
+          pane.addColorStop(0.44, '#7391a4');
+          pane.addColorStop(0.48, '#465c69');
+          pane.addColorStop(1, '#1d2c37');
+          rect(pane, inset, top, w, bottom-top);
+          // Broken skyline reflections, drawn once at startup.
+          for (let x = inset; x < BAY-inset-7; x += 8) {
+            const y = top + (bottom-top) * (0.35 + random() * 0.3);
+            rect('#2237476b', x, y, 8, bottom-y);
+          }
+          if (!shop && random() < 0.52) {
+            const depth = Math.floor(random() * 12);
+            for (let y = 0; y < depth; y++) rect('#e0dcd0', inset, top+4*y, w, 3);
+          }
+          rect('#1727325a', inset, top, w, 5);
+          rect('#1a242c70', inset, top, 4, bottom-top);
+          rect('#e8e6dd', 47, top, 2, bottom-top);
+          if (office || shop) rect('#2b3338', inset, top+13, w, 2);
+          rect(winter ? '#f5fbff' : '#eeeae1', inset-5, bottom+1, w+10, winter ? 5 : 3);
+          rect('#2626346a', inset-4, bottom+4, w+9, 4);
+          if (shop) {
+            const shade = ['#995234','#284a53','#2f5a53','#812d2b'][bay >> 1];
+            rect('#1425368a', 0, 0, BAY, 26);
+            rect(shade, 0, 3, BAY, 16);
+            rect('#e8dbb8', 0, 18, BAY, 1);
+            if (bay % 2 === 0) {
+              ctx.fillStyle = '#fff4dc';
+              ctx.font = 'bold 11px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(['CAFÉ', 'VELO', 'MARKT', 'BÄCKEREI'][bay >> 1], 48, 15);
+            } else {
+              rect('#1c2935', 14, 32, 34, 53);
+              rect('#5c7480', 17, 34, 28, 44);
+              rect('#ebdfbe', 40, 55, 2, 12);
+            }
+            for (let x = 55; x < 86; x += 6) rect('#ffd18c', x, 65, 4, 5+random()*6);
+          } else if (balcony) {
+            rect('#26354470', 0, 51, BAY, 34);
+            rect('#2c363e', 0, 47, BAY, 3);
+            for (let x = 1; x < BAY; x += 6) rect('#28323a', x, 50, 2, 25);
+            rect('#726e63', 0, 76, BAY, 12);
+            rect('#e6e4dc', 0, 74, BAY, 7);
+            if (winter) rect('#f8fbff', 0, 45, BAY, 3);
+            else if (random() < 0.7) {
+              rect('#5a7d41', 9, 41, 35, 9);
+              rect('#9b5941', 10, 49, 33, 9);
+            }
+          } else if (style === 2) {
+            for (const x of [0, 79]) {
+              rect('#3f5a51', x, 8, 17, 59);
+              for (let y = 11; y < 64; y += 4) rect('#638277', x+2, y, 13, 2);
+            }
+          }
+          ctx.restore();
+        }
       }
     }
   });
-  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.wrapS = T.RepeatWrapping;
   return map;
 }
 
-// All facades share a texture, with UV repetition based on actual wall length.
-function blocks({buildings, x: cx, z: cz}, winter, [facade, roofing]) {
-  const positions=[], colors=[], uvs=[], roofs=[], roofColors=[];
-  const palette=[0xd6c7ad,0xb69981,0xedeae1,0xa2a8af,0xb9bdad,0xe8dbc8,0xc7aca3];
-  for(const [id,height,points] of buildings) {
-    const color=new T.Color(palette[id%palette.length]);
-    const roof=new T.Color(winter?0xe4eaf0:id%4===0?0x875142:0x656669);
-    const shape = points.map(([x,z])=>new T.Vector2(x,z));
-    for(const tri of T.ShapeUtils.triangulateShape(shape,[])) for(const index of tri){
-      roofs.push(shape[index].x-cx,height,shape[index].y-cz);
-      roofColors.push(roof.r,roof.g,roof.b);
+export function cityBlocks({buildings, x: cx, z: cz}, winter, facade) {
+  const positions = [], colors = [], uvs = [], indices = [];
+  const palette = [0xe3daca,0xc8af96,0xfaf8ef,0xbec6cb,0xd4d6c6,0xf4e8d9,0xe3c8bb];
+  const color = new T.Color();
+  const tint = shade => colors.push(Math.round(color.r*shade),Math.round(color.g*shade),Math.round(color.b*shade));
+  for (const [id,height,points] of buildings) {
+    const shape = points.map(([x,z]) => new T.Vector2(x,z));
+    const roof = T.ShapeUtils.triangulateShape(shape, []);
+    const offset = positions.length / 3;
+    color.setHex(winter ? 0xe4eaf0 : id%4===0 ? 0x875142 : 0x656669);
+    for (const p of shape) {
+      positions.push(p.x-cx,height,p.y-cz);
+      uvs.push(0.5, 1-8/ATLAS);
+      tint(255);
     }
-    const sign = T.ShapeUtils.isClockWise(shape) ? 1 : -1;
-    for(let j=0;j<points.length;j++) {
-      const [x,z]=points[j], [a,b]=points[(j+1)%points.length];
-      const len=Math.hypot(a-x,b-z);
-      if(len<0.01) continue;
-      const sun=0.54+0.51*Math.max(0,sign*((b-z)*0.9-(a-x)*0.42)/len);
-      const m = Math.max(1,Math.round(len/3.35))/4, n=Math.max(1,Math.round(height/3.2))/4;
-      for (const [u,v] of [[0,0],[0,1],[1,0],[1,0],[0,1],[1,1]]) {
-        positions.push((u?a:x)-cx,v*height,(u?b:z)-cz);
-        uvs.push(u*m,v*n);
-        const shade=sun*(v?1:0.68);
-        colors.push(color.r*shade,color.g*shade,color.b*shade);
+    for (const [a,b,c] of roof) indices.push(offset+a,offset+c,offset+b);
+    const clockwise = T.ShapeUtils.isClockWise(shape);
+    const levels = Math.max(1,Math.round(height/3.2));
+    const style = levels > ROWS ? 3 : id % STYLES;
+    color.setHex(palette[id % palette.length]);
+    for (let j = 0; j < shape.length; j++) {
+      const next = (j+1) % shape.length;
+      const [x,z] = points[clockwise ? next : j];
+      const [a,b] = points[clockwise ? j : next];
+      const len = Math.hypot(a-x,b-z);
+      if (len < 0.01) continue;
+      const sun = 154 + 101 * Math.max(0, ((a-x)*0.42-(b-z)*0.9)/len);
+      const start = (id+j)%BAYS / BAYS;
+      const end = start + Math.max(1,Math.round(len/3.35)) / BAYS;
+      for (let floor = 0; floor < levels; floor += ROWS) {
+        const first = positions.length/3;
+        for (const v of [0, Math.min(ROWS,levels-floor)]) {
+          const fraction = (floor+v)/levels;
+          const y = height*fraction;
+          const t = ((style*ROWS+v)*LEVEL + (v ? -0.5 : 0.5))/ATLAS;
+          positions.push(x-cx,y,z-cz, a-cx,y,b-cz);
+          uvs.push(end,t,start,t);
+          const shade = sun * (0.79 + fraction*0.21);
+          tint(shade);
+          tint(shade);
+        }
+        indices.push(first,first+2,first+1,first+1,first+2,first+3);
       }
     }
   }
-  return [[positions,colors,facade],[roofs,roofColors,roofing]].map(([p,c,material]) => {
-    const geometry=new T.BufferGeometry();
-    geometry.setAttribute('position',new T.Float32BufferAttribute(p,3));
-    geometry.setAttribute('color',new T.Float32BufferAttribute(c,3));
-    if(material.map) geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
-    return new T.Mesh(geometry,material);
-  });
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color', new T.Uint8BufferAttribute(colors,3,true));
+  geometry.setAttribute('uv', new T.Float32BufferAttribute(uvs,2));
+  geometry.setIndex(indices);
+  return new T.Mesh(geometry,facade);
 }
 
 // One mesh for all small boxes of a cell. Flat ones only need their top.
@@ -204,9 +299,22 @@ function boxes(groups, cx, cz, material) {
 }
 
 function streetFurniture({segments, tracks, x: cx, z: cz, left, top}, stage, material) {
-  const poles=[],arms=[],lines=[],zebra=[],rails=[],barriers=[];
+  const poles=[],arms=[],lines=[],zebra=[],rails=[],barriers=[],kerbs=[],grates=[];
   for (const {x,z,dx,dz,length,road,index} of segments) {
     const angle=Math.atan2(dx,dz);
+    // Trim at crossings and junctions. Omit the whole section if another
+    // road runs across its centre. Quads join the existing markings batch.
+    if (length > 14 && !road.walk) {
+      for (const sign of [-1,1]) {
+        const offset = sign*(road.width/2+0.11);
+        const px = x+dx/2+dz*offset/length, pz = z+dz/2-dx*offset/length;
+        if (stage.nearest({x:px,z:pz})?.gap < 0) continue;
+        kerbs.push([px,0.018,pz,0.23,0.025,length-8,angle]);
+        if (length > 30 && sign > 0) {
+          grates.push([px-dz*0.37/length,0.012,pz+dx*0.37/length,0.42,0.006,0.68,angle]);
+        }
+      }
+    }
     if(road.stripe) {
       for(let t=2;t<length;t+=7) lines.push([x+dx*t/length,0.011,z+dz*t/length,0.14,0.006,Math.min(3,length-t),angle]);
     }
@@ -232,7 +340,7 @@ function streetFurniture({segments, tracks, x: cx, z: cz, left, top}, stage, mat
     if(inside(x,Math.min(z,area.bottom-1))) barriers.push([x+3,0.55,z,5.94,1.1,0.55]);
   for(const x of [area.left,area.right]) for(let z=Math.max(top,area.top);z<Math.min(top+CELL,area.bottom);z+=6)
     if(inside(Math.min(x,area.right-1),z)) barriers.push([x,0.55,z+3,0.55,1.1,5.94]);
-  return boxes([[lines,0xfff8d9],[zebra,0xf6c641],[poles,0x444a50],[arms,0x73787e],[rails,0xb7bac1],[barriers,0xc84332]],cx,cz,material);
+  return boxes([[kerbs,0xd3cfc4],[grates,0x30363b],[lines,0xfff8d9],[zebra,0xf6c641],[poles,0x444a50],[arms,0x73787e],[rails,0xb7bac1],[barriers,0xc84332]],cx,cz,material);
 }
 
 // Two crossed pictures per tree.
@@ -309,34 +417,33 @@ export async function createCityWorld(scene, stage, season) {
   scene.add(ground);
   const asphalt=new T.MeshBasicMaterial({
     map: roadTexture(winter ? 'wet' : 'dry', winter, false),
-    color: winter ? 0x636879 : 0x797a7e, side: T.DoubleSide,
+    color: winter ? 0x636879 : 0x797a7e,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
-  const walls=[windows(),null].map(map=>new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide}));
+  const walls=new T.MeshBasicMaterial({map:windows(winter),vertexColors:true});
   const paint=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   const leaves=new T.MeshBasicMaterial({map:pine,alphaTest:0.44,side:T.DoubleSide});
   const floor=new T.PlaneGeometry(CELL,CELL).rotateX(-Math.PI/2);
   // One step per frame keeps the picture smooth while new quarters appear.
   const steps=[
     (cell)=>new T.Mesh(floor,new T.MeshBasicMaterial({map:streetAtlas({...cell,buildings:cell.shades,trees:cell.groundTrees.map(([p])=>p)},winter)})),
-    (cell)=>pavement(cell,asphalt),
-    (cell)=>blocks(cell,winter,walls),
+    (cell)=>cityPavement(cell,asphalt),
+    (cell)=>cityBlocks(cell,winter,walls),
     (cell)=>streetFurniture(cell,stage,paint),
     (cell)=>(cell.grove=grove(cell,stage,leaves)),
   ];
   const cells=cellIndex(stage);
-  const grow=(cell)=>{
+  const grow=(cell,profile)=>{
     if(!cell.group) {
       cell.group=new T.Group();
       cell.group.position.set(cell.x,0,cell.z);
       cell.step=0;
       scene.add(cell.group);
     }
-    const parts=[steps[cell.step++](cell)].flat();
-    for(const part of parts) {
-      if(part.geometry.attributes.position.count) cell.group.add(part);
-      else part.geometry.dispose();
-    }
+    const part=steps[cell.step++](cell);
+    if (part===cell.grove) part.geometry.setDrawRange(0,12*Math.round(part.geometry.index.count*profile.density/12));
+    if(part.geometry.attributes.position.count) cell.group.add(part);
+    else part.geometry.dispose();
   };
   const drop=(cell)=>{
     scene.remove(cell.group);
@@ -348,25 +455,29 @@ export async function createCityWorld(scene, stage, season) {
     }
     cell.group=cell.grove=null;
   };
-  let seen=null;
+  let seen=null, pending=false;
   const stream=({x,z},profile)=>{
     const view=profile.density<0.5?430:580;
     // After a jump everything around has to be there at once.
-    const jumped=!seen||Math.hypot(x-seen.x,z-seen.z)>200;
-    seen={x,z};
+    const travel = seen ? (x-seen.x)**2 + (z-seen.z)**2 : Infinity;
+    if (!pending && travel < 4 && seen.density === profile.density) return;
+    const jumped = travel > 200**2;
+    const densityChanged = seen?.density !== profile.density;
+    seen = {x,z,density:profile.density};
     let next=null;
     for(const cell of cells) {
-      const gap=Math.hypot(Math.max(0,Math.abs(x-cell.x)-CELL/2),Math.max(0,Math.abs(z-cell.z)-CELL/2));
-      if(gap>view+150) {
+      const gap=Math.max(0,Math.abs(x-cell.x)-CELL/2)**2 + Math.max(0,Math.abs(z-cell.z)-CELL/2)**2;
+      if(gap>(view+150)**2) {
         if(cell.group) drop(cell);
         continue;
       }
-      if(cell.grove) cell.grove.geometry.setDrawRange(0,12*Math.round(cell.grove.geometry.index.count*profile.density/12));
-      if(gap>view||(cell.group&&cell.step===steps.length)) continue;
-      if(jumped||gap<40) while(!cell.group||cell.step<steps.length) grow(cell);
+      if(densityChanged && cell.grove) cell.grove.geometry.setDrawRange(0,12*Math.round(cell.grove.geometry.index.count*profile.density/12));
+      if(gap>view**2||(cell.group&&cell.step===steps.length)) continue;
+      if(jumped||gap<40**2) while(!cell.group||cell.step<steps.length) grow(cell,profile);
       else if(!next||gap<next.gap) next={cell,gap};
     }
-    if(next) grow(next.cell);
+    pending = !!next;
+    if(next) grow(next.cell,profile);
   };
   const shadow=drawTexture(128,256,ctx=>{
     ctx.filter='blur(8px)';
