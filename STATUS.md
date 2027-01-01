@@ -58,3 +58,7 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 ## Fahrzeugmodelle im Spiel
 
 Die [ersten Studien](docs/fahrzeuge/README.md) dokumentieren die Vorstufe. Aktuelle [Blender-Dateien](docs/alpen/Blender.zip) und [16 GLBs](public/vehicles) enthalten die überarbeiteten Fahrzeuge. Während der Fahrt drehen die Bremssättel nicht mit der Felge. Tests prüfen beide Detailstufen einschliesslich Material, Dreiecken, Radzentren und Lenkwinkel. Die realen Karosserieflächen und Innenräume sind nur angenähert.
+
+## Bergstrecke und Testzentrum
+
+Die Etappe enthält in Sommer und Winter detailliertere Chalets an 598 vorhandenen Gebäudepositionen, profilierte Leitplanken, Böschungen und Felsen. Der Übungsplatz besitzt eine markierte 400-m-Gerade, zwei Kreisflächen und eine Werkstatt. Die neuen Flächen sind optisch ausgearbeitet. Die Streckendaten, Fahrbahnphysik und Kollisionen sind unverändert.

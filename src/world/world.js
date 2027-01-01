@@ -1,6 +1,6 @@
-import { groundRandom, roadTexture } from './ground.js';
+import { asphaltDetailTextures, groundRandom, roadTexture } from './ground.js';
+import { addPracticeScenery, PAD_OFFSET, PAD_RADIUS, PAD_Z, PIT_Z } from './practiceScenery.js';
 import {
-  BoxGeometry,
   CanvasTexture,
   Color,
   CylinderGeometry,
@@ -27,7 +27,6 @@ import {
 } from 'three/webgpu';
 import { assetUrl } from '../assets.js';
 import { createStageWorld } from '../world/stageWorld.js';
-import { TEST_WALLS } from '../vehicle.js';
 import { SURFACES } from '../surfaces.js';
 export function drawTexture(e, t, n) {
   let r = document.createElement(`canvas`);
@@ -63,50 +62,56 @@ export function addProps(e, t, n, r, i = true) {
   return a;
 }
 function practiceFloor(scene, seasonalMap, summer) {
-  const geometry = new PlaneGeometry(320, 720, 48, 96);
+  const geometry = new PlaneGeometry(445, 760, 92, 152);
   const positions = geometry.attributes.position;
   const colors = [];
   const groundShade = new Color();
-  const edgeShade = new Color(summer ? 0xb6ac92 : 0xc4d6e7);
+  const edgeShade = new Color(summer ? 0x807e62 : 0x9dafbe);
+  const asphaltShoulder = new Color(summer ? 0x9b917a : 0xb2c0ca);
   for (let index = 0; index < positions.count; index++) {
     const x = positions.getX(index);
     const z = -positions.getY(index) - 250;
-    const variation = Math.sin(x * 0.15 + z * 0.045) * Math.sin(z * 0.18 - x * 0.032) * 0.09
-      + Math.sin(x * 0.035 + z * 0.017) * 0.07;
-    const centre = Math.abs(x - Math.sin(z * 0.038) * 8);
-    const skidpad = Math.hypot(Math.abs(x) - 58, z + 43);
-    const apron = Math.min(centre * 0.75, skidpad * 0.61);
-    const verge = Math.min(1, Math.max(0, (apron - 14 + variation * 38) / 36));
-    groundShade.setScalar(0.98 + variation * (0.52 + verge * 0.48)).lerp(edgeShade, verge * 0.56);
+    const variation = Math.sin(x * 0.15 + z * 0.045) * Math.sin(z * 0.18 - x * 0.032) * 0.08
+      + Math.sin(x * 0.035 + z * 0.017) * 0.06;
+    const sprint = Math.abs(x) - 9;
+    const skidpad = Math.hypot(Math.abs(x) - PAD_OFFSET, z - PAD_Z) - PAD_RADIUS - 5;
+    const pit = Math.max(Math.abs(x + 31) - 19, Math.abs(z - PIT_Z - 1) - 18);
+    const paved = Math.min(sprint, skidpad, pit);
+    const verge = Math.min(1, Math.max(0, (paved + variation * 25) / 19));
+    const edge = Math.max(Math.abs(x) - 140, z - 85, -z - 580);
+    const perimeter = Math.min(1, Math.max(0, (edge + 9 + variation * 18) / 26));
+    const bank = Math.min(1, Math.max(0, (edge - 6) / 28));
+    positions.setZ(index, bank ** 2 * (1.5 + Math.sin(z * 0.042) + Math.cos(x * 0.1) * 0.45));
+    const polish = Math.exp(-((Math.abs(x) - 0.78) ** 2) / 2.6) * (0.06 + 0.055 * Math.sin(z * 0.027) ** 2);
+    groundShade.setScalar(1.01 + variation - polish).lerp(asphaltShoulder, verge * 0.49)
+      .lerp(edgeShade, perimeter * 0.7);
     colors.push(groundShade.r, groundShade.g, groundShade.b);
-    geometry.attributes.uv.setXY(index, x / 8, z / 10);
+    geometry.attributes.uv.setXY(index, x / 4.4, -z / 5.6);
   }
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
 
   const materials = new Map();
   const floor = new Mesh(geometry);
+  floor.name = 'Practice ground';
   floor.rotation.x = -Math.PI / 2;
   floor.position.z = -250;
   floor.receiveShadow = true;
   scene.add(floor);
-  let activeKey;
-  return (surface, detailed) => {
-    const key = `${surface}:${detailed}`;
-    if (activeKey === key) return;
-    activeKey = key;
-    if (!materials.has(key)) {
+  return (surface) => {
+    if (!materials.has(surface)) {
       const map = surface === 'snow' && !summer ? seasonalMap : roadTexture(surface, !summer, false);
       map.wrapS = map.wrapT = MirroredRepeatWrapping;
-      materials.set(key, new MeshStandardMaterial({
+      const asphalt = surface === 'dry' || surface === 'wet';
+      materials.set(surface, new MeshStandardMaterial({
         map,
-        bumpMap: detailed ? map : null,
-        bumpScale: surface === 'gravel' ? 0.03 : 0.011,
-        roughness: surface === 'ice' || surface === 'wet' ? 0.4 : 0.88,
+        ...(asphalt && asphaltDetailTextures(surface)),
+        roughness: surface === 'wet' ? 0.61 : surface === 'ice' ? 0.4 : 0.94,
         color: SURFACES[surface].color,
         vertexColors: true,
       }));
     }
-    floor.material = materials.get(key);
+    floor.material = materials.get(surface);
   };
 }
 
@@ -136,7 +141,7 @@ export async function createWorld(e, t, season = 'winter') {
   o.scale.x = -1;
   o.renderOrder = 10;
   e.add(o);
-  e.fog = new FogExp2(12834537, 0.0027);
+  e.fog = new FogExp2(summer ? 0xc0ccd6 : 0xcfdae6, summer ? 0.0022 : 0.0029);
   const ground = t ? null : practiceFloor(e, i, summer);
   let c = new DirectionalLight(summer ? 0xffefd9 : 0xfff4e9, summer ? 2.16 : 1.89);
   c.castShadow = true;
@@ -169,9 +174,16 @@ export async function createWorld(e, t, season = 'winter') {
       for (let c = 0; c < 256; c++) {
         let u = ((c + 0.5) / 256 - 0.5) * 2 * Math.PI;
         n.set(Math.cos(l) * Math.cos(u), Math.sin(l), Math.cos(l) * Math.sin(u));
+        // A dark, irregular valley horizon gives the clear coat a reference
+        // line and separates the sky from the meadow or snow below.
         let d = Math.max(0, n.dot(t));
         let f = d ** 3800 * 80 + d ** 30 * 1.6;
         o.copy(i).lerp(n.y > 0 ? r : a, Math.sqrt(Math.abs(n.y)));
+        const ridge = .14 + .049*Math.cos(u*9) + .043*Math.sin(u*5) + .02*Math.sin(u*17);
+        if (l > -.07 && l < ridge) {
+          const glint = .65+.35*Math.sin(76*u);
+          o.setRGB(.095*glint,.161*glint,.157*glint);
+        } else if (summer && l <= -.07) o.multiplyScalar(.5);
         for (let t of [o.r + f, o.g + f * 0.91, o.b + f * 0.77, 1]) {
           e[s++] = DataUtils.toHalfFloat(t);
         }
@@ -183,7 +195,7 @@ export async function createWorld(e, t, season = 'winter') {
     c.needsUpdate = true;
     return c;
   })();
-  e.environmentIntensity = 0.22;
+  e.environmentIntensity = 0.37;
   let u;
   let d = t ? await createStageWorld(e, t, i, a, season) : null;
   if (t) {
@@ -191,115 +203,17 @@ export async function createWorld(e, t, season = 'winter') {
     e.fog = new FogExp2(air, summer ? 0.0033 : 0.0044);
     e.background = new Color(air);
   } else {
-    (function (e) {
-      let t = [];
-      for (let t of [-100, -200, -400]) {
-        let n = [];
-        for (let e = -24; e < 24; e++) {
-          n.push([e + 0.5, 0.009, t, 0.92, 0.012, t === -400 ? 0.7 : 0.24]);
-        }
-        addProps(e, new BoxGeometry(), t === -400 ? 14818098 : 1461896, n, false);
-      }
-      for (let e = 0; e < 28; e++) {
-        let n = Math.sin(e * 0.5) * 8;
-        for (let r of [-1, 1]) {
-          t.push([n + r * 5.5, 0, -e * 17 - 4]);
-        }
-      }
-      for (let e of [-1, 1]) {
-        for (let n = 0; n < 20; n++) {
-          let r = (n * Math.PI) / 10;
-          t.push([e * 58 + Math.sin(r) * 26, 0, Math.cos(r) * 26 - 43]);
-        }
-      }
-      let n = new BoxGeometry();
-      addProps(
-        e,
-        n,
-        2698032,
-        t.map(([e, , t]) => [e, 0.033, t, 0.43, 0.066, 0.43, 0.15]),
-      );
-      addProps(
-        e,
-        new CylinderGeometry(0.041, 0.17, 0.62, 16),
-        16730888,
-        t.map(([e, , t]) => [e, 0.37, t]),
-      );
-      for (let n of [0.31, 0.5]) {
-        let r = 0.174 - (n - 0.06) * 0.208;
-        addProps(
-          e,
-          new CylinderGeometry(r - 0.01, r + 0.01, 0.1, 16),
-          16777215,
-          t.map(([e, , t]) => [e, n, t]),
-        );
-      }
-      let r = drawTexture(256, 1024, (e) => {
-        e.fillStyle = `#e92330`;
-        e.fillRect(0, 0, 256, 1024);
-        e.fillStyle = `white`;
-        e.translate(170, 947);
-        e.rotate(-Math.PI / 2);
-        e.font = `italic 900 164px sans-serif`;
-        e.fillText(`RALLY`, 0, 0, 600);
-        e.transform(1, 0, -0.32, 1, 0, 0);
-        for (let t = 0; t < 3; t++) {
-          e.fillRect(665 + t * 58, -120, 38, 120);
-        }
-      });
-      let i = new MeshBasicMaterial({
-        map: r,
-        side: 2,
-      });
-      let a = [];
-      for (let t of [-1, 1]) {
-        for (let n of [9, 25, 47, 100, 210, 320, 430]) {
-          let r = t * (n < 50 ? 9.5 : 16) - 2;
-          let o = new Mesh(new PlaneGeometry(1.04, 4.16), i);
-          o.position.set(r + 0.54, 2.9, -n);
-          o.rotation.y = 0.16;
-          e.add(o);
-          a.push([r, 2.5, -n]);
-        }
-      }
-      addProps(e, new CylinderGeometry(0.025, 0.038, 5, 8), 3424594, a);
-      addProps(
-        e,
-        n,
-        summer ? 0x77776b : 0x9da8b4,
-        TEST_WALLS.map(([e, t, n, r]) => [e, 0.23, t, n * 2, 0.46, r * 2]),
-        false,
-      );
-      let o = [];
-      for (let e = -578; e < 85; e += 8) {
-        for (let t of [-1, 1]) {
-          o.push([t * 139.95, 0.72, e, 0.11, 0.34, 4]);
-        }
-      }
-      for (let e = -138; e < 140; e += 8) {
-        for (let t of [-579.95, 84.95]) {
-          o.push([e, 0.72, t, 4, 0.34, 0.11]);
-        }
-      }
-      addProps(e, n, summer ? 0x918574 : 0xb2bdc6, o, false);
-      const posts = [];
-      for (let z = -576; z < 85; z += 12) {
-        for (const side of [-1, 1]) posts.push([side * 140.02, 0.49, z, 0.13, 0.98, 0.16]);
-      }
-      for (let x = -138; x < 140; x += 12) {
-        for (const z of [-580, 85]) posts.push([x, 0.49, z, 0.16, 0.98, 0.13]);
-      }
-      addProps(e, n, summer ? 0x665747 : 0x777c82, posts, false);
-    })(e);
+    addPracticeScenery(e, summer, addProps, drawTexture);
     u = (function (e, t) {
       const r = groundRandom(37);
       let i = [];
       for (let e = 0; e < 850; e++) {
         let t = r() > 0.5 ? 1 : -1;
-        const x = e < 600 ? t * (143 + r() * 76) : (r() - 0.5) * 385;
-        const z = e < 600 ? -610 + r() * 730 : (t > 0 ? 88 : -583) + t * 60 * r();
+        const alongSide = e % 10 < 7;
+        const x = alongSide ? t * (143 + r() * 76) : (r() - 0.5) * 385;
+        const z = alongSide ? -610 + r() * 730 : (t > 0 ? 88 : -583) + t * 60 * r();
         const height = 4 + r() ** 0.75 * 16;
-        const yaw = (e < 600 ? Math.PI / 2 : 0) + (r() - 0.5) * 1.05;
+        const yaw = (alongSide ? Math.PI / 2 : 0) + (r() - 0.5) * 1.05;
         i.push([x, height * 0.44, z, height * (0.37 + r() * 0.2), height, 1, yaw]);
       }
       let a = new MeshBasicMaterial({
@@ -311,38 +225,6 @@ export async function createWorld(e, t, season = 'winter') {
       t.colorSpace = SRGBColorSpace;
       return addProps(e, new PlaneGeometry(), a, i, false);
     })(e, a);
-    (function (e) {
-      let t = drawTexture(1024, 1024, (e) => {
-        e.strokeStyle = summer ? 'rgba(40,34,28,0.24)' : 'rgba(53,69,88,0.26)';
-        e.lineWidth = 2.1;
-        for (let t of [0, 1]) {
-          for (let n of [504, 520]) {
-            e.beginPath();
-            e.moveTo(n + t * 4, 1024);
-            e.bezierCurveTo(n + t * 3, 700, n + 15, 520, n + t * 22, 330);
-            e.bezierCurveTo(n + 50, 160, n + 75, 80, n + 50, 0);
-            e.stroke();
-          }
-        }
-        e.strokeStyle = summer ? 'rgba(46,40,35,0.19)' : 'rgba(75,95,115,0.21)';
-        for (let t = 0; t < 7; t++) {
-          e.beginPath();
-          e.arc(720 + t * 6, 400 + t * 8, 250 + (t % 2) * 16, 0.9, 5.6);
-          e.stroke();
-        }
-      });
-      let n = new Mesh(
-        new PlaneGeometry(100, 100),
-        new MeshBasicMaterial({
-          transparent: true,
-          map: t,
-          depthWrite: false,
-        }),
-      );
-      n.rotation.x = -Math.PI / 2;
-      n.position.set(-0.7, 0.006, -24);
-      e.add(n);
-    })(e);
   }
   let f = drawTexture(128, 256, (e) => {
     e.filter = `blur(9px)`;
@@ -393,7 +275,7 @@ export async function createWorld(e, t, season = 'winter') {
     if (!w) {
       c.shadow.mapSize.setScalar(f.shadowSize);
     }
-    ground?.(i, !w);
+    ground?.(i);
     let T = t?.contact(n, m);
     p.position.set(n.x, (T?.height ?? 0) + 0.025, n.z);
     v.setFromUnitVectors(y, T?.normal ?? y);

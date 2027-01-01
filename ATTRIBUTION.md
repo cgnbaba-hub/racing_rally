@@ -76,3 +76,7 @@ Die Beschriftungen der animierten Übersicht wurden mit [DejaVu Sans Bold](https
 ## Blender-Fahrzeuge im Spiel
 
 Die acht Szenen in [Blender.zip](docs/alpen/Blender.zip) und die 16 GLBs in [public/vehicles](public/vehicles/) sind eigene Weiterentwicklungen der oben dokumentierten Fahrzeugstudien in Blender 4.3.2. Die gleichen Fahrzeugdaten und Bildquellen dienten der Orientierung. Unter anderem wurden Lichtbänder, Aeroelemente, Radkästen, Querschnitte, Kennzeichenschrift, Bremsscheiben und Lackierung überarbeitet. Die Schrift auf den Modelltafeln besteht aus selbst gezeichneten Linien. Die Lackierungen sind eigene Entwürfe. Es wurden keine weiteren externen Modelle, Texturen oder Schriftdateien eingebunden. Die Markenrechte verbleiben bei den jeweiligen Inhabern. Die Szenen sind für das private Spiel erstellt, eine gesonderte Lizenz zur Weitergabe wurde nicht erteilt.
+
+## Überarbeitung von Bergstrecke und Übungsplatz
+
+Die neuen Geometrien, Schilder, Asphaltkarten, Geländedetails und die generierte Spiegelungsumgebung sind eigene Arbeiten für Racing Rally. Die Chalet-Standorte basieren auf dem bereits dokumentierten Kartenbestand mit Daten von © OpenStreetMap contributors (ODbL) und © swisstopo. Fassaden, Dachaufbauten, Licht, Bewuchs und Felsformen sind gestalterische Annäherungen. Das alpine Testzentrum ist fiktiv. Es wurden keine zusätzlichen externen Geodaten oder Texturpakete eingeführt.
