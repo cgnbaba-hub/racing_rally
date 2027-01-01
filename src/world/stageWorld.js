@@ -1,4 +1,5 @@
 import { asphaltDetailTextures, groundRandom, groundTexture, roadTexture } from './ground.js';
+import { chaletAtlas } from './chaletAtlas.js';
 import { addAlpineBuildings, guardrailGeometry } from './alpineScenery.js';
 import {
   BoxGeometry,
@@ -17,6 +18,7 @@ import {
   Object3D,
   PlaneGeometry,
   MirroredRepeatWrapping,
+  SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
   Uint8BufferAttribute,
@@ -34,11 +36,23 @@ export function signTexture(e, t, n = `#ffffff`) {
   i.strokeStyle = n;
   i.lineWidth = 8;
   i.strokeRect(15, 15, r.width - 30, r.height - 30);
+  if (t === '#ba1e2b') {
+    const shade = i.createLinearGradient(0, 0, 0, 256);
+    shade.addColorStop(0, '#ffffff28');
+    shade.addColorStop(.65, '#ffffff00');
+    shade.addColorStop(1, '#32051eaa');
+    i.fillStyle = shade;
+    i.fillRect(0, 0, 1024, 256);
+    i.fillStyle = '#fff';
+    for (const x of [22, 942]) for (let k = 0; k < 14; k++) {
+      i.fillRect(x + (k%2)*30, 23 + k*15, 30, 15);
+    }
+  }
   i.fillStyle = n;
   i.font = `bold ${e.length > 18 ? 92 : e.length > 12 ? 112 : 140}px Arial, sans-serif`;
   i.textAlign = `center`;
   i.textBaseline = `middle`;
-  i.fillText(e, 512, 132, 940);
+  i.fillText(e, 512, 132, 830);
   let a = new CanvasTexture(r);
   a.colorSpace = SRGBColorSpace;
   a.anisotropy = 4;
@@ -86,6 +100,16 @@ export async function loadStageFile(e) {
   }
   return t;
 }
+// All objects below are placed once in world coordinates. The groups are
+// attached only to the untransformed scene and never follow a moving parent.
+function freezePlacement(object) {
+  object.updateMatrix();
+  object.matrixWorld.copy(object.matrix);
+  object.matrixAutoUpdate = false;
+  object.matrixWorldAutoUpdate = false;
+  return object;
+}
+
 export function makeGeometry(e, t, n) {
   let r = new BufferGeometry();
   r.setAttribute(`position`, new Float32BufferAttribute(e, 3));
@@ -214,7 +238,7 @@ function createRoad(scene, points, snowTexture, summer) {
       geometry.setAttribute('color', new Float32BufferAttribute(data.colors, 3));
       const result = new Mesh(geometry, material);
       result.receiveShadow = true;
-      return result;
+      return freezePlacement(result);
     };
     chunks.push({
       from: points[first].distance,
@@ -351,7 +375,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       return Math.atan2(t.tx * n.tz - t.tz * n.tx, t.tx * n.tx + t.tz * n.tz);
     };
     let f = new BoxGeometry(1, 1, 1);
-    let p = new CylinderGeometry(0.5, 0.5, 1, 8);
+    let p = new CylinderGeometry(0.5, 0.5, 1, 5, 1, true);
     const stone = new IcosahedronGeometry(0.5);
     const vertices = stone.attributes.position;
     for (let index = 0; index < vertices.count; index++) {
@@ -362,10 +386,10 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       vertices.setXYZ(index, x * fracture + y * 0.22, Math.min(0.33, y * fracture), z * fracture);
     }
     stone.computeVertexNormals();
-    const drift = new IcosahedronGeometry(0.5, 1);
+    const drift = new SphereGeometry(0.5, 8, 4);
     const clump = new BufferGeometry();
     const blades = [];
-    for (let j=0;j<12;j++) {
+    for (let j=0;j<6;j++) {
       const a = j * 2.4, x = .31 * Math.cos(a), z = .35 * Math.sin(a);
       const bend = j % 2 ? .15 : -.13;
       blades.push(x-.05,-.12,z-.02, x+.05,-.12,z+.02, x+bend,.43+j%4*.18,z+.05,
@@ -414,7 +438,9 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       snowPole: [p, m.red],
       snowPoleTip: [p, m.reflector],
       grass: [clump, { color: new Color(0x717c39) }],
-      straw: [clump, { color: new Color(0x99924d) }],
+      straw: [clump, { color: new Color(0xc5a95e) }],
+      timber: [f, { color: new Color(0x78563b) }],
+      railWood: [f, { color: new Color(0xb19872) }],
       railBeam: [beam, m.steel],
       railJoint: [f, m.darkSteel],
       rockSnow: [stone, { color: new Color(0xe6eef2) }],
@@ -461,8 +487,8 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         const side = random() < .5 ? -1 : 1;
         for(let j=0;j<3;j++){
           const tuft = l(point,side,point.width / 2 + .79 + random()*1.23);
-          const height = .13 + random()*.27;
-          c(random()<.64?'grass':'straw',distance,tuft.x+point.tx*j*.29,point.y+.024,
+          const height = .18 + random()*.30;
+          c(random()<.64?'grass':'straw',distance,tuft.x+point.tx*j*.29,point.y+.072,
             tuft.z+point.tz*j*.29,.69,height,.56,random()*Math.PI);
         }
       }
@@ -585,6 +611,34 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       })(),
       side: 2,
     });
+    // Short pasture fences near timing gates. Stop at steep banks and curves.
+    // Use the post batch so that no extra materials or draws are needed.
+    for (const gate of y) {
+      const start = gate.distance;
+      for (const side of [-1, 1]) {
+        let previous;
+        for (let j = 0; j < 13; j++) {
+          const at = start + 3.5*j;
+          if (at >= a || Math.abs(d(at)) > .32) break;
+          const point = u(at);
+          const spot = l(point, side, point.width/2 + 3.2);
+          const ground = terrainHeight(spot.x, spot.z);
+          if (ground == null || Math.abs(ground - point.y) > 1.1) break;
+          spot.y = Math.max(point.y-.05, ground);
+          c('timber', at, spot.x, spot.y+.38, spot.z, .12, 1.56, .12, point.yaw);
+          if (previous) {
+            const dx = spot.x-previous.x, dz = spot.z-previous.z;
+            const dy = spot.y-previous.y;
+            const pitch = -Math.atan2(dy, Math.hypot(dx,dz));
+            for (const lift of [.49, .98]) {
+              c('railWood', at, (spot.x+previous.x)/2, (spot.y+previous.y)/2+lift,
+                (spot.z+previous.z)/2, .064, .118, Math.hypot(dx,dy,dz), Math.atan2(dx,dz), pitch);
+            }
+          }
+          previous = spot;
+        }
+      }
+    }
     for (let e of y) {
       let t = Math.max(i, Math.min(a - 3, e.distance + 16));
       let n = u(t);
@@ -628,7 +682,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
             side: 2,
           }),
         );
-        r.position.set(n.x, t.y + 2.05, n.z);
+        r.position.set(n.x - t.tx * .045, t.y + 2.05, n.z - t.tz * .045);
         r.rotation.y = t.yaw;
         s(f).group.add(r);
       }
@@ -638,6 +692,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       roughness: 0.62,
     });
     for (let e of o) {
+      e.small = [];
       for (let t of [f, p, stone, drift, beam, clump]) {
         let n = [...e.batches].filter(([e]) => h[e][0] === t);
         let r = n.reduce((e, [, t]) => e + t.length, 0);
@@ -660,13 +715,18 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         i.instanceMatrix.needsUpdate = true;
         i.castShadow = t === f || t === beam || t === stone;
         i.receiveShadow = true;
+        if (t === clump || t === drift || t === stone) e.small.push(i);
         e.group.add(i);
       }
+      e.group.traverse(freezePlacement);
       e.batches.clear();
     }
     return (t, n = 400) => {
       for (let r of o) {
         let i = r.to >= t - 85 && r.from <= t + n;
+        // Keep signs and rails at full range. Grass and scattered stones
+        // more than 100 metres ahead occupy very few pixels on Low.
+        if (i) for (const detail of r.small) detail.visible = n > 300 || r.from <= t + 100;
         if (i && !r.group.parent) {
           e.add(r.group);
         } else if (!i && r.group.parent) {
@@ -685,6 +745,9 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
   let m = p.getImageData(0, 0, d, d);
   let h = m.data;
   let g = new Uint8Array(d ** 2);
+  // Evaluate the seasonal response once per byte value, not per atlas texel.
+  const curve = exponent => Uint8ClampedArray.from({ length: 256 }, (_, value) => 255 * (value / 255) ** exponent);
+  const redCurve = curve(.84), greenCurve = curve(.79), blueCurve = curve(.92);
   for (let e = 0; e < h.length; e += 4) {
     const red = h[e];
     const green = h[e + 1];
@@ -693,9 +756,9 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     const forest = luminance < 91 && green > red * 0.92 && green > blue * 0.98;
     g[e / 4] = +forest;
     if (summer) {
-      h[e] = 255 * (red / 255) ** 0.84;
-      h[e + 1] = 255 * (green / 255) ** 0.79;
-      h[e + 2] = 255 * (blue / 255) ** 0.92;
+      h[e] = redCurve[red];
+      h[e + 1] = greenCurve[green];
+      h[e + 2] = blueCurve[blue];
       continue;
     }
     const water = blue > red * 1.31 && green > red * 1.12 && luminance < 120;
@@ -704,7 +767,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     h[e + 1] = water ? 84 + luminance * 0.32 : snow;
     h[e + 2] = water ? 103 + luminance * 0.39 : snow + 12;
   }
-  p.putImageData(m, 0, 0);
+
   o.dispose();
   let _ = new CanvasTexture(f);
   _.colorSpace = SRGBColorSpace;
@@ -723,11 +786,10 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
     side: 2,
   });
   let y = new Vector3(-24, 18, -12).normalize();
-  const buildingMap = solidTexture(255, 255, 255);
-  buildingMap.colorSpace = SRGBColorSpace;
+  const buildingMap = chaletAtlas();
   const buildingMaterial = new MeshStandardMaterial({ map: buildingMap, roughness: 0.94, vertexColors: true });
   r.colorSpace = SRGBColorSpace;
-  let C = new PlaneGeometry(1,1,4,2);
+  let C = new PlaneGeometry(1,1,2,1);
   const needles = C.attributes.position;
   for(let j=0;j<needles.count;j++) {
     const edge = Math.abs(needles.getX(j));
@@ -740,7 +802,24 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
   });
   let budget = 2;
   let pending = false;
-  let T = i.tiles.map(([n, r, a, o], s) => {
+  // Project contact shading directly into the existing orthophoto. Never write
+  // across a packed atlas boundary, even if the tree stands at the tile edge.
+  const shade = new Uint8Array(g.length);
+  const shadow = (x, z, height, left, top) => {
+    const reach = Math.ceil(height * .58);
+    const edge = u/2;
+    for (let step = 0; step <= reach; step++) {
+      const col = x + step;
+      if (col >= edge) break;
+      const row = z + (step >> 1);
+      const half = Math.round(.16 * height * (1 - step / reach));
+      for (let j = Math.max(0, row-half); j <= Math.min(edge-1, row+half); j++) {
+        const pixel = (top+j)*d + left + col;
+        shade[pixel] = Math.max(shade[pixel], 62 - 3*step);
+      }
+    }
+  };
+  const tiles = i.tiles.map(([n, r, a, o], s) => {
     let c = new Group();
     let f = s * 2690;
     let p = (e, t) => {
@@ -803,7 +882,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       }
       h.setAttribute(`color`, new Uint8BufferAttribute(_, 3, true));
       h.deleteAttribute(`normal`);
-      let x = new Mesh(h, v);
+      let x = freezePlacement(new Mesh(h, v));
       c.add(x);
       return x;
     };
@@ -831,6 +910,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       const height = (4 + T() ** 0.78 * 15) * Math.min(1, (2040 - c) / 450);
       const width = height * (0.36 + T() * 0.22);
       const angle = T() * Math.PI;
+      shadow(e*2, t*2, height, a, o);
       for (const yaw of [angle, angle + Math.PI / 2]) {
         O.push([i, c + height * 0.43, s, width, height, 1, yaw]);
       }
@@ -847,9 +927,10 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       }
     }
     addAlpineBuildings(c, houses, buildingMaterial, summer);
+    c.traverse(freezePlacement);
     return (t, i) => {
-      let a = Math.hypot(n + u / 2 - t.x, r + u / 2 - t.z);
-      if (a >= i.distance) {
+      const gap2 = (n + u / 2 - t.x)**2 + (r + u / 2 - t.z)**2;
+      if (gap2 >= i.distance**2) {
         if (c.parent) {
           e.remove(c);
         }
@@ -860,7 +941,7 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         if (ee) {
           ee.count = Math.round((O.length * i.density) / 2) * 2;
         }
-        m.visible = a > i.distance * 0.46;
+        m.visible = gap2 > (i.distance * .46)**2;
         if (!m.visible && !h) {
           // Höchstens zwei feine Kacheln pro Bild aufbauen, der Rest folgt in den nächsten Bildern.
           if (budget > 0) {
@@ -876,19 +957,43 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
       }
     };
   });
+  for (let pixel = 0; pixel < shade.length; pixel++) {
+    if (!shade[pixel]) continue;
+    const base = 4 * pixel;
+    const amount = shade[pixel] / 255;
+    h[base] *= 1 - amount;
+    h[base+1] *= 1 - .92 * amount;
+    h[base+2] *= 1 - .66 * amount;
+  }
+  p.putImageData(m, 0, 0);
+  // Candidate lists depend only on the car's current grid square and view
+  // radius. Retire previously visible tiles on jumps, resets and tier changes.
+  let cellX, cellZ, nearby = [];
   let E = -Infinity;
   let D = 0;
   let O;
   return (e, t, n, r) => {
     if (pending || !(Math.abs(t - E) < 7) || D !== n.distance || O !== r) {
+      const x = Math.floor(e.x / u);
+      const z = Math.floor(e.z / u);
+      if (cellX !== x || cellZ !== z || D !== n.distance) {
+        cellX = x;
+        cellZ = z;
+        const radius = n.distance + u / 2;
+        const candidates = [];
+        for (let j = 0; j < tiles.length; j++) {
+          const [left, top] = i.tiles[j];
+          if (Math.abs(left - x*u) <= radius && Math.abs(top - z*u) <= radius) candidates.push(tiles[j]);
+        }
+        for (const previous of nearby) if (!candidates.includes(previous)) previous(e, n);
+        nearby = candidates;
+      }
       E = t;
       D = n.distance;
       O = r;
       pending = false;
-      for (let t of T) {
-        t(e, n);
-      }
       budget = 2;
+      for (const update of nearby) update(e, n);
       s(t, n.distance);
       updateRoad(t, n.distance, r);
     }

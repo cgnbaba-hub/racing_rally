@@ -97,3 +97,7 @@ Brücke, Boxenbeschriftungen, Streckenmarkierungen und Reifenspuren sind eigene,
 ## Stadtdetails von Schlieren bis Zürich
 
 Die neuen Fenster, Ladenfronten, Geländer, Storen, Schienenunterlagen und Strassenränder sind eigens für Racing Rally generiert. Die Aufschriften bezeichnen fiktive Läden. Lage und Abmessungen orientieren sich an den oben genannten OSM-Daten. Keine zusätzlichen externen Fotos, Schriftdateien oder Modelle.
+
+## Alpendetails und Vergleichsbilder
+
+Eigene prozedurale Texturen für Holz, Mauerwerk, Fenster, Schotterrand und Fahrspuren, eigene Torgeometrie-Ergänzungen und Weidezäune. Der Baumschatten wird im Arbeitsspeicher in die Ansicht der bereits genannten SWISSIMAGE-Orthofotos eingerechnet. Die Standorte der Zäune und die Gestaltung der Häuser sind geschätzt. Die Bilder in `docs/strecken` sind eigene Bildschirmaufnahmen mit den oben dokumentierten Karten von © OpenStreetMap contributors (ODbL) und © swisstopo. Die selbst erstellten Grafiken und Bildschirmaufnahmen sind für dieses private Projekt bestimmt. Es wird keine gesonderte Lizenz zur Weitergabe erteilt.

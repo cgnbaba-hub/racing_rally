@@ -68,6 +68,8 @@ Die [ersten Studien](docs/fahrzeuge/README.md) dokumentieren die Vorstufe. Aktue
 
 ## Bergstrecke und Testzentrum
 
+[Streckenvergleich mit dem Stand von PR #6](docs/strecken/README.md). Die neuen Fenster und Fassaden sind teilweise als Textur gezeichnet. Zäune und Startbrücke sind rein optische Kulissen. Strassenführung und Kollisionsflächen bleiben unverändert.
+
 [Galerie, Video und Messung im Browser](docs/alpen/README.md). Beim Fahrtvergleich auf Low wurden auf der Sommerstrecke keine neuen WebGL-Programme verknüpft. Lange Blockaden, insbesondere beim manuellen Wechsel auf Medium, bleiben offen.
 
 Die Etappe enthält in Sommer und Winter detailliertere Chalets an 598 vorhandenen Gebäudepositionen, profilierte Leitplanken, Böschungen und Felsen. Der Übungsplatz besitzt eine markierte 400-m-Gerade, zwei Kreisflächen und eine Werkstatt. Die neuen Flächen sind optisch ausgearbeitet. Die Streckendaten, Fahrbahnphysik und Kollisionen sind unverändert.

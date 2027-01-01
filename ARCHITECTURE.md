@@ -49,3 +49,9 @@ Die Modellprüfung in `src/cars/models.js` gilt auch für lokale Modelle. `asset
 ## Stadtzellen
 
 `cityWorld.js` erzeugt beim Laden einen gemeinsamen Fassadenatlas mit vier Stilen. Eine indizierte Geometrie pro Zelle enthält Dächer und Wände. Gebäude werden nach der Umlaufrichtung ihrer Grundfläche ausgerichtet. Für Strassen teilen sich benachbarte Dreiecke die Eckpunkte des Abschnitts. Randsteine liegen in der schon vorhandenen Gruppe für Markierungen. Sobald alle sichtbaren Zellen geladen sind, erfolgt die nächste Prüfung nach zwei Metern Bewegung oder beim Wechsel der Vegetationsdichte.
+
+## Bergstrecke
+
+`chaletAtlas.js` erzeugt beim Laden eine 512 × 512 Pixel grosse Textur. Pro Chalet teilen sich Fenster, Läden und Wandverkleidung diese Bildfläche. Die Geländeaufbereitung verwendet pro Farbkanal eine Tabelle mit 256 Einträgen für die Sommerfarben. Baumschatten werden einmal in die bestehende Geländeansicht eingetragen. Die Baumkronen bestehen weiterhin aus zwei gekreuzten, geknickten Flächen mit je vier Dreiecken. Die Weidezäune nutzen denselben Zeichenaufruf wie Strassenpfosten. Ihre Standorte betreffen nur die Grafik.
+
+Die Geländekacheln werden nur bei einem Wechsel des 192-m-Rasterfelds oder der Sichtweite neu vorausgewählt. Die sichtbare Teilmenge wird bei den regulären Streckenaktualisierungen gegen die Entfernung geprüft. Beim Rücksetzen werden auch Kacheln des alten Bereichs entfernt. Die Ortsmatrizen fester Objekte sind vorberechnet, da die Gruppen selbst unbewegt im Weltursprung liegen. Low blendet Gruppen aus Gras, Steinen und Schneeverwehungen aus, deren 240-m-Abschnitt mehr als 100 m voraus beginnt. Tore, Wegweiser, Pfosten und Leitplanken behalten die volle Sichtweite.

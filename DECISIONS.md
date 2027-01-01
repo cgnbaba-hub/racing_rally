@@ -15,3 +15,7 @@
 ## Zwei Blender-Exporte je Fahrzeug
 
 Die Karosserie wird in Blender modelliert und als GLB geliefert. Pro gewähltem Auto werden beide Detailstufen beim Start eingelesen, damit während des Fahrens keine Modelle nachgeladen werden. Der Wechsel zwischen Low und Medium behält dieselbe Geometrie. Ein eigenes Modell kann wie bisher beide Stufen ersetzen. Die alte Code-Geometrie bleibt bei defekten Dateien verfügbar. Die Abmessungen aus den Fahrzeugdaten sind verbindlich, das Dachmass des GT3 RS schliesst den höheren Flügel nicht ein.
+
+## Detailstufe für statische Streckenelemente
+
+Die Messung trennt die Anzahl der Zeichenaufrufe und Dreiecke von der tatsächlich beobachteten Blockierzeit. Ein geringerer Geometrieaufwand kann durch mehr Texturspeicher, Pixelarbeit oder Ladeaufwand aufgewogen werden. Deshalb werden vergleichbare Browserbilder und der Fahrtest separat protokolliert. Fassadendetails teilen sich vorberechnete Texturen. Separate Geometrie pro Fenster würde auch weit entfernte Häuser verteuern. Die Stadtszenen benötigen für die grössere Textur bei RGBA8 mit Mipmaps rechnerisch rund 6,6 MiB zusätzlich, weitere Fassaden kommen mit derselben Textur aus.

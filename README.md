@@ -2,6 +2,8 @@
 
 Fahre von Kerns über Stöckalp und Melchsee-Frutt bis zum Tannensee. Der Start ohne Parameter ist in Stöckalp mit dem Toyota GR Yaris Rally2. Beim ersten Aufruf ist Winter eingestellt. Für den Porsche oder Pagani empfiehlt sich zum Einstieg **Esc → Jahreszeit → Sommer → Fahrt starten**. Bei fest gewähltem Belag vorher auf **Streckenprofil** zurückstellen.
 
+[Sechs Streckenansichten im Vorher-Nachher-Vergleich und Messwerte](docs/strecken/README.md)
+
 ## Freies Fahren von Schlieren bis Zürich
 
 Wähle **Esc → Startort** und dann Kesslerplatz, Bahnhof Altstetten, Escher-Wyss-Platz, Hauptbahnhof oder Bürkliplatz. Die Karte ist durchgehend: 8,9 × 4,9 km mit 443 km Strassen und 25 590 Gebäuden. Du kannst überall frei abbiegen. **R** setzt das Auto auf eine nahe Strasse zurück. Im Winter ist die Strasse nass, abseits liegt Schnee.
