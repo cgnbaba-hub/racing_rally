@@ -1,9 +1,11 @@
+import { EXTRA_VOICES } from "./extraVoices.js";
 // Exhaust events span a four-stroke cycle (0–1 = 720 degrees). Runner delays in ms
 // produce interference where the exhaust branches meet. Dimensions, acoustic
 // resonances [Hz, Q, dB], and layer levels are tuned synthesis parameters.
 const even = (count) => Array.from({ length: count }, (_, i) => i / count);
 
 export const VOICES = {
+  ...EXTRA_VOICES,
   yaris: {
     fire: even(3), bank: [0, 0, 0], runner: [0, 0.5, 0.9], pipe: [2.12],
     pulse: 0.19, rasp: 0.8, drive: 1.9, intake: 0.42, tone: [[145, 0.85, 5], [510, 1.1, 3], [1780, 1.1, 2]], reflection: 0.42, intakeHz: 380, airHz: 2700,

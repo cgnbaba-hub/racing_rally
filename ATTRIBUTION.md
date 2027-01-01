@@ -105,3 +105,30 @@ Eigene prozedurale Texturen für Holz, Mauerwerk, Fenster, Schotterrand und Fahr
 ### Haltestellen, Wanderwege und Übungsplatz
 
 Eigene Geometrie und prozedurale Motive in `cityStops.js`, `cityWorld.js`, `trailFurniture.js`, `stageWorld.js` und `practiceScenery.js`. Die Platzierung verwendet die oben genannten bestehenden Kartendaten (© OpenStreetMap-Mitwirkende, ODbL, sowie die bereits dokumentierten Höhen- und Streckendaten). Wartehallen, Oberleitungen, Wegweiser, Holzstapel, Rallyefahnen und Bodenmotive sind frei gestaltet. Keine neuen externen Assets oder Datenlizenzen.
+
+### Erweiterung des Fuhrparks auf 22 Fahrzeuge
+
+Die folgenden Artikel der englischsprachigen Wikipedia sind Sekundärquellen zur Identifikation, zu Abmessungen und technischen Eckdaten. Es wurden nur einzelne Fakten übernommen, keine Artikeltexte, Bilder, Tonspuren oder 3D-Daten. Artikeltexte stehen bei den jeweiligen Mitwirkenden unter CC BY-SA 4.0, die Versionsgeschichte ist auf jeder Seite verlinkt. Hersteller, Typbezeichnungen und Marken gehören ihren jeweiligen Inhabern.
+
+- [Bugatti Chiron](https://en.wikipedia.org/wiki/Bugatti_Chiron) (`chiron`)
+- [Koenigsegg Jesko Attack](https://en.wikipedia.org/wiki/Koenigsegg_Jesko) (`jesko`)
+- [Ferrari LaFerrari](https://en.wikipedia.org/wiki/LaFerrari) (`laferrari`)
+- [McLaren P1](https://en.wikipedia.org/wiki/McLaren_P1) (`p1`)
+- [Porsche 918 Spyder](https://en.wikipedia.org/wiki/Porsche_918_Spyder) (`spyder918`)
+- [Ferrari 488 Pista](https://en.wikipedia.org/wiki/Ferrari_488) (`pista`)
+- [McLaren 720S](https://en.wikipedia.org/wiki/McLaren_720S) (`720s`)
+- [Lamborghini Huracán STO](https://en.wikipedia.org/wiki/Lamborghini_Hurac%C3%A1n) (`sto`)
+- [Mercedes-AMG GT Black Series](https://en.wikipedia.org/wiki/Mercedes-AMG_GT) (`amgblack`)
+- [Nissan GT-R Nismo](https://en.wikipedia.org/wiki/Nissan_GT-R) (`gtr`)
+- [Ford Puma Rally1](https://en.wikipedia.org/wiki/Ford_Puma_Rally1) (`puma`)
+- [Hyundai i20 N Rally1](https://en.wikipedia.org/wiki/Hyundai_i20_N_Rally1) (`i20`)
+- [Peugeot 205 T16 Evo 2](https://en.wikipedia.org/wiki/Peugeot_205) (`t16`)
+- [Mitsubishi Lancer Evolution VI](https://en.wikipedia.org/wiki/Mitsubishi_Lancer_Evolution) (`evo6`)
+
+Die Werte unter `estimated` in `src/cars/expansion.js` sind eigene Schätzungen für das Spiel. Das gilt insbesondere für Fahrwerk, Drehmomentverlauf, Aero, Getriebeabstimmung und für nicht eindeutig belegte Variantenwerte. Beim Jesko dient der Benzinbetrieb als Referenz. Die Rally1-Hybride orientieren sich an der Generation von 2022. Die Sprintzeiten entstehen ausschliesslich in der Simulation.
+
+Eigene Projektarbeit unter den Bedingungen dieses Repositories, ohne zusätzliche Fremdlizenz oder Freigabe zur externen Weiterverwertung
+
+- Blender-Skripte unter `tools/blender/`, 28 zugehörige GLBs in `public/vehicles/`, Karosserieformen, Materialien, Beschriftung und prozedurale Ersatzmodelle. Die Modelle sind stilisierte Annäherungen.
+- Die 22 Vorschaubilder in `src/cars/previews/`, der stumme Film und die Übersicht in `docs/garage/` sind eigene Studioansichten dieser und der acht vorhandenen Modelle. Einblendungen im Film mit [DejaVu Sans Bold](https://dejavu-fonts.github.io/License.html) unter der DejaVu-Schriftlizenz. Es wird keine Schriftdatei mitgeliefert. Spielansichten verwenden die bereits dokumentierten Spielinhalte.
+- Neue JS-Module, Tests, Messskript, Datenblätter und synthetische Motorprofile sind selbst erstellt. Die zusätzlichen Stimmen enthalten keine fremden Aufnahmen.

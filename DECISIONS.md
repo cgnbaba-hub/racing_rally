@@ -19,3 +19,9 @@ Die Karosserie wird in Blender modelliert und als GLB geliefert. Pro gewähltem 
 ## Detailstufe für statische Streckenelemente
 
 Die Messung trennt die Anzahl der Zeichenaufrufe und Dreiecke von der tatsächlich beobachteten Blockierzeit. Ein geringerer Geometrieaufwand kann durch mehr Texturspeicher, Pixelarbeit oder Ladeaufwand aufgewogen werden. Deshalb werden vergleichbare Browserbilder und der Fahrtest separat protokolliert. Fassadendetails teilen sich vorberechnete Texturen. Separate Geometrie pro Fenster würde auch weit entfernte Häuser verteuern. Die Stadtszenen benötigen für die grössere Textur bei RGBA8 mit Mipmaps rechnerisch rund 6,6 MiB zusätzlich, weitere Fassaden kommen mit derselben Textur aus.
+
+## 14 zusätzliche Modelle und Fahrzeugvergleich
+
+Wir ergänzen fünf Hypercars, fünf GT- und Sportwagen sowie vier Rallyefahrzeuge aus zwei aktuellen und zwei historischen Baureihen. Die vier Rallyeplätze sind eine Auswahl für diesen Ausbau. Statt eines zusätzlichen Echtzeit-Renderers im Menü dient ein eingebettetes Studiofoto pro Modell als Vorschau. Das hält die GPU während der Auswahl frei. Die grosse Einzeldatei wächst durch die zwei GLBs pro Auto. Im normalen Vite- und Artifact-Betrieb werden nur die Modelle für das gewählte Fahrzeug angefordert.
+
+Die Sprintzeiten stammen aus dem Spiel. Veröffentlichte Herstellerzeiten verwenden unterschiedliche Bedingungen und helfen beim Vergleich mit dem eigenen Fahrverhalten nur eingeschränkt.

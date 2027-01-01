@@ -1,4 +1,6 @@
 import { buildRallyCar } from './rallyModels.js';
+import { buildReserveCar } from './reserve.js';
+import { EXPANSION } from './expansion.js';
 import { buildRoadCar } from './detail.js';
 import { LoadingManager, Mesh, Texture, Vector3 } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -111,8 +113,9 @@ export async function loadCar(e, t) {
       console.warn(`Unable to use vehicle GLB`, e);
     }
   }
+  const build = Object.hasOwn(EXPANSION, e) ? buildReserveCar : n.rally ? buildRallyCar : buildRoadCar;
   return {
-    ...(n.rally ? buildRallyCar(e, n, mergeByMaterial) : buildRoadCar(e, n, mergeByMaterial)),
+    ...build(e, n, mergeByMaterial),
     label: t ? `GLB ungültig · Prozedurales Modell` : `Prozedurales 3D-Modell`,
   };
 }

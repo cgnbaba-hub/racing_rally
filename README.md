@@ -20,7 +20,7 @@ Die Karte basiert auf OpenStreetMap. Sie ist eben: Brücken und Unterführungen 
 
 ## Hörproben
 
-Öffne `Motoren.html` im ZIP für den [Vergleich der acht Motoren](SOUND.md). Im Spiel ändert **C** neben der Kamera auch die Klangperspektive.
+Der [Klangvergleich](SOUND.md) behandelt die ersten acht Motoren. Die 14 zusätzlichen Autos nutzen synthetische Platzhalter. Im Spiel ändert **C** neben der Kamera auch die Klangperspektive.
 
 ## Start
 
@@ -41,7 +41,7 @@ npm run dev
 | `npm run build` | Browser-Build in `dist/` |
 | `npm run offline` | Neuer Build samt `dist/offline/Racing-Rally.html`, Mac-Starter und Hinweisen |
 | `node tools/drive.mjs 0 yaris winter` | Prüffahrt der ganzen Etappe mit Zeitnahme und Ghost |
-| `node scripts/render-sounds.mjs --check` | Motorpegel und Frequenzanteile aller acht Fahrzeuge |
+| `node scripts/render-sounds.mjs --check` | Motorpegel und Frequenzanteile aller 22 Fahrzeuge |
 
 Der nächste Build leert `dist/`. Sichere eigene Exporte vorher. Die [Geodaten-Pipeline](tools/README.md) wird nur für neue Streckendaten gebraucht.
 
@@ -64,6 +64,7 @@ Die **Ideallinie** hilft bei «Zielpunkt» und «Selbst fahren»: aussen anfahre
 | Lenken | ← / → oder A / D | Stick horizontal oder Steuerkreuz |
 | Handbremse | Leertaste | B |
 | Vorwärts / rückwärts unter 1 m/s | X | L |
+| Fahrzeugdaten öffnen | I | Im Fahrzeug-Setup |
 | Kamera wechseln | C | A |
 | Steuerung wechseln | V | R |
 | Karte und Navigation | M | − |
@@ -96,7 +97,7 @@ Im Setup lädt **Fahrt starten** Fahrzeug, Jahreszeit, Start und Modus neu. **We
 | --- | --- |
 | `start` | `schlieren`, `altstetten`, `hardbruecke`, `hauptbahnhof` oder `buerkliplatz` für die Stadt, `kerns` ab km 0, `stockalp` ab km 12,960, `kehren` ab km 16,995, `frutt` ab km 20,697 oder `test` für den Übungsplatz |
 | `season` | `winter` oder `summer`. Die Wahl im Setup wird lokal gespeichert. |
-| `car` | `yaris` Rally2, `yaris1` Rally1, `s1e2` Audi Sport quattro, `deltas4` Lancia Delta S4, `impreza` Subaru WRC ’97, `stratos` Lancia Stratos HF, `gt3rs` Porsche 911 oder `huayra` Pagani |
+| `car` | `yaris` Rally2, `yaris1` Rally1, `s1e2` Audi Sport quattro, `deltas4` Lancia Delta S4, `impreza` Subaru WRC ’97, `stratos` Lancia Stratos HF, `gt3rs` Porsche 911 oder `huayra` Pagani, weitere IDs siehe [Fuhrpark](#fuhrpark) |
 | `surface` | Optional fester Belag mit `dry`, `wet`, `gravel`, `slush`, `snow` oder `ice` |
 | `mode` | `free` freies Fahren, `time` Zeitfahren, `drift` Punkte sammeln |
 
@@ -106,11 +107,25 @@ Im Setup lädt **Fahrt starten** Fahrzeug, Jahreszeit, Start und Modus neu. **We
 
 Die Etappe ist 24,054 km lang. Die einspurige Fruttstrasse ist im Spiel auf rund 4,5 m ausgelegt. Breite, Beläge und der für die Rallye verbreiterte Weg ab Melchsee-Frutt sind Annahmen. Die Szene sagt nichts über reale Freigaben oder Strassenzustände aus.
 
+## Fuhrpark
+
+Drücke **I** oder öffne **Setup → Fahrzeugdaten**. Wähle ein anderes Auto, um das Bild, Leistung, Drehmoment, Gewicht, PS pro Tonne, Radstand, Antrieb, Gänge, Drehzahlgrenze und die simulierte Sprintzeit zu sehen. Erst **Fahrt starten** übernimmt die Auswahl. **Esc** setzt die bisherige Fahrt fort. Das Zeichen ≈ steht für Schätzwerte. Die Zeiten gelten für einen stehenden Start bei Vollgas auf trockenem Asphalt im Sommer mit Standardhilfen.
+
+[42 Sekunden Rundumsicht](docs/garage/Racing-Rally.mp4) · [14 Modelle als Bild](docs/garage/Fuhrpark.jpg)
+
+| Neue Fahrzeuge | IDs für `?car=` in gleicher Reihenfolge |
+| --- | --- |
+| Bugatti Chiron, Koenigsegg Jesko Attack, Ferrari LaFerrari, McLaren P1, Porsche 918 Spyder | `chiron`, `jesko`, `laferrari`, `p1`, `spyder918` |
+| Ferrari 488 Pista, McLaren 720S, Lamborghini Huracán STO, Mercedes-AMG GT Black Series, Nissan GT-R Nismo | `pista`, `720s`, `sto`, `amgblack`, `gtr` |
+| Ford Puma Rally1, Hyundai i20 N Rally1, Peugeot 205 T16 Evo 2, Mitsubishi Lancer Evolution VI | `puma`, `i20`, `t16`, `evo6` |
+
 ## Blender-Fahrzeuge
+
+Die 14 neuen Szenen kannst du mit Blender 4.3.2 und Node im Projektverzeichnis neu erzeugen. Der Befehl `blender -b --factory-startup --python-exit-code 1 -P tools/blender/generate.py --` schreibt die bearbeitbaren Szenen und beide GLBs je Auto nach `dist/blender/`. Für einzelne Autos IDs nach dem letzten `--` angeben. Änderungen vor dem nächsten Vite-Build aus `dist` sichern. Nur die fertigen GLBs in `public/vehicles/` übernehmen. Nach Änderungen an der Abstimmung `node scripts/measure-sprints.mjs` ausführen.
 
 [28-Sekunden-Film](docs/alpen/Autos.mp4) · [Vergleichsbilder der Autos und Strecken mit Messprotokoll](docs/alpen/README.md)
 
-Alle acht Autos sind in zwei Stufen enthalten. **Low**, **Medium** und die Automatik verwenden das kompakte Modell. **High** und **Ultra** zeigen die detaillierte Version mit profilierten Reifen, Bremsscheiben, Innenraum und Karosseriedetails. Der Wechsel erfolgt über **Esc → Grafik**. Für das Spiel wird kein Blender benötigt. Die [acht bearbeitbaren Szenen](docs/alpen/Blender.zip) sind die Grundlage der High-Modelle. Die Abmessungen folgen den Fahrzeugdaten, die Karosserien sind nach Bildreferenzen angenähert.
+Alle 22 Autos sind in zwei Stufen enthalten. **Low**, **Medium** und die Automatik verwenden das kompakte Modell. **High** und **Ultra** zeigen die detaillierte Version mit profilierten Reifen, Bremsscheiben, Innenraum und Karosseriedetails. Der Wechsel erfolgt über **Esc → Grafik**. Für das Spiel wird kein Blender benötigt. Die [acht bearbeitbaren Szenen](docs/alpen/Blender.zip) sind die Grundlage der ersten acht High-Modelle. Die Abmessungen folgen den Fahrzeugdaten, die Karosserien sind nach Bildreferenzen angenähert.
 
 ## Eigene Modelle und Aufnahmen
 

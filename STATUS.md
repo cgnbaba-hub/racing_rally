@@ -1,5 +1,9 @@
 # Stand
 
+## Fuhrpark mit 22 Autos
+
+Unter **I** oder **Setup → Fahrzeugdaten** stehen alle Modelle mit Studioansicht, Fahrwerten und simulierter 0–100-Zeit. Die 14 neuen Karosserien sind eigene Blender-Annäherungen, die Motorprofile synthetische Platzhalter. Schätzwerte, Quellen und die Vereinfachung der Hybridantriebe sind dokumentiert. Eine fahrzeugspezifische Validierung mit realen Messfahrten steht aus.
+
 ## Herkunft des Codes
 
 Für die Rekonstruktion lag der ursprüngliche TypeScript-Quellcode damals nicht vor. Er wurde aus der fertigen `Racing-Rally.html` zurückgewonnen. `main.js`, `view.js`, `run.js`, `world/world.js`, `world/stageWorld.js` und `cars/models.js` tragen deshalb noch kurze, maschinell erzeugte Variablennamen. Physik, Strecke, Eingabe, Grafikautomatik und Klang sind neu geschrieben.
@@ -37,7 +41,7 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 
 ## Grafik und freies Fahren in Schlieren
 
-- Alle acht Fahrzeuge verwenden überarbeitete eigene Blender-Modelle in zwei Detailstufen. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der GT3-RS-Flügel reicht im Modell bis etwa 1,51 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
+- Die ursprünglichen acht Fahrzeuge verwenden überarbeitete eigene Blender-Modelle in zwei Detailstufen. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der GT3-RS-Flügel reicht im Modell bis etwa 1,51 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
 - Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke auf Low/Medium, 80 000 auf High/Ultra und höchstens 40 Meshes je Stufe ohne browserabhängige Texturen. Das ist kein Bildratentest.
 - Bergstrecke und Übungsplatz haben detailliertere Oberflächen. Auf der Etappe kommen differenzierte Böschungen, Felsen und Dächer hinzu.
 - Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start am Kesslerplatz. Brücken und Unterführungen sind vereinfacht.
@@ -69,7 +73,7 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 ## Ton am Handy und Klangbank
 
 - `src/audio/session.js` meldet den Ton auf iPhones als Wiedergabe an, damit ihn der Stummschalter nicht unterdrückt. Oben gibt es auf Touch-Geräten einen Tonknopf. Geprüft mit iPhone- und Android-Profil in Chromium samt Artifact-Regeln, nicht auf einem echten iPhone.
-- Alle acht Autos nutzen eine Klangbank aus KI-erzeugten Motorklängen (siehe `SOUND.md`). Der berechnete Motor läuft nur, bis sie geladen ist oder wenn sie fehlt.
+- Die ersten acht Autos nutzen eine Klangbank aus KI-erzeugten Motorklängen (siehe `SOUND.md`). Der berechnete Motor läuft nur, bis sie geladen ist oder wenn sie fehlt.
 - Schlieren startet an der Haltestelle Kesslerplatz (Badenerstrasse, Position aus OpenStreetMap).
 
 ## Fahrzeugmodelle im Spiel
