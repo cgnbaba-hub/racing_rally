@@ -1507,7 +1507,7 @@ async function startGame(a) {
         d.reset();
         g.say('Ins Wasser gefahren', 'Weiter geht es auf der nächsten Strasse.', 2500);
       }
-      u.render(d, g.camera(), m.finished ? 1 : v, t, m);
+      u.render(d, g.camera(), m.finished ? 1 : v, t, m, w.brake > .05);
       if (e >= S || !S || m.finished) {
         g.display(x, w);
         S = e + 32;

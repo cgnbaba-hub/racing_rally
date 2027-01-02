@@ -16,6 +16,8 @@ import {
   Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
+import { reflectionProbe } from './world/reflections.js';
+import { finishFleet } from './cars/finish.js';
 import { loadFleetCar, poseWheel } from './cars/fleet.js';
 import { VEHICLES } from './cars/specs.js';
 import { createWorld } from './world/world.js';
@@ -60,6 +62,8 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
   let o = fleet.low;
   let s = VEHICLES[t];
 
+  const probe = reflectionProbe(!!n?.city, !summer);
+  const lightBrakes = finishFleet(fleet, s, probe);
   i.add(o.root);
   let l;
   let u = new MeshBasicMaterial({
@@ -68,7 +72,7 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
     opacity: 0.24,
     depthWrite: false,
   });
-  let d = await (n?.city ? createCityWorld : createWorld)(i, n, season);
+  let d = await (n?.city ? createCityWorld : createWorld)(i, n, season, probe);
   let f = (function (e) {
     let t = new InstancedMesh(
       new BoxGeometry(1, 1, 1),
@@ -315,6 +319,7 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
     dispose() {
       released = true;
       const gl = r.backend.gl;
+      probe.dispose();
       r.dispose();
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
     },
@@ -331,13 +336,13 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
       w = false;
       m = true;
     },
-    render(e, t, h, D, O) {
+    render(e, t, h, D, O, braking = false) {
       if (E && w && !O.finished && !document.hidden) {
         g.frame(D);
       }
       E = false;
       let k = g.profile;
-      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio, driver?.stamp, school?.stamp].join(
+      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio, driver?.stamp, school?.stamp, braking].join(
         `:`,
       );
       if (!m && (O.finished || (!w && e.speed < 0.001)) && T === ee) {
@@ -348,6 +353,7 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
       }
       T = ee;
       m = false;
+      lightBrakes(braking);
       const model = k.post ? fleet.high : fleet.low;
       if (model !== o) {
         i.remove(o.root);

@@ -4,22 +4,17 @@ import {
   CanvasTexture,
   Color,
   CylinderGeometry,
-  DataTexture,
-  DataUtils,
   DirectionalLight,
   FogExp2,
   Float32BufferAttribute,
-  HalfFloatType,
   HemisphereLight,
   InstancedMesh,
-  LinearSRGBColorSpace,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   PlaneGeometry,
   Quaternion,
-  RGBAFormat,
   MirroredRepeatWrapping,
   SRGBColorSpace,
   TextureLoader,
@@ -115,7 +110,7 @@ function practiceFloor(scene, seasonalMap, summer) {
   };
 }
 
-export async function createWorld(e, t, season = 'winter') {
+export async function createWorld(e, t, season = 'winter', probe) {
   const summer = season === 'summer';
   let n = new TextureLoader();
   let [r, i, a] = await Promise.all(
@@ -160,42 +155,7 @@ export async function createWorld(e, t, season = 'winter') {
   e.add(c, c.target, summer
     ? new HemisphereLight(0xd9ebff, 0x827953, 1.49)
     : new HemisphereLight(0xd9e8ff, 0xa6aec0, 1.52));
-  let l = (function () {
-    let e = new Uint16Array(131072);
-    let t = new Vector3(-24, 18, -12).normalize();
-    let n = new Vector3();
-    let r = new Color(0.24, 0.47, 0.92);
-    let i = new Color(1.3, 1.5, 1.75);
-    let a = new Color(0.67, 0.74, 0.88);
-    let o = new Color();
-    let s = 0;
-    for (let c = 0; c < 128; c++) {
-      let l = ((c + 0.5) / 128 - 0.5) * Math.PI;
-      for (let c = 0; c < 256; c++) {
-        let u = ((c + 0.5) / 256 - 0.5) * 2 * Math.PI;
-        n.set(Math.cos(l) * Math.cos(u), Math.sin(l), Math.cos(l) * Math.sin(u));
-        // A dark, irregular valley horizon gives the clear coat a reference
-        // line and separates the sky from the meadow or snow below.
-        let d = Math.max(0, n.dot(t));
-        let f = d ** 3800 * 80 + d ** 30 * 1.6;
-        o.copy(i).lerp(n.y > 0 ? r : a, Math.sqrt(Math.abs(n.y)));
-        const ridge = .14 + .049*Math.cos(u*9) + .043*Math.sin(u*5) + .02*Math.sin(u*17);
-        if (l > -.07 && l < ridge) {
-          const glint = .65+.35*Math.sin(76*u);
-          o.setRGB(.095*glint,.161*glint,.157*glint);
-        } else if (summer && l <= -.07) o.multiplyScalar(.5);
-        for (let t of [o.r + f, o.g + f * 0.91, o.b + f * 0.77, 1]) {
-          e[s++] = DataUtils.toHalfFloat(t);
-        }
-      }
-    }
-    let c = new DataTexture(e, 256, 128, RGBAFormat, HalfFloatType);
-    c.mapping = 303;
-    c.colorSpace = LinearSRGBColorSpace;
-    c.needsUpdate = true;
-    return c;
-  })();
-  e.environmentIntensity = 0.37;
+  e.environmentIntensity = 0.53;
   let u;
   let d = t ? await createStageWorld(e, t, i, a, season) : null;
   if (t) {
@@ -270,7 +230,7 @@ export async function createWorld(e, t, season = 'winter') {
     if (u) {
       u.count = Math.round(u.instanceMatrix.count * f.density);
     }
-    e.environment = f.post ? l : null;
+    e.environment = f.post ? probe : null;
     c.castShadow = !w;
     if (!w) {
       c.shadow.mapSize.setScalar(f.shadowSize);

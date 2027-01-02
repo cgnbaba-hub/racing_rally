@@ -8,7 +8,7 @@ from trim import badge
 # Paint, wheel, glass header intersections and deck heights. Stations are
 # interpolated independently of the actual wheelbase used for the openings.
 FORM = {
-    'chiron': ('#1967df','#e5e2d9',(-1.03,.76,-.23,.592,.51,.579,1.51,.69),(.57,.61,.805,.897,.887,.814,.936,.89,.805)),
+    'chiron': ('#1967df','#e5e2d9',(-1.03,.76,-.23,.592,.51,.579,1.51,.69),(.63,.672,.793,.904,.86,.796,.95,.88,.822)),
     'jesko': ('#efede9','#323438',(-1.20,.74,-.238,.548,.425,.522,1.25,.61),(.344,.412,.64,.825,.786,.718,.895,.84,.723)),
     'laferrari': ('#cb090c','#bec5ca',(-1.11,.685,-.18,.514,.4,.504,1.24,.557),(.386,.455,.686,.852,.764,.711,.908,.818,.741)),
     'p1': ('#ff7504','#353840',(-1.19,.714,-.232,.51,.322,.49,1.3,.608),(.473,.519,.673,.859,.798,.723,.931,.803,.732)),
@@ -51,7 +51,7 @@ def hull(c):
             rear=[];fore=[]
             for face in faces:
                 x,y,z=[sum(pts[idx][axis] for idx in face)/len(face) for axis in range(3)]
-                is_rear = y > .02 + .944*sqrt(max(0,1-((z-.666)/.526)**2))
+                is_rear = y > .026 + .865*sqrt(max(0,1-((z-.659)/.517)**2))
                 (rear if is_rear or z>1.08 else fore).append(face)
             if rear:
                 k.groups['Body'][i]=('paint',pts,fore,sm)
@@ -170,45 +170,95 @@ def cover(c,x,y,b,w):
         loft('dark',[slat(v-.016,.012),slat(v+.012,.03),slat(v+.016,.01)])
 
 def chiron(c):
-    # The horseshoe extends well above the two lower intakes.
     f,b=c.F,c.B
-    horseshoe=[(-.148,.158),(-.198,.328),(-.189,.457),(-.15,.527),(-.103,.563),(0,.579),
-               (.103,.563),(.15,.527),(.189,.457),(.198,.328),(.148,.158)]
-    opening(c,horseshoe,False,'steel',.063)
-    for x in seq(11)[1:-1]:
-        u=.272*(x-.5)
-        rod('dark',(u,f-.026,.173),(u,f-.026,.54-u*u),.0035,5)
-    ell('red',(0,f-.065,.507),(.055,.014,.027))
+    k.colors['paint']='#1384e9'
+    k.colors['rim']='#a2acb6'
+    k.colors['brake']='#1576be'
+    # Round the horseshoe crown, tapering into the lower splitter.
+    ring=[(-.143,.152),(-.183,.267),(-.195,.396)]
+    ring += [(-.195*cos(t*pi),.396+.221*sin(t*pi)) for t in seq(18)[1:]]
+    ring += [(.183,.267),(.143,.152)]
+    opening(c,ring,False,'steel',.075)
+    if not c.low:
+        for j in range(23):
+            x=(j-11)*.014
+            h=.385+.181*sqrt(max(0,1-(x/.166)**2))
+            rod('dark',(x,f-.024,.181),(x,f-.024,h),.0025,4)
+        for i in range(21):
+            z=.202+.017*i
+            r=min(.161,.137+.18*(z-.202)) if z<.387 else .16*sqrt(1-((z-.387)/.185)**2)
+            rod('dark',(-r,f-.023,z),(r,f-.023,z),.002,4)
+    ell('steel',(0,f-.067,.521),(.060,.013,.032))
+    ell('#a21117',(0,f-.077,.521),(.056,.010,.027))
+    if not c.low:
+        badge('BUGATTI',f-.088,.521,-.082,.012,'steel')
+    # Chin, centre keel and two ribbed radiator inlets.
+    tube('paint',[deck(0,mix(f+.009,-1.055,t),.006) for t in seq(22)],.009)
     for s in (-1,1):
-        opening(c,[(s*x,z) for x,z in [(.221,.458),(.786,.455),(.795,.335),(.763,.22),(.321,.178),(.24,.197)]],False)
-        for z in (.271,.388):
-            rod('dark',(s*.245,f-.026,z),(s*.779,f-.026,z),.011)
-        # Four individual illuminated square projectors per side.
-        box('gap',(s*.584,f-.012,.526),(.434,.044,.114),.022,(0,-s*.058,0))
+        opening(c,[(s*x,z) for x,z in [
+            (.243,.356),(.304,.376),(.675,.379),(.752,.366),(.794,.326),(.819,.229),
+            (.804,.195),(.715,.182),(.309,.165),(.264,.187)]],False,'dark',.018)
+        # Follow the nose curvature with a strip so the body cannot break
+        # through a large triangulated fan near the outer air duct.
+        loft('gap',[[(s*x,f-.018,z) for z in (lo,hi)] for x,lo,hi in [
+            (.273,.205,.336),(.325,.182,.353),(.443,.186,.354),(.556,.189,.356),
+            (.672,.193,.353),(.728,.199,.344),(.784,.228,.306)]])
+        for j in range(6 if not c.low else 2):
+            z=.204+j*(.027 if not c.low else .093)
+            rod('dark',(s*.291,f-.025,z),(s*.764,f-.025,z+.014),.004,4)
+        tube('paint',[(s*x,f-.027,z) for x,z in [(.25,.39),(.389,.407),(.576,.418),(.74,.419),(.803,.41)]],.009)
+        # Four inset square optics under a single swept, smoked cover.
+        lens=[(.312,.586),(.448,.605),(.637,.629),(.763,.646),(.80,.639),(.803,.613),
+              (.784,.552),(.748,.532),(.645,.512),(.426,.496),(.379,.509)]
+        def face(x,z,depth):
+            return (s*x,f-depth,z)
+        opening(c,[(s*x,z) for x,z in lens],False,'gap',.023)
         for i in range(4):
-            x=.436+.098*i
-            z=.519+.006*i
-            box('lens',(s*x,f-.042,z),(.074,.021,.064),.009)
-            box('dark',(s*x,f-.055,z),(.047,.01,.035))
-        tube('paint',[deck(s*mix(.142,.404,t),mix(f+.048,-1.048,t)) for t in seq(12)],.011)
-        # Chrome boundary of the sculpted C intake, curling into the roof.
-        arc=[(-.83,.164),(-.42,.177),(.04,.183),(.4,.203),(.682,.255),(.838,.331),
-             (.946,.472),(.978,.658),(.959,.778),(.886,.909),(.718,1.045),(.47,1.16),(.18,1.182)]
-        tube('steel',[(s*(side(y,z)+.013-.797*max(0,z-.853)),y,z) for y,z in arc],.021,8)
-        vent(s,[(.33,.248,.266),(.53,.286,.54),(.699,.309,.698),(.831,.389,.706),(.903,.486,.677)],'dark')
-        seam(s,[(-.68,.745),(-.766,.55),(-.684,.25),(-.272,.224),(.35,.235),(.512,.413),(.533,.732)])
-        cover(c,s*.426,1.46,b-.105,.16)
-        opening(c,[(s*x,z) for x,z in [(0,.39),(.485,.386),(.716,.418),(.851,.518),(.879,.666),(.806,.729),(.471,.706),(0,.692)]])
-        for j in range(5):
-            z=.431+j*.051
-            tube('dark',[(s*x,b+.017,z) for x in (.016,.22,.423,.612,.732+j*.017)],.005,5)
-        tube('red',[(s*x,b+.043,z) for x,z in [(0,.654),(.34,.659),(.602,.67),(.786,.682),(.864,.686)]],.014)
-        tube('dark',[(s*x,b+.019,z) for x,z in [(.015,.77),(.484,.776),(.817,.783)]],.013)
-        port(c,s*.122,.226,.115,.072)
-        port(c,s*.354,.232,.106,.064)
-    tube('paint',[deck(0,mix(1.46,b,t),.019) for t in seq(16)],.021)
-    marker(c,'CHIRON',.48)
-    badge('BUGATTI',b+.052,.589,.354,.033,'steel')
+            x=.422+.091*i
+            z=.549+.012*i
+            box('dark',face(x,z,.028),(.085,.014,.066),.005)
+            for t in (-1,1):
+                box('lens',face(x+t*.034,z,.039),(.006,.008,.044))
+            box('lens',face(x,z-.024,.038),(.068,.008,.005))
+            if not c.low:
+                ell('steel',face(x,z,.034),(.025,.008,.020),n=10)
+                ell('glass',face(x,z,.040),(.021,.009,.017),n=10)
+        panel('crystal',[face(x,z,.052) for x,z in lens])
+        # Painted brow above the optic blends back into the front arch.
+        loft('paint',[[face(x,z,.056),face(x,z+.015,.021),deck(x*s,f+.041,.003)] for x,z in lens[:5]])
+        tube('gap',[deck(s*mix(.317,.598,t),mix(f+.006,-1.04,t),.002) for t in seq(18)],.0025)
+        # Flowing C-line and an intake recessed within the two-tone division.
+        arc=[(-.84,.173),(-.53,.155),(-.165,.148),(.112,.159),(.359,.201),(.581,.287),
+             (.727,.372),(.817,.464),(.874,.554),(.895,.652),(.871,.754),(.804,.866),
+             (.722,.952),(.624,1.023),(.506,1.093),(.36,1.128),(.152,1.146),(-.118,1.141)]
+        tube('steel',[(s*(side(y,z)+.014-1.035*max(0,z-.797)),y,z) for y,z in arc],.017,8)
+        vent(s,[(.38,.238,.25),(.52,.297,.465),(.65,.366,.639),(.761,.455,.761),
+                (.82,.543,.759),(.853,.615,.728),(.861,.657,.688)],'#10172a')
+        seam(s,[(-.713,.77),(-.82,.56),(-.734,.22),(-.282,.19),(.23,.203),(.381,.275),(.492,.575),(.516,.781)])
+        box('paint',(s*(side(.33,.725)+.014),.33,.725),(.029,.155,.031),.014)
+        cover(c,s*.423,1.51,b-.23,.166)
+        # Wide black perforated rear valance, floating lamp and rounded pockets.
+        opening(c,[(s*x,z) for x,z in [(0,.33),(.57,.321),(.778,.305),(.848,.373),(.875,.498),
+                                       (.873,.647),(.849,.733),(.788,.762),(.484,.749),(0,.731)]],mat='#10172a')
+        if not c.low:
+            for j in range(13):
+                z=.369+j*.026
+                rod('dark',(s*.011,b+.016,z),(s*(.772+.045*sin(j*pi/12)),b+.016,z),.0036,4)
+        rail=[(s*x,b+.046,z) for x,z in [(0,.608),(.27,.61),(.56,.611),(.745,.613),(.797,.611),(.814,.608)]]
+        tube('dark',rail,.033,8)
+        tube('red',[(x,y+.029,z) for x,y,z in rail],.012,8)
+        tube('red',[(x,y+.027,z+.015) for x,y,z in rail[2:]],.008,6)
+        tube('gap',[(s*x,b+.016,z) for x,z in [(.008,.79),(.418,.791),(.781,.783)]],.006)
+        # Each satin trapezoid surrounds two dark internal tailpipes.
+        opening(c,[(s*x,z) for x,z in [(.006,.287),(.265,.29),(.298,.261),(.251,.147),(.066,.134),(.018,.16)]],
+                mat='steel',depth=.057)
+        for x in (.082,.194):
+            port(c,s*x,.218,.049,.042,True)
+    tube('#10172a',[deck(0,mix(1.46,b,t),.012) for t in seq(16)],.012)
+    # Raised deck blade and the slender joint between the two rear grilles.
+    tube('gap',[(x,b+.006,.801-.023*(x/.734)**4) for x in [i*.061 for i in range(-12,13)]],.005)
+    marker(c,'CHIRON',.431)
+    badge('EB',b+.080,.672,.101,.058,'steel')
 
 def jesko(c):
     f,b=c.F,c.B

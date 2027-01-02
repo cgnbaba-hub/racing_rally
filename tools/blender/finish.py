@@ -12,6 +12,8 @@ def fit(k,c):
   if c.id in ('s1e2','deltas4','stratos'):lower*=.15
   corner=min(1,abs(x)/c.W)**3
   roll=(.084 if sporty else .047)*corner+lower*(.115 if sporty else .054)*(.33+.67*corner)
+  if c.id=='chiron':
+   roll=(.286 if y<0 else .163)*corner+lower*.042
   if sporty and y>0 and z>.9:roll*=.04
   # Draw the doors in below the shoulder, then blend out along the flared arches.
   waist=smooth((abs(x)/c.W-.66)/.265)*smooth((c.A-.18-abs(y))/.425)

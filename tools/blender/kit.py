@@ -259,7 +259,7 @@ def wheel(c,sign,rear):
  rod('rim',(sign*(w-.081),0,0),(sign*(w-.016),0,0),.061,16)
  rod('tyre',(sign*(w-.019),0,0),(sign*(w-.009),0,0),.031,12)
  box('brake',(sign*(w-.057),-.68*rim,0),(.038,.067,.163),.018)
- count={'chiron':8,'jesko':5,'laferrari':5,'p1':5,'spyder918':10,'gtr':6,'amgblack':10,'720s':7,'pista':5,'sto':10,'puma':14,'i20':12,'t16':5,'evo6':10}[c.id]
+ count={'chiron':5,'jesko':5,'laferrari':5,'p1':5,'spyder918':10,'gtr':6,'amgblack':10,'720s':7,'pista':5,'sto':10,'puma':14,'i20':12,'t16':5,'evo6':10}[c.id]
  for i in range(count):
   a=i*tau/count
   def spoke_pt(rad,delta,x):return (sign*(w+x),rad*cos(a+delta),rad*sin(a+delta))

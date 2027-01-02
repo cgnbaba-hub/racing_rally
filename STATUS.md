@@ -108,3 +108,7 @@ Die Etappe enthält in Sommer und Winter detailliertere Chalets an 598 vorhanden
 - Auf der Bergstrecke stehen 70 gelbe Wegweiser, 24 Holzstapel und zehn Rallyebanner. Low zeigt im Nahbereich etwa die Hälfte der Grasbüschel und Schneeverwehungen. Die Elemente nutzen die vorhandenen Instanzgruppen.
 - Auf dem Übungsplatz helfen acht Rennflaggen, Pfeile und die nummerierten Zielfelder 03 und 04 bei der Orientierung. Etwas grössere Pfostenabstände halten die Geometrie bei sieben Meshes und unter den bisherigen Dreiecksgrenzen.
 - Die neuen Dekorationen verändern weder das Strassennetz noch Kollisionen. Standorte und Gestaltung sind angenähert.
+
+## Modellpflege
+
+Alle 22 Fahrzeuge besitzen vorberechnete Eigenverschattung und überarbeitete Materialdarstellung. Der Porsche 911 GT3 RS (992) und der Bugatti Chiron haben zusätzlich geänderte Formen, Leuchten, Lufteinlässe und Räder. Der jeweilige Innenraum bleibt vereinfacht. Die übrigen 20 Grundformen sind unverändert. Genauigkeit in Prozent ist ohne vermessene Vergleichsmodelle nicht belegt.

@@ -63,3 +63,11 @@ Die Geländekacheln werden nur bei einem Wechsel des 192-m-Rasterfelds oder der 
 `vehicleOptions()` gruppiert die 22 IDs. Die Auswahl im Setup aktualisiert `statsMarkup()` und das eingebettete JPEG. Erst «Fahrt starten» wechselt das Fahrzeug. Für die Vorschau wird kein weiteres GLB geladen oder gerendert. Die Kurve entsteht aus denselben Drehmomentstützpunkten wie der Antrieb. Die Zeit in `sprints.json` wird mit `node scripts/measure-sprints.mjs` vorab gemessen. Bei geänderter Fahrphysik oder Konfiguration neu ausführen. Der Test setzt jede Simulation auf eine trockene, ebene Sommerfläche, lässt das Fahrwerk 60 Ticks ruhen und zählt ab Vollgas bis zum ersten Tick mit mindestens 100 km/h. Die Anzeige rundet auf Hundertstel. Andere Fahrhilfen oder Beläge können andere Ergebnisse liefern.
 
 Die Blender-Quelle liest die Abmessungen aus dem JS-Modul über Node. Sie erzeugt High und Low mit identischen Achsen. Bei einem Ladefehler erzeugt `reserve.js` einfache Ersatzmodelle. Die vorhandenen Exportskripte durchlaufen bereits den gesamten Ordner `public/vehicles`.
+
+## Darstellung von Lack, Glas und Rädern
+
+`tools/blender/bake.py` berechnet beim Export an jedem berücksichtigten Karosseriepunkt die Abschattung in einem Radius von 30,5 cm über 32 Strahlen. Die vorberechneten Werte stehen in den GLBs als RGBA8-Vertexfarben. Räder werfen dabei Schatten in die Radhäuser. Sie selbst erhalten keine feststehenden Schatten, weil sie sich drehen.
+
+`src/world/reflections.js` berechnet beim Laden ein lineares HDR-Panorama für Stadt oder Berge und die gewählte Jahreszeit. Die Blickrichtung bestimmt, welcher Ausschnitt auf den Fahrzeugflächen erscheint. Die Automatik sowie Low und Medium verwenden über Three.js Shading Language eine vereinfachte winkelabhängige Abtastung auf den reflektierenden Materialien. High und Ultra verwenden die vorgefilterte Szenenumgebung. Das Panorama ist eine Annäherung. Es zeigt keine laufend neu aufgenommenen Gebäude.
+
+`src/cars/finish.js` ergänzt nur mitgelieferte Fahrzeuge. Zwei geteilte Texturen für Gummiseitenwände und Bremsscheiben verwenden radzentrierte UV-Koordinaten. Das Bremssignal der bereits berechneten Pedalstellung verändert ausschliesslich die Leuchtstärke vorhandener Leuchten. Eigene GLBs behalten ihre Materialien.

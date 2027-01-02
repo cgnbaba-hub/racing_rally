@@ -139,3 +139,15 @@ Bei eigenen WAVs und GLBs den Offline-Export ohne Netzwerk testen. Vite kann gr�
 ## Projektunterlagen
 
 [Stand](STATUS.md) · [Architektur](ARCHITECTURE.md) · [Entscheidungen](DECISIONS.md) · [Arbeitspakete und GitHub-Ablauf](ARBEITSPAKETE.md) · [Roadmap](ROADMAP.md) · [Quellen und Rechte](ATTRIBUTION.md)
+
+## Modelle mit vorberechneten Schatten exportieren
+
+Der Porsche 911 GT3 RS (992) und der Bugatti Chiron besitzen überarbeitete Blender-Quellen. Für beide Modelle im Projektordner mit Blender 4.3.2 und Node ausführen.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/blender/gt3rs/generate.py
+blender -b --factory-startup --python-exit-code 1 -P tools/blender/generate.py -- chiron
+blender -b --factory-startup --python-exit-code 1 -P tools/blender/bake.py -- dist/blender/gt3rs*.glb dist/blender/chiron*.glb
+```
+
+Die letzte Zeile schreibt die Eigenverschattung direkt in die neu erzeugten GLBs. Erst danach die Modelle aus `dist/blender/` nach `public/vehicles/` übernehmen. Für die anderen Fahrzeuge des Erweiterungspakets gilt derselbe letzte Schritt mit deren Dateinamen. Eine erneute Berechnung benötigt immer den frischen Export. Das Spiel selbst benötigt kein Blender.
