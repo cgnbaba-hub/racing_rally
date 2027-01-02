@@ -1,3 +1,4 @@
+import { CAR_SHADOW_LAYER } from '../cars/shadow.js';
 import { DirectionalLight, HemisphereLight, MeshStandardMaterial, Vector3 } from 'three/webgpu';
 import { asphaltDetailTextures } from './ground.js';
 
@@ -10,6 +11,7 @@ export function cityLight(scene, probe, winter, asphalt) {
   scene.add(sun, sun.target, fill);
   Object.assign(sun.shadow.camera, {left:-25,right:25,bottom:-25,top:25,near:.5,far:130});
   sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.camera.layers.enable(CAR_SHADOW_LAYER);
   sun.shadow.normalBias = .025;
   sun.shadow.bias = -.00024;
   scene.environmentIntensity = .56;

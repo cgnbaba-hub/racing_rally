@@ -54,11 +54,28 @@ export function signTexture(e, t, n = `#ffffff`) {
   i.textAlign = `center`;
   i.textBaseline = `middle`;
   i.fillText(e, 512, 132, 830);
+  if (t === '#164f94') {
+    i.fillStyle = '#828a92';
+    i.fillRect(0,0,12,12);
+  }
   let a = new CanvasTexture(r);
   a.colorSpace = SRGBColorSpace;
   a.anisotropy = 4;
   return a;
 }
+// An aluminium reverse face uses the grey corner of the same sign map.
+export function townSign() {
+  const geometry = new BufferGeometry();
+  const plane = new PlaneGeometry(2.35,.62);
+  const positions = plane.attributes.position.array;
+  geometry.setAttribute('position', new Float32BufferAttribute([...positions,...positions],3));
+  geometry.setAttribute('uv', new Float32BufferAttribute([
+    ...plane.attributes.uv.array, ...Array(4).fill([6/1024,1-6/256]).flat(),
+  ],2));
+  geometry.setIndex([...plane.index.array, 4,5,6,6,5,7]);
+  return geometry;
+}
+
 export function chevronTexture(e) {
   let t = document.createElement(`canvas`);
   t.width = 512;
@@ -679,10 +696,9 @@ export async function createStageWorld(e, t, n, r, season = 'winter') {
         let n = l(t, 1, t.width / 2 + 2.25);
         c(`signPost`, f, n.x, t.y + 1.12, n.z, 0.055, 2.24, 0.055);
         let r = new Mesh(
-          new PlaneGeometry(2.35, 0.62),
+          townSign(),
           new MeshBasicMaterial({
             map: signTexture(e.name, `#164f94`),
-            side: 2,
           }),
         );
         r.position.set(n.x - t.tx * .045, t.y + 2.05, n.z - t.tz * .045);

@@ -42,6 +42,6 @@ Die Abweichung zur Mittellinie wurde einmal pro Simulationssekunde erfasst. Die 
 
 ## Weitere Grafikarbeit
 
-- [Porsche und Chiron im Bildvergleich](docs/optik/README.md) mit weiteren Referenzen und Ansichten prüfen. Die übrigen 20 Karosserien einzeln nach Seitenansicht, Radläufen, Dachlinie, Front und Heck überarbeiten.
+- [Porsche und Chiron im Bildvergleich](docs/optik/README.md) mit weiteren Referenzen und Ansichten prüfen. Auch [beide Yaris und Huayra](docs/precision/README.md) mit Fahrzeugfotos abgleichen. Die übrigen 17 Karosserien einzeln nach Seitenansicht, Radläufen, Dachlinie, Front und Heck überarbeiten.
 - Die Fassaden und Dächer im Bereich Kesslerplatz und Bahnhofplatz mit Ortsfotos vergleichen. Der Einsatz der Gebäude folgt bislang Annahmen.
 - WebGPU, echte Mobilgeräte und das MacBook Pro unter längeren Fahrten überprüfen. Lange Ladeausreisser und Kosten beim manuellen Wechsel auf High bleiben offen.

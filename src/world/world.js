@@ -1,3 +1,5 @@
+import { CAR_SHADOW_LAYER } from '../cars/shadow.js';
+import { carShade } from './carShade.js';
 import { asphaltDetailTextures, groundRandom, roadTexture } from './ground.js';
 import { addPracticeScenery, PAD_OFFSET, PAD_RADIUS, PAD_Z, PIT_Z } from './practiceScenery.js';
 import {
@@ -110,7 +112,7 @@ function practiceFloor(scene, seasonalMap, summer) {
   };
 }
 
-export async function createWorld(e, t, season = 'winter', probe) {
+export async function createWorld(e, t, season = 'winter', probe, spec) {
   const summer = season === 'summer';
   let n = new TextureLoader();
   let [r, i, a] = await Promise.all(
@@ -118,6 +120,21 @@ export async function createWorld(e, t, season = 'winter', probe) {
       name && n.loadAsync(assetUrl(`/test/${name}.webp`)),
     ),
   );
+  // Fade the tree line into the same aerial haze as the far terrain. Match
+  // the cylinder's lower edge to the background on steep downhill views.
+  if (t) {
+    const image = r.image;
+    const fog = summer ? '186,207,224' : '196,213,231';
+    r = drawTexture(image.width,image.height,ctx => {
+      ctx.drawImage(image,0,0);
+      const haze = ctx.createLinearGradient(0,image.height*.47,0,image.height);
+      haze.addColorStop(0,'rgba('+fog+',0)');
+      haze.addColorStop(.52,'rgba('+fog+',.48)');
+      haze.addColorStop(.97,'rgb('+fog+')');
+      ctx.fillStyle = haze;
+      ctx.fillRect(0,0,image.width,image.height);
+    });
+  }
   r.colorSpace = SRGBColorSpace;
   if (i) i.colorSpace = SRGBColorSpace;
   r.wrapS = MirroredRepeatWrapping;
@@ -125,7 +142,7 @@ export async function createWorld(e, t, season = 'winter', probe) {
   r.offset.x = 0.64;
   e.background = new Color(3637701);
   let o = new Mesh(
-    new CylinderGeometry(810, 810, 356, 160, 1, true),
+    new CylinderGeometry(810,810,356,110,1,true),
     new MeshBasicMaterial({
       map: r,
       side: 1,
@@ -150,6 +167,7 @@ export async function createWorld(e, t, season = 'winter', probe) {
     far: 90,
   });
   c.shadow.camera.updateProjectionMatrix();
+  c.shadow.camera.layers.enable(CAR_SHADOW_LAYER);
   c.shadow.normalBias = 0.018;
   c.shadow.bias = -0.0003;
   e.add(c, c.target, summer
@@ -186,21 +204,7 @@ export async function createWorld(e, t, season = 'winter', probe) {
       return addProps(e, new PlaneGeometry(), a, i, false);
     })(e, a);
   }
-  let f = drawTexture(128, 256, (e) => {
-    e.filter = `blur(9px)`;
-    e.fillStyle = `#081529`;
-    e.fillRect(21, 25, 86, 206);
-  });
-  let p = new Mesh(
-    new PlaneGeometry(2.6, 5.1),
-    new MeshBasicMaterial({
-      map: f,
-      transparent: true,
-      opacity: 0.78,
-      depthWrite: false,
-    }),
-  );
-  p.rotation.x = -Math.PI / 2;
+  const p = carShade(spec);
   e.add(p);
   let m = drawTexture(160, 256, (e) => {
     e.filter = `blur(5px)`;

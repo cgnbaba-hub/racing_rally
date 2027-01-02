@@ -1,11 +1,12 @@
 import { CanvasTexture, SRGBColorSpace } from 'three/webgpu';
 import { groundRandom } from './ground.js';
 
-// Four inset swatches in a single sRGB texture. Solid trim samples the white
-// centre patch. Only the wall and window quads need non-constant UVs.
+// Eight inset swatches in a single sRGB texture. Solid trim samples the white
+// patch between the first four.
 export function chaletAtlas() {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 512;
+  canvas.width = 1024;
+  canvas.height = 512;
   const ctx = canvas.getContext('2d');
   const random = groundRandom(619);
   function rect(color, x, y, w, h) {
@@ -75,6 +76,44 @@ export function chaletAtlas() {
     rect('#a38a6b', x - 3, 237, width + 6, 10);
     ctx.restore();
   }
+  // Staggered slate courses catch light along their bottom edge.
+  rect('#665f5b',512,0,256,256);
+  for (let row=0; row<26; row++) {
+    for (let col=0; col<33; col++) {
+      const x = 512 + 8*col - 4*(row%2), y = row*10;
+      const value = Math.round(188 + random()*64);
+      rect('rgb('+value+','+value+','+value+')', Math.max(512,x),y,7.65,9);
+      rect('#fff7', Math.max(512,x),y+8,7.6,.8);
+      rect('#332d243d', Math.max(512,x),y,7.65,1.8);
+    }
+  }
+  rect('#fbfcff',768,0,256,256);
+  for (let i=0; i<450; i++) {
+    rect('#75809b0e',768+random()*239,random()*256,random()*16,1+random()*4);
+  }
+  for (let x=782; x<1010; x+=11) {
+    rect('#a1b3c96b',x,202+random()*13,2,36);
+  }
+  rect('#7a899646',782,228,228,14);
+  // Recessed timber front door and upper glazing.
+  rect('#211c19',512,256,256,256);
+  for(let x=526; x<748; x+=28) {
+    rect('#856047',x,281,26,207);
+    rect('#c6976b',x,282,2,206);
+    for (let k=0; k<45; k++) rect('#25181528',x+random()*25,282+random()*170,1,31);
+  }
+  rect('#473229',543,294,190,91);
+  rect('#354659',548,297,178,85);
+  rect('#9db7c3',548,297,178,29);
+  rect('#77523e',633,297,8,85);
+  rect('#ded4ad',690,390,43,5);
+  rect('#e2ded8',768,256,256,256);
+  for(let y=268; y<493; y+=9) {
+    rect('#403b39aa',768,y,256,2);
+    rect('#fff',768,y+2,256,1.5);
+  }
+  rect('#433a34',782,314,228,34);
+  for(let x=790; x<1000; x+=44) rect('#667d8c',x,319,39,23);
   rect('#fff', 244, 244, 24, 24);
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;

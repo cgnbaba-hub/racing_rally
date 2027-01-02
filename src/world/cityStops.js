@@ -1,10 +1,16 @@
 import { CITY_STARTS } from '../cityData.js';
+import { STREET_SURFACES } from './streetAtlas.js';
 
 // Stop and square coordinates are approximate. Find a nearby straight verge
 // and leave the road clear even at junctions. Positions are decorative only.
 export function placeStops(stage, own) {
-  const starts = Object.values(CITY_STARTS).map(({place:[x,z]}) => ({x,z,start:true}));
-  const stops = (stage.data.places ?? []).filter(p => p.kind==='stop');
+  const starts = Object.values(CITY_STARTS).map(({name,place:[x,z]}) => {
+    const [town,location]=name.split(' · ');
+    return {x,z,town,name:location,start:true};
+  });
+  const places=stage.data.places ?? [];
+  const stops=places.filter(p=>p.kind==='stop');
+  const squares=places.filter(p=>p.kind==='square');
   for (const place of [...starts, ...stops]) {
     const hit = stage.nearest(place);
     if (!hit || hit.gap>16 || hit.segment.road.walk) continue;
@@ -27,7 +33,10 @@ export function placeStops(stage, own) {
         }
         if (!clear || cell.rails.some(line=>onTrack(line,px,pz,s,c))) continue;
         if (cell.shades.some(([, ,ring])=>onTrack(ring,px,pz,s,c,1.2,4.2))) continue;
-        cell.stops.push({x:px,z:pz,s,c,sign});
+        const square=place.start && squares.find(p=>p.name===road.name && Math.hypot(p.x-place.x,p.z-place.z)<60);
+        const name=square?.name ?? place.name;
+        const detail=place.town ?? (road.name===name ? 'Haltestelle' : road.name || 'Haltestelle');
+        cell.stops.push({x:px,z:pz,s,c,sign,name,detail,start:!!place.start});
         placed=true;
         break;
       }
@@ -59,42 +68,72 @@ export function onTrack(line,x,z,s,c,width=2,depth=5) {
   return false;
 }
 
-// Share one vertex-colour batch with road markings. Coordinates are relative
-// to the platform, with positive u pointing away from the traffic lane.
-export function stopFurniture(stops, winter) {
+// Share one vertex-colour batch with road markings. Local u points away
+// from the traffic lane and v follows the platform.
+export function stopFurniture(stops,winter,signs) {
   const groups=new Map();
-  const steel=0x354755, blue=0x1465a4, ivory=0xfff8dc, wood=0xb17346;
-  for (const {x,z,s,c,sign} of stops) {
+  const steel=0x667676, frame=0x344549, white=0xffffff;
+  for (const stop of stops) {
+    const {x,z,s,c,sign}=stop;
     const angle=Math.atan2(s,c);
-    function add(shade,u,v,y,w,d,h) {
+    function add(shade,u,v,y,w,d,h,region,turn=0) {
       if (!groups.has(shade)) groups.set(shade,[]);
-      groups.get(shade).push([x+c*u*sign+s*v,y,z-s*u*sign+c*v,w,h,d,angle]);
+      groups.get(shade).push([x+c*u*sign+s*v,y,z-s*u*sign+c*v,w,h,d,angle+turn,0,region]);
     }
-    // Precast slabs, tactile guide strip and contact shadow.
-    add(0x767a78,0,0,0.04,2.26,8.2,0.08);
-    for (let i=-4;i<=4;i++) add(winter?0xdce0e1:0xbdb7ab,0,i*0.9,0.085,2.22,0.865,0.006);
-    add(ivory,-0.94,0,0.093,0.14,8,0.004);
-    add(0x767879,0.35,0.12,0.096,1.41,4.88,0.004);
-    // Steel uprights, enamel fascia, back screens and timetable.
-    for (const v of [-2,0,2]) add(steel,0.77,v,1.28,0.11,0.11,2.48);
-    add(0x64808a,0.79,-1,1.36,0.06,1.97,1.85);
-    add(0x86a7ac,0.79,1,1.36,0.06,1.97,1.85);
-    add(ivory,0.706,1,1.53,0.07,0.84,1.1);
-    add(blue,0.65,1,1.96,0.05,0.83,0.17);
-    for(const y of [1.31,1.5,1.69]) add(0x767a78,0.658,1,y,0.04,0.65,0.067);
-    add(blue,0,0,2.54,2,4.8,0.19);
-    add(winter?0xf3f7ff:0xb8c1c3,0,0,2.68,2.12,4.95,0.11);
-    // Timber bench, blue-and-white stop flag, steel litter bin.
-    for (const v of [-1.6,-0.4]) add(steel,0.29,v,0.3,0.39,0.12,0.42);
-    add(wood,0.29,-1,0.56,0.55,1.91,0.11);
-    add(wood,0.56,-1,0.94,0.09,1.91,0.32);
-    add(steel,-0.47,-3.18,1.57,0.085,0.085,3);
-    add(blue,-0.47,-3.18,2.76,0.83,0.12,0.79);
-    add(ivory,-0.47,-3.18,2.81,0.64,0.15,0.44);
-    add(steel,-0.47,-3.18,2.84,0.5,0.16,0.17);
-    add(0x6f8182,0.35,3.12,0.5,0.55,0.55,0.8);
-    add(steel,0.35,3.12,0.91,0.59,0.59,0.14);
-    add(0xb2bbc1,0.35,3.12,1.02,0.6,0.6,0.08);
+    function surface(region,u,v,y,w,d,h,turn=0,reverse=false,shade=white) {
+      const [left,bottom,right,top]=region;
+      const uv=reverse?[right,bottom,left,top]:region;
+      add(shade,u,v,y,w,d,h,uv,turn);
+    }
+    const {pavers,tactile,shadow,glass,roof,edge,ceiling,wood,timetable,poster,bin}=STREET_SURFACES;
+    const label=signs?.get(stop) ?? STREET_SURFACES.stop;
+
+    add(0x888780,0,0,.04,2.26,8.2,.08);
+    surface(pavers,0,0,.084,2.21,8.15,0,0,false,winter?0xe4edf5:white);
+    surface(tactile,-.93,0,.091,.21,7.94,0);
+    surface(shadow,.32,0,.091,1.47,4.75,0);
+
+    // Recessed glazing, seat and galvanized ribs under a slim standing-seam roof.
+    for (const v of [-2.13,0,2.13]) add(steel,.77,v,1.26,.085,.085,2.36);
+    for (const v of [-2.13,2.13]) add(steel,-.61,v,1.26,.074,.078,2.36);
+    add(steel,.77,0,.33,.085,4.29,.09);
+    for (const v of [-1.065,1.065]) surface(glass,.77,v,1.35,0,2.09,1.97);
+    surface(glass,.08,2.13,1.35,0,1.31,1.97,Math.PI/2);
+    add(frame,.07,0,2.49,1.99,4.76,.16);
+    surface(roof,.07,0,2.573,1.975,4.745,0);
+    surface(ceiling,.07,0,2.404,1.91,4.68,0);
+    for (const u of [-.928,1.068]) surface(edge,u,0,2.49,0,4.76,.16);
+    for (const v of [-2.383,2.383]) surface(edge,.07,v,2.49,0,1.99,.16,Math.PI/2);
+
+    for (const v of [-1.73,-.42]) add(frame,.34,v,.32,.32,.12,.49);
+    add(0x9b764d,.34,-1.07,.565,.48,1.9,.09);
+    surface(wood,.34,-1.07,.612,.45,1.88,0);
+    add(0x8e6f4d,.56,-1.07,.91,.075,1.9,.26);
+    surface(wood,.521,-1.07,.91,0,1.88,.25,0,sign<0);
+
+    // Printed information and a locally drawn poster in separate metal cases.
+    add(frame,.657,.51,1.53,.08,.65,1.08);
+    surface(timetable,.615,.51,1.53,0,.596,1.014,0,sign<0);
+    add(frame,.657,1.52,1.53,.08,.82,1.17);
+    surface(poster,.615,1.52,1.53,0,.764,1.104,0,sign<0);
+    surface(poster,.699,1.52,1.53,0,.764,1.104,0,sign>0);
+
+    // Two faces keep the signs readable in either direction of travel.
+    add(steel,-.36,-3.12,1.59,.082,.082,3.02);
+    add(frame,-.36,-3.12,2.78,.098,1.62,.56);
+    for(const side of [-1,1]) {
+      surface(label,-.36+side*.051,-3.12,2.78,0,1.58,.528,0,side*sign>0);
+    }
+    add(frame,-.36,-3.12,2.25,1.19,.098,.44);
+    for(const side of [-1,1]) {
+      surface(label,-.36,-3.12+side*.051,2.25,0,1.16,.41,Math.PI/2,side<0);
+    }
+
+    add(0x53615e,.35,3.12,.51,.46,.44,.82);
+    add(frame,.35,3.12,.935,.48,.46,.093);
+    surface(bin,.117,3.12,.53,0,.424,.73,0,sign<0);
+    surface(bin,.583,3.12,.53,0,.424,.73,0,sign>0);
+    for(const v of [2.898,3.342]) surface(bin,.35,v,.53,0,.449,.73,Math.PI/2);
   }
   return Array.from(groups,([shade,instances])=>[instances,shade]);
 }

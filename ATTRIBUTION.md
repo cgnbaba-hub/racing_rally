@@ -146,3 +146,8 @@ Die Algorithmen in `cityFacade.js`, `urbanTrees.js`, `cityLight.js`, `cityWorld.
 Die Vergleiche in `docs/optik` sind eigene Bildschirmaufnahmen mit den bereits dokumentierten Spielinhalten. Der stumme Studiofilm verwendet die eigenen Fahrzeugmodelle und gerenderte Schrift aus DejaVu Sans Bold (siehe DejaVu-Lizenz oben). Keine weiteren externen Assets.
 
 - Radatlas, Bündelung der Radgeometrien und verlustfreies Packen der eigenen GLBs (`src/cars/wheelBatch.js`, `tools/blender/pack.py` samt Tests) sind Eigenentwicklungen für Racing Rally. Es gelten die bisherigen Projektbedingungen und die Quellen der jeweiligen Fahrzeuge.
+
+### GR Yaris, Huayra und Streckendetails
+Die sechs überarbeiteten GLBs für Toyota GR Yaris Rally2, Toyota GR Yaris Rally1 und Pagani Huayra, die drei zugehörigen Vorschaubilder, der Film und die Vergleichsbilder unter `docs/precision/` sind eigene Modellierungen bzw. Aufnahmen dieser Modelle. Die Geometrie entstand in den Blender-Skripten unter `tools/blender/toyota/` und `tools/blender/pagani/` anhand der bisherigen Fahrzeugreferenzen und Abmessungen. Lackierung, Schriftzüge und Innenräume sind Interpretationen. Markenrechte verbleiben bei den jeweiligen Inhabern. Es wurden keine fremden 3D-Dateien übernommen.
+
+Die prozeduralen Haltestellen, das Limmat-Plakat, die Schilder, Dach- und Türtexturen, Wolken und Schatten sowie die neuen Render- und Testmodule sind Eigenarbeiten unter den bisherigen Projektbedingungen. Ortsnamen und Geodaten wie oben angegeben von © OpenStreetMap-Mitwirkenden (ODbL) und swisstopo. Die Standorte und Ausführungen der Wartehäuschen sind angenähert. Es werden keine Fahrplandaten verwendet.

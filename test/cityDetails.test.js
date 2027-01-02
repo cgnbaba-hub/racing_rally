@@ -21,9 +21,14 @@ test('each city start has a stop with a clear lane and a single shared street ba
   const cell={stops:[],rails:[],tracks:[],segments:[],x:0,z:0,left:-160,top:-160};
   for (const {place:[x,z]} of Object.values(CITY_STARTS)) {
     const stop=stops.find(p=>Math.hypot(x-p.x,z-p.z)<22);
-    assert.ok(stop);
+    assert.ok(stop?.start);
     cell.stops.push(stop);
   }
+  assert.deepEqual(
+    cell.stops.map(({detail,name})=>`${detail} · ${name}`),
+    ['Schlieren · Kesslerplatz','Zürich · Bahnhof Altstetten','Zürich · Escher-Wyss-Platz',
+      'Zürich · Bahnhofplatz','Zürich · Bürkliplatz'],
+  );
   for(const season of ['summer','winter']) {
     stage.season=season;
     const material={};

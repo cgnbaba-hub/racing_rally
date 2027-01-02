@@ -19,11 +19,11 @@ export function addAlpineBuildings(group, houses, material, summer) {
       positions.push(originX + x * cosine + z * sine, originY + y, originZ - x * sine + z * cosine);
       colors.push(...palette.get(hex));
       const corner = positions.length / 3 - 1 - offset;
-      if (tile == null) uvs.push(.5,.5);
+      if (tile == null) uvs.push(.25,.5);
       else {
         const u = corner === 1 || corner === 2 ? 242 : 14;
         const v = corner > 1 ? 242 : 14;
-        uvs.push(((tile % 2) * 256 + u) / 512, ((tile < 2 ? 256 : 0) + v) / 512);
+        uvs.push(((tile >= 4 ? 512 : 0) + (tile % 2) * 256 + u) / 1024, ((tile % 4 < 2 ? 256 : 0) + v) / 512);
       }
     }
     indices.push(offset, offset + 1, offset + 2);
@@ -83,7 +83,7 @@ export function addAlpineBuildings(group, houses, material, summer) {
       if (side === 0) {
         const door = -(facadeWidth < 8 ? half * 0.3 : half * 0.67);
         panel(door - 0.58, 0, door + 0.58, 2.16, 0.065, trim);
-        panel(door - 0.49, 0.06, door + 0.49, 2.07, 0.077, seams);
+        panel(door - 0.49, 0.06, door + 0.49, 2.07, 0.077, 0xffffff, small ? 7 : 6);
         panel(door + 0.28, 0.95, door + 0.36, 1.01, 0.091, 0xc9b47d);
       }
       if (small && side % 2 === 0) continue;
@@ -138,7 +138,7 @@ export function addAlpineBuildings(group, houses, material, summer) {
     for (const side of [-1, 1]) {
       const roofSurface = (x0, x1, bottom, peak, edge, color) => {
         const corners = [[x0, bottom, side * edge], [x1, bottom, side * edge], [x1, peak, 0], [x0, peak, 0]];
-        face(side < 0 ? corners.reverse() : corners, color);
+        face(side < 0 ? corners.reverse() : corners, color, color === roof ? 4 : 5);
       };
       roofSurface(-roofWidth, roofWidth, eave - 0.22, roofHeight + 0.14, roofDepth, roof);
       if (!summer) {

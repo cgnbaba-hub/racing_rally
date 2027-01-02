@@ -29,3 +29,8 @@ Die Sprintzeiten stammen aus dem Spiel. Veröffentlichte Herstellerzeiten verwen
 ## Beleuchtung und Detailgrad
 
 Die Automatik bleibt bei zwei kompakten Grafikstufen. Eine feste Reflexionsumgebung und vorberechnete Karosserieschatten verbessern die Darstellung, ohne in jedem Bild sechs weitere Kameraansichten für eine dynamische Cubemap zu zeichnen. Dafür reflektieren die Autos keine vorbeifahrenden Objekte oder exakt übereinstimmenden Häuser. Für die genauere Formarbeit dienen zuerst Porsche 992 und Bugatti Chiron als Vergleich. Konkrete Fahrzeugformen müssen anhand von Ansichten jedes einzelnen Typs weiter angepasst werden.
+
+### Fahrzeugdetails und Schattenkosten
+- Die direkt sichtbare Form bekommt Vorrang. Das dynamische Schattenbild nutzt ein eigenes, geschlossen wirkendes Abbild der kompakten Variante mit maximal 15’000 Dreiecken. Eine zweite Darstellung des hochaufgelösten Modells im Schattenpass hätte auch Innenraum, Felgen und Kleinteile erneut verarbeitet.
+- Der günstige Schatten übernimmt die Karosseriebewegung. Einzelne Lenkwinkel und Federbewegungen sind darin angenähert. Die sichtbaren Räder und Sättel bleiben beweglich.
+- Die neuen Umgebungsoberflächen verwenden gemeinsame Texturatlanten. Dadurch entfällt ein Materialwechsel je Tür, Dacheindeckung oder Haltestellenschild.

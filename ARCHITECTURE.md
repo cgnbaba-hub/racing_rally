@@ -81,3 +81,8 @@ Die fünf Fassadenstile teilen sich einen beim Laden gezeichneten Atlas mit 1024
 ### Radgeometrie und Speicherbedarf
 Nach dem Export und der Verdeckungsschattierung fasst `python3 tools/blender/pack.py public/vehicles/*.glb` identische Datenblöcke und Zugriffsbeschreibungen innerhalb jeder statischen Datei verlustfrei zusammen. Das Werkzeug ist für die eigenen, texturfreien Blender-Exporte vorgesehen.
 Beim Laden vereint `batchWheels` nach `finishFleet` alle mitdrehenden Teile je Rad in einem indizierten Mesh. Beide Detailstufen nutzen denselben Atlas für Scheiben und Reifen. Rauheit, Metallanteil und Felgenreflexion liegen in einem normalisierten Vier-Byte-Attribut. Die Bremssättel bleiben eigenständig. Eigene GLBs und Ersatzmodelle umgehen diesen Schritt.
+
+### Fahrzeugschatten und Umgebungsdetails
+`fleetShadow` erzeugt bei den mitgelieferten Modellen einmalig ein positionsbasiertes, indiziertes Schattenmodell aus der kleinen Detailstufe. Die Hauptkamera sieht Ebene 0. Die Lichtkameras in Stadt und Bergen sehen zusätzlich Ebene 1. Nur auf High und Ultra folgt das Schattenmodell der Position und Drehung des detaillierten Wagens. Seine Räder bleiben in Neutralstellung. Die Kontaktfläche unter dem Auto verwendet auf allen Stufen eine aus Spur, Radstand, Länge und Breite erzeugte Textur.
+
+Die Haltestellen nutzen im Stadtgebiet dieselbe Geometriegruppe wie Markierungen und Trottoirs. Der Texturatlas enthält je eine Tafel pro stationärem Namen. Im Gebirge liegen Türen und Dachflächen mit den Wänden im selben Atlas. Die atmosphärische Aufhellung des Gebirgspanoramas und die Wolken im Stadthimmel entstehen einmal beim Aufbau der Szene.

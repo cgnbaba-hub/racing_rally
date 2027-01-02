@@ -1,3 +1,4 @@
+import { fleetShadow } from './cars/shadow.js';
 import { createGuide } from './guide.js';
 import { createCityWorld } from './world/cityWorld.js';
 import {
@@ -66,6 +67,8 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
   const probe = reflectionProbe(!!n?.city, !summer);
   const lightBrakes = finishFleet(fleet, s, probe);
   batchWheels(fleet);
+  const shadow = fleetShadow(fleet);
+  if (shadow) i.add(shadow);
   i.add(o.root);
   let l;
   let u = new MeshBasicMaterial({
@@ -74,7 +77,7 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
     opacity: 0.24,
     depthWrite: false,
   });
-  let d = await (n?.city ? createCityWorld : createWorld)(i, n, season, probe);
+  let d = await (n?.city ? createCityWorld : createWorld)(i, n, season, probe, s);
   let f = (function (e) {
     let t = new InstancedMesh(
       new BoxGeometry(1, 1, 1),
@@ -367,6 +370,11 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
       let { position: te, quaternion: ne } = o.root;
       te.lerpVectors(e.previous, e.position, h);
       ne.slerpQuaternions(e.previousRotation, e.rotation, h);
+      if (shadow) {
+        shadow.visible = k.post;
+        shadow.position.copy(te);
+        shadow.quaternion.copy(ne);
+      }
       for (let wheel = 0; wheel < 4; wheel++) {
         const { spin, compression } = e.wheels[wheel];
         poseWheel(o, wheel, spin, e.steering, compression);

@@ -2,7 +2,7 @@
 
 Fahre von Kerns über Stöckalp und Melchsee-Frutt bis zum Tannensee. Der Start ohne Parameter ist in Stöckalp mit dem Toyota GR Yaris Rally2. Beim ersten Aufruf ist Winter eingestellt. Für den Porsche oder Pagani empfiehlt sich zum Einstieg **Esc → Jahreszeit → Sommer → Fahrt starten**. Bei fest gewähltem Belag vorher auf **Streckenprofil** zurückstellen.
 
-[Porsche, Chiron und Stadtlicht im Bildvergleich](docs/optik/README.md) · [Sechs Streckenansichten im Vorher-Nachher-Vergleich und Messwerte](docs/strecken/README.md)
+[Beide GR Yaris und Huayra als Film und im Spiel](docs/precision/README.md) · [Porsche, Chiron und Stadtlicht im Bildvergleich](docs/optik/README.md) · [Sechs Streckenansichten im Vorher-Nachher-Vergleich und Messwerte](docs/strecken/README.md)
 
 ## Freies Fahren von Schlieren bis Zürich
 
@@ -147,7 +147,10 @@ Der Porsche 911 GT3 RS (992) und der Bugatti Chiron besitzen überarbeitete Blen
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P tools/blender/gt3rs/generate.py
 blender -b --factory-startup --python-exit-code 1 -P tools/blender/generate.py -- chiron
-blender -b --factory-startup --python-exit-code 1 -P tools/blender/bake.py -- dist/blender/gt3rs*.glb dist/blender/chiron*.glb
+blender -b --factory-startup --python-exit-code 1 -P tools/blender/toyota/generate.py -- yaris yaris1
+blender -b --factory-startup --python-exit-code 1 -P tools/blender/pagani/generate.py
+blender -b --factory-startup --python-exit-code 1 -P tools/blender/bake.py -- dist/blender/gt3rs*.glb dist/blender/chiron*.glb dist/blender/yaris*.glb dist/blender/huayra*.glb
+python3 tools/blender/pack.py dist/blender/gt3rs*.glb dist/blender/chiron*.glb dist/blender/yaris*.glb dist/blender/huayra*.glb
 ```
 
-Die letzte Zeile schreibt die Eigenverschattung direkt in die neu erzeugten GLBs. Erst danach die Modelle aus `dist/blender/` nach `public/vehicles/` übernehmen. Für die anderen Fahrzeuge des Erweiterungspakets gilt derselbe letzte Schritt mit deren Dateinamen. Eine erneute Berechnung benötigt immer den frischen Export. Das Spiel selbst benötigt kein Blender.
+Das Skript `bake.py` schreibt die Eigenverschattung in die neu erzeugten GLBs. Danach bündelt `pack.py` identische Datenblöcke. Erst danach die Modelle aus `dist/blender/` nach `public/vehicles/` übernehmen. Für die anderen Fahrzeuge des Erweiterungspakets gilt dieselbe Folge mit deren Dateinamen. Eine erneute Berechnung benötigt immer den frischen Export. Das Spiel selbst benötigt kein Blender.

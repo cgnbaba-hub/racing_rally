@@ -1,5 +1,9 @@
 # Stand
 
+## Karosserien und Umgebung
+
+[Film, Vergleichsbilder und Messung](docs/precision/README.md) zu GR Yaris Rally2, GR Yaris Rally1 und Huayra. Beide Detailstufen und die Fahrzeugkarten sind aktualisiert. Der Schattenwurf auf High und Ultra nutzt ein kompaktes Modell. Alle 22 Fahrzeuge verwenden beim Fahren gebündelte Radteile. Die Haltestellen auf der Stadtkarte und die Chalets im Gebirge haben zusätzliche Oberflächendetails.
+
 ## Fuhrpark mit 22 Autos
 
 Unter **I** oder **Setup → Fahrzeugdaten** stehen alle Modelle mit Studioansicht, Fahrwerten und simulierter 0–100-Zeit. Die 14 neuen Karosserien sind eigene Blender-Annäherungen, die Motorprofile synthetische Platzhalter. Schätzwerte, Quellen und die Vereinfachung der Hybridantriebe sind dokumentiert. Eine fahrzeugspezifische Validierung mit realen Messfahrten steht aus.
@@ -78,7 +82,7 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 
 ## Fahrzeugmodelle im Spiel
 
-Die [ersten Studien](docs/fahrzeuge/README.md) dokumentieren die Vorstufe. Aktuelle [Blender-Dateien](docs/alpen/Blender.zip) und [16 GLBs](public/vehicles) enthalten die überarbeiteten Fahrzeuge. Während der Fahrt drehen die Bremssättel nicht mit der Felge. Tests prüfen beide Detailstufen einschliesslich Material, Dreiecken, Radzentren und Lenkwinkel. Die realen Karosserieflächen und Innenräume sind nur angenähert.
+Die [ersten Studien](docs/fahrzeuge/README.md) dokumentieren die Vorstufe. Das [Blender-Archiv](docs/alpen/Blender.zip) enthält den früheren Stand der ersten acht Autos. Die aktuellen [44 GLBs](public/vehicles) decken alle 22 Fahrzeuge ab. Die Generatoren für den neuen Stand sind im [README](README.md#modelle-mit-vorberechneten-schatten-exportieren) beschrieben. Während der Fahrt drehen die Bremssättel nicht mit der Felge. Tests prüfen beide Detailstufen einschliesslich Material, Dreiecken, Radzentren und Lenkwinkel. Die realen Karosserieflächen und Innenräume sind nur angenähert.
 
 ## Bergstrecke und Testzentrum
 
@@ -111,7 +115,7 @@ Die Etappe enthält in Sommer und Winter detailliertere Chalets an 598 vorhanden
 
 ## Modellpflege
 
-Alle 22 Fahrzeuge besitzen vorberechnete Eigenverschattung und überarbeitete Materialdarstellung. Der Porsche 911 GT3 RS (992) und der Bugatti Chiron haben zusätzlich geänderte Formen, Leuchten, Lufteinlässe und Räder. Der jeweilige Innenraum bleibt vereinfacht. Die übrigen 20 Grundformen sind unverändert. Genauigkeit in Prozent ist ohne vermessene Vergleichsmodelle nicht belegt.
+Alle 22 Fahrzeuge besitzen vorberechnete Eigenverschattung und überarbeitete Materialdarstellung. Porsche 911 GT3 RS (992), Bugatti Chiron, GR Yaris Rally1 und Rally2 sowie Huayra haben zusätzlich geänderte Formen, Leuchten, Lufteinlässe und Räder. Der jeweilige Innenraum bleibt vereinfacht. Die übrigen 17 Grundformen sind unverändert. Genauigkeit in Prozent ist ohne vermessene Vergleichsmodelle nicht belegt.
 
 ## Stadtgestaltung und Materialtest
 

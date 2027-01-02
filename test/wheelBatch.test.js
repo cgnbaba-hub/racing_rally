@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Quaternion, Vector3 } from 'three/webgpu';
+import { Box3, PerspectiveCamera, Quaternion, Vector3 } from 'three/webgpu';
 import { finishFleet } from '../src/cars/finish.js';
+import { CAR_SHADOW_LAYER, fleetShadow } from '../src/cars/shadow.js';
 import { batchWheels } from '../src/cars/wheelBatch.js';
 import { loadFleetCar, poseWheel } from '../src/cars/fleet.js';
 import { VEHICLES } from '../src/cars/specs.js';
@@ -22,7 +23,19 @@ test('wheel batches preserve indexed vertices and fixed calipers at both detail 
     for (const car of Object.values(fleet)) {
       car.wheels.forEach((w,i) => source.set(w,w.children.filter(p => p !== car.calipers[i])));
     }
+    const bounds = new Box3().setFromObject(fleet.low.root,true);
     batchWheels(fleet);
+    const shadow = fleetShadow(fleet);
+    const camera = new PerspectiveCamera();
+    assert.ok(!shadow.layers.test(camera.layers));
+    camera.layers.enable(CAR_SHADOW_LAYER);
+    assert.ok(shadow.layers.test(camera.layers));
+    assert.ok(shadow.geometry.index.count <= 15000*3);
+    assert.ok(shadow.castShadow);
+    const castBounds = new Box3().setFromObject(shadow,true);
+    assert.ok(bounds.min.distanceTo(castBounds.min)<1e-5);
+    assert.ok(bounds.max.distanceTo(castBounds.max)<1e-5);
+    fleet.high.root.traverse(p => assert.ok(!p.castShadow));
     for (const car of Object.values(fleet)) {
       car.wheels.forEach((wheel,i) => {
         assert.equal(wheel.children.length,2,id);

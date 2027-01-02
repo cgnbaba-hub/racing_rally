@@ -1,9 +1,11 @@
+import { carShade } from './carShade.js';
 import { cityLight } from './cityLight.js';
 import { roadTexture, groundRandom } from './ground.js';
 import * as T from 'three/webgpu';
 import { drawTexture } from './world.js';
 import { BAYS, ROWS, SHOP_ROW, LOBBY_ROW, WORKSHOP_ROW, cityFacadeAtlas as windows, facadeV, roofUV } from './cityFacade.js';
 import { placeStops, stopFurniture, onTrack } from './cityStops.js';
+import { FOOTWAY_UV, STREET_SURFACES, streetFurnitureAtlas } from './streetAtlas.js';
 import {
   paintUrbanTreeAtlas, paintUrbanTreeShadows, urbanTreeAppearance, urbanTreeUv,
   URBAN_TREE_ATLAS_HEIGHT, URBAN_TREE_ATLAS_WIDTH,
@@ -103,6 +105,33 @@ function valleySky(winter) {
     gradient.addColorStop(1, '#c5d5df');
     ctx.fillStyle = gradient;
     ctx.fillRect(0,0,2048,512);
+    // Overlapping sunlit caps and broad blue-grey bases. Wrap every puff at
+    // the panorama seam. This is painted once into the existing sky texture.
+    const cloud = groundRandom(8904);
+    for(let bank=0;bank<24;bank++) {
+      const cx = cloud()*2048, cy = 55+cloud()*255;
+      const scale = (1.35-cy/340)*(.55+cloud());
+      for(let puff=0;puff<38;puff++) {
+        const k = 2*cloud()-1;
+        const r = (18+cloud()*65)*(1-.54*k*k)*scale;
+        const x = cx+170*k*scale, y = cy-r*cloud()*.65;
+        const squash = .35+cloud()*.38;
+        for(const wrap of [-2048,0,2048]) {
+          if (x+wrap+r<0 || x+wrap-r>2048) continue;
+          ctx.save();
+          ctx.translate(x+wrap,y);
+          ctx.scale(r,r*squash);
+          const haze = ctx.createRadialGradient(0,0,0,0,0,1);
+          const rgb = y<cy-11*scale ? '255,250,241' : '198,211,225';
+          haze.addColorStop(0,'rgba('+rgb+',.27)');
+          haze.addColorStop(.68,'rgba('+rgb+',.14)');
+          haze.addColorStop(1,'rgba('+rgb+',0)');
+          ctx.fillStyle=haze;
+          ctx.fillRect(-1,-1,2,2);
+          ctx.restore();
+        }
+      }
+    }
     const random = groundRandom(948);
     for(let layer=0; layer<3; layer++) {
       ctx.fillStyle=(winter?['#bccddb','#b2c1d0','#a2b4c4']:['#aabfce','#9eb3bd','#96abac'])[layer];
@@ -267,7 +296,7 @@ function boxes(groups, cx, cz, material) {
     color.setHex(shade);
     const top=[Math.round(color.r*255),Math.round(color.g*255),Math.round(color.b*255)];
     const base=[Math.round(color.r*146),Math.round(color.g*146),Math.round(color.b*146)];
-    for(const [x,y,z,w,h,d,angle=0,tiles=0] of instances) {
+    for(const [x,y,z,w,h,d,angle=0,tiles=0,texture] of instances) {
       const first=positions.length/3, flat=h<0.05, ribbon=w===0;
       const c=Math.cos(angle), s=Math.sin(angle);
       // The contact wire uses a single double-sided vertical ribbon.
@@ -276,8 +305,13 @@ function boxes(groups, cx, cz, material) {
         positions.push(x+u*c+t*s-cx,y+(ribbon?a:v)*h/2,z-u*s+t*c-cz);
         // Most objects sample white. The same street batch also carries the
         // curb-to-pavement gradient, joints and texture along straight verges.
-        if (tiles) uvs.push(a*tiles>0 ? .94 : .01, b*d*.5);
-        else uvs.push(.974+a*.013,.5+b*.25);
+        if (texture) {
+          const [left,bottom,right,top]=texture;
+          uvs.push((ribbon?b:a)>0?right:left,(ribbon?a:-b)>0?top:bottom);
+        } else if (tiles) {
+          const [left,right,repeat]=FOOTWAY_UV;
+          uvs.push(a*tiles>0?right:left,b*d*.5*repeat);
+        } else uvs.push(.974+a*.013,.5+b*.25);
         const rgb = v===1 ? top : base;
         colors.push(rgb[0],rgb[1],rgb[2]);
       }
@@ -293,8 +327,9 @@ function boxes(groups, cx, cz, material) {
   return new T.Mesh(geometry,material);
 }
 
-export function streetFurniture({segments, tracks, stops, rails: railLines, x: cx, z: cz, left, top}, stage, material) {
-  const poles=[],arms=[],wire=[],lines=[],zebra=[],rails=[],barriers=[],kerbs=[],grates=[];
+export function streetFurniture({segments, tracks, stops, rails: railLines, x: cx, z: cz, left, top}, stage, material, signs) {
+  const poles=[],arms=[],lights=[],wire=[],lines=[],zebra=[],rails=[],barriers=[],kerbs=[],grates=[];
+  const stopGap=(x,z)=>stops.some(p=>(p.x-x)**2+(p.z-z)**2<22);
   for (const {x,z,dx,dz,length,road,index} of segments) {
     const angle=Math.atan2(dx,dz);
     // Trim at crossings and junctions. Omit the whole section if another
@@ -312,7 +347,7 @@ export function streetFurniture({segments, tracks, stops, rails: railLines, x: c
           kerbs.push([px,.014,pz,.23,.019,length-8,angle]);
         }
         if (length > 30 && sign > 0) {
-          grates.push([px-dz*0.37/length,0.012,pz+dx*0.37/length,0.42,0.006,0.68,angle]);
+          grates.push([px-dz*0.37/length,0.012,pz+dx*0.37/length,0.42,0.006,0.68,angle,0,STREET_SURFACES.drain]);
         }
       }
     }
@@ -326,9 +361,11 @@ export function streetFurniture({segments, tracks, stops, rails: railLines, x: c
       const offset=road.width/2+1.45;
       const px=x+dx*t/length+dz*offset/length,pz=z+dz*t/length-dx*offset/length;
       if(stage.nearest({x:px,z:pz})?.gap<0.75)continue;
-      if (stops.some(p=>(p.x-px)**2+(p.z-pz)**2<22)) continue;
-      poles.push([px,3.6,pz,0.105,7.2,0.105]);
-      arms.push([px-dz*0.83/length,7.17,pz+dx*0.83/length,1.86,0.12,0.33,angle]);
+      if (stopGap(px,pz)) continue;
+      poles.push([px,3.6,pz,.098,7.2,.098]);
+      arms.push([px-dz*.7/length,7.17,pz+dx*.7/length,1.52,.069,.071,angle]);
+      arms.push([px-dz*1.49/length,7.17,pz+dx*1.49/length,.41,.108,.29,angle]);
+      lights.push([px-dz*1.49/length,7.112,pz+dx*1.49/length,.32,.004,.215,angle]);
     }
   }
   for (const [[x,z],[a,b]] of tracks) {
@@ -341,7 +378,7 @@ export function streetFurniture({segments, tracks, stops, rails: railLines, x: c
       for(const side of [-2.25,2.25]) {
         const px=x+s*t+c*side,pz=z+c*t-s*side;
         const gap=stage.nearest({x:px,z:pz})?.gap;
-        if(!(gap>=0.7 && gap<=6) || stops.some(p=>(p.x-px)**2+(p.z-pz)**2<22)) continue;
+        if(!(gap>=0.7 && gap<=6) || stopGap(px,pz)) continue;
         if(railLines.some(line=>onTrack(line,px,pz,s,c,1.35,1.35))) continue;
         poles.push([px,3,pz,0.14,6,0.14]);
         arms.push([px-c*side/2,5.73,pz+s*side/2,2.7,0.11,0.1,angle]);
@@ -356,7 +393,12 @@ export function streetFurniture({segments, tracks, stops, rails: railLines, x: c
     if(inside(x,Math.min(z,area.bottom-1))) barriers.push([x+3,0.55,z,5.94,1.1,0.55]);
   for(const x of [area.left,area.right]) for(let z=Math.max(top,area.top);z<Math.min(top+CELL,area.bottom);z+=6)
     if(inside(Math.min(x,area.right-1),z)) barriers.push([x,0.55,z+3,0.55,1.1,5.94]);
-  return boxes([...stopFurniture(stops,stage.season==='winter'),[wire,0x39404a],[kerbs,stage.season==='winter'?0xd7dee2:0xc6bfb1],[grates,0x30363b],[lines,0xfff8d9],[zebra,0xf6c641],[poles,0x444a50],[arms,0x73787e],[rails,0xb7bac1],[barriers,0xc84332]],cx,cz,material);
+  return boxes([
+    ...stopFurniture(stops,stage.season==='winter',signs),
+    [wire,0x39404a],[kerbs,stage.season==='winter'?0xd7dee2:0xc6bfb1],[grates,0xffffff],
+    [lines,0xfff8d9],[zebra,0xf6c641],[poles,0x626669],[arms,0x6f7779],[lights,0xd3d8d2],
+    [rails,0xb7bac1],[barriers,0xc84332],
+  ],cx,cz,material);
 }
 
 // Two views of each tree share one atlas and one mesh per cell.
@@ -419,7 +461,7 @@ export function cellIndex(stage) {
   return [...cells.values()];
 }
 
-export async function createCityWorld(scene, stage, season, probe) {
+export async function createCityWorld(scene, stage, season, probe, spec) {
   const winter=season==='winter';
   const sky=valleySky(winter);
   const treeAtlas=drawTexture(URBAN_TREE_ATLAS_WIDTH,URBAN_TREE_ATLAS_HEIGHT,(ctx)=>paintUrbanTreeAtlas(ctx,winter));
@@ -438,36 +480,11 @@ export async function createCityWorld(scene, stage, season, probe) {
   });
   const followSun=cityLight(scene,probe,winter,asphalt);
   const walls=new T.MeshBasicMaterial({map:windows(winter),vertexColors:true});
-  const footway = drawTexture(256,128,ctx=>{
-    const random = groundRandom(773);
-    ctx.fillStyle='#fff';
-    ctx.fillRect(0,0,256,128);
-    ctx.fillStyle='#dededf';
-    ctx.fillRect(0,0,244,128);
-    for (let i=0;i<4800;i++) {
-      ctx.fillStyle = random()>.5 ? '#fff7' : '#2c30401a';
-      ctx.fillRect(random()*242,random()*128,.5+random()*1.5,1);
-    }
-    for (const x of [0,30,100,171,238]) {
-      ctx.fillStyle = '#777878';
-      ctx.fillRect(x,0,x===30 ? 3 : 1.4,128);
-      ctx.fillStyle='#fff';
-      ctx.fillRect(x+3,0,1.5,128);
-    }
-    for (const y of [0,64]) {
-      ctx.fillStyle='#878889';
-      ctx.fillRect(31,y,207,1);
-      ctx.fillStyle='#fff';
-      ctx.fillRect(31,y+1,207,1);
-    }
-    ctx.fillStyle='#fff9';
-    ctx.fillRect(3,0,26,128);
-    ctx.fillStyle='#808080';
-    ctx.fillRect(0,16,30,2);
-  });
+  const cells=cellIndex(stage);
+  const {texture:footway,signs}=streetFurnitureAtlas(cells.flatMap(cell=>cell.stops),winter);
   footway.wrapT=T.RepeatWrapping;
   footway.anisotropy=1;
-  const paint=new T.MeshBasicMaterial({map:footway,vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const paint=new T.MeshBasicMaterial({map:footway,vertexColors:true,side:T.DoubleSide,alphaTest:.4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   const leaves=new T.MeshBasicMaterial({map:treeAtlas,alphaTest:0.44,side:T.DoubleSide});
   const floor=new T.PlaneGeometry(CELL,CELL).rotateX(-Math.PI/2);
   // One step per frame keeps the picture smooth while new quarters appear.
@@ -475,10 +492,9 @@ export async function createCityWorld(scene, stage, season, probe) {
     (cell)=>new T.Mesh(floor,new T.MeshBasicMaterial({map:streetAtlas({...cell,buildings:cell.shades,trees:cell.groundTrees.map(([p])=>p)},winter)})),
     (cell)=>(cell.pavement=cityPavement(cell,asphalt)),
     (cell)=>cityBlocks(cell,winter,walls,stage),
-    (cell)=>streetFurniture(cell,stage,paint),
+    (cell)=>streetFurniture(cell,stage,paint,signs),
     (cell)=>(cell.grove=grove(cell,stage,leaves)),
   ];
-  const cells=cellIndex(stage);
   const grow=(cell,profile)=>{
     if(!cell.group) {
       cell.group=new T.Group();
@@ -528,14 +544,7 @@ export async function createCityWorld(scene, stage, season, probe) {
     pending = !!next;
     if(next) grow(next.cell,profile);
   };
-  const shadow=drawTexture(128,256,ctx=>{
-    ctx.filter='blur(8px)';
-    ctx.fillStyle='#0c1423';
-    ctx.fillRect(20,22,90,214);
-  });
-  const shade=new T.Mesh(new T.PlaneGeometry(2.9,5.6),new T.MeshBasicMaterial({map:shadow,transparent:true,opacity:0.82,depthWrite:false}));
-  shade.rotation.order='YXZ';
-  shade.rotation.x=-Math.PI/2;
+  const shade=carShade(spec);
   scene.add(shade);
   return (position,heading,surface,camera,profile)=>{
     backdrop.position.copy(camera.position).y+=124;
