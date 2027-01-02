@@ -5,6 +5,20 @@ import { loadCar } from '../src/cars/models.js';
 import { VEHICLES } from '../src/cars/specs.js';
 
 const identifiers = {
+  chiron: ['BUGATTI', 'CHIRON', 'Horseshoe grille', 'Chiron light bar'],
+  jesko: ['KOENIGSEGG', 'JESKO', 'Attack wing'],
+  laferrari: ['FERRARI', 'LAFERRARI', 'Flying buttress', 'Ferrari ring lamp'],
+  p1: ['MCLAREN', 'P1', 'P1 tail arc', 'High central exhaust'],
+  spyder918: ['PORSCHE', '918 SPYDER', 'Top pipe'],
+  pista: ['FERRARI', '488 PISTA', 'Pista racing stripe', 'Ferrari ring lamp'],
+  '720s': ['MCLAREN', '720S', 'High twin exhaust'],
+  sto: ['LAMBORGHINI', 'STO', 'Dorsal fin'],
+  amgblack: ['MERCEDES AMG', 'GT BLACK', 'Vertical grille vane', 'Upper wing plane'],
+  gtr: ['NISSAN', 'GT R', 'Outer GT-R lamp', 'Inner GT-R lamp'],
+  puma: ['FORD', 'PUMA', 'Puma roof wing'],
+  i20: ['HYUNDAI', 'I20 N', 'Angular hatch lamp'],
+  t16: ['PEUGEOT', '205 T16', 'Rear quarter cooling duct'],
+  evo6: ['MITSUBISHI', 'EVO VI', 'Evolution deck wing'],
   yaris: ['TOYOTA', 'GR YARIS', 'RALLY2', 'Connected rear light strip'],
   yaris1: ['TOYOTA', 'GR YARIS', 'Slim Rally1 tail light'],
   s1e2: ['AUDI', 'QUATTRO', 'Quattro tail lamp rib'],

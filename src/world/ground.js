@@ -92,8 +92,18 @@ export function roadTexture(surface, winter, stage = true) {
     }
     context.fillStyle = bands;
     context.fillRect(0, 0, size, size);
+    // A compacted shoulder breaks up the ruler-straight edge. The texture is
+    // mirrored along the road, so all details run to the ends of the tile.
     for (const edge of [0, size]) {
       const inward = edge === 0 ? 1 : -1;
+      const packed = surface === 'snow' || surface === 'slush' || surface === 'ice';
+      for (let row = 0; row < size; row++) {
+        const shoulder = 12 + 4 * Math.sin(.04 * row + edge) + 6 * random();
+        context.fillStyle = packed ? '#eaf6ff7d' : '#b0956a59';
+        context.fillRect(edge, row, inward * shoulder, 1);
+        context.fillStyle = packed ? '#46516732' : '#392b1b44';
+        context.fillRect(edge + inward * shoulder, row, inward * (3 + random()*6), 1);
+      }
       for (let i = 0; i < 1450; i++) {
         const falloff = random() ** 2;
         const x = edge + inward * falloff * size * 0.13;
@@ -105,7 +115,45 @@ export function roadTexture(surface, winter, stage = true) {
     }
   }
 
+  if (stage) {
+    // Tyre grooves in compressed snow, fainter rubber and tar streaks in summer.
+    const snow = surface === 'snow' || surface === 'slush';
+    for (const center of [159, 353]) {
+      for (let i = 0; i < 36; i++) {
+        const x = center + (random() - .5) * 49;
+        const y = random() * 450;
+        context.fillStyle = snow ? '#34435929' : '#18192012';
+        context.fillRect(x, y, .5 + random()*2.1, 36 + random()*140);
+        context.fillStyle = snow ? '#ffffff50' : '#c3bdb82c';
+        context.fillRect(x+2, y, .8, 34 + random()*120);
+      }
+    }
+  }
   if (surface === 'dry' || surface === 'wet') {
+    // Patch repairs and winding tar seams baked into the road on every map.
+    for (let i=0; i<3; i++) {
+      const x=32+random()*310, y=36+random()*290;
+      const w=23+random()*67, h=46+random()*94;
+      context.fillStyle='rgba(52,50,46,.065)';
+      context.fillRect(x,y,w,h);
+      context.strokeStyle='rgba(49,44,41,.135)';
+      context.lineWidth=.85;
+      context.strokeRect(x,y,w,h);
+    }
+    for (let i=0; i<4; i++) {
+      let x=65+random()*380, y=25+random()*325;
+      context.beginPath();
+      context.moveTo(x,y);
+      for (let j=0; j<18; j++) {
+        x+=random()*12-6;
+        y+=random()*8;
+        context.lineTo(x,y);
+      }
+      context.strokeStyle='rgba(33,32,38,.23)';
+      context.lineWidth=1.2;
+      context.stroke();
+    }
+
     for (let i = 0; i < 5; i++) {
       let x = 20 + random() * (size - 40);
       let y = random() * size;
@@ -180,7 +228,8 @@ export function asphaltDetailTextures(surface) {
     texture.minFilter = LinearMipmapLinearFilter;
     texture.magFilter = LinearFilter;
     texture.generateMipmaps = true;
-    texture.anisotropy = 4;
+    // The colour map keeps full filtering. Sub-pixel relief can use cheaper mip samples.
+    texture.anisotropy = 2;
     texture.needsUpdate = true;
     return texture;
   }

@@ -89,3 +89,65 @@ Die neuen Geometrien, Schilder, Asphaltkarten, Geländedetails und die generiert
 ## Film und Vergleichsbilder in docs/alpen
 
 Eigene Aufnahmen für dieses private Projekt. Autos.mp4 und Autos.jpg zeigen die hier dokumentierten GLBs mit eigener Studiobeleuchtung. Die Beschriftung ist gerasterte [DejaVu Sans Bold](https://dejavu-fonts.github.io/License.html). Der Film hat keine Tonspur. Die übrigen JPGs sind eigene Bildschirmaufnahmen von Racing Rally in Chromium und enthalten die oben genannten Karten- und Geländedaten von © OpenStreetMap contributors (ODbL) und © swisstopo. Es gelten die jeweiligen Quellenangaben und Nutzungsbedingungen. Für die eigenen Bilder und den Film wird keine gesonderte Lizenz zur Weitergabe erteilt.
+
+## Übungsplatz mit Startbrücke
+
+Brücke, Boxenbeschriftungen, Streckenmarkierungen und Reifenspuren sind eigene, fiktive Entwürfe für das private Spiel. Die Beschriftung verwendet die lokal verfügbare Systemschrift. Keine zusätzliche Schriftdatei oder externe Bildvorlage ist enthalten.
+
+## Stadtdetails von Schlieren bis Zürich
+
+Die neuen Fenster, Ladenfronten, Geländer, Storen, Schienenunterlagen und Strassenränder sind eigens für Racing Rally generiert. Die Aufschriften bezeichnen fiktive Läden. Lage und Abmessungen orientieren sich an den oben genannten OSM-Daten. Keine zusätzlichen externen Fotos, Schriftdateien oder Modelle.
+
+## Alpendetails und Vergleichsbilder
+
+Eigene prozedurale Texturen für Holz, Mauerwerk, Fenster, Schotterrand und Fahrspuren, eigene Torgeometrie-Ergänzungen und Weidezäune. Der Baumschatten wird im Arbeitsspeicher in die Ansicht der bereits genannten SWISSIMAGE-Orthofotos eingerechnet. Die Standorte der Zäune und die Gestaltung der Häuser sind geschätzt. Die Bilder in `docs/strecken` sind eigene Bildschirmaufnahmen mit den oben dokumentierten Karten von © OpenStreetMap contributors (ODbL) und © swisstopo. Die selbst erstellten Grafiken und Bildschirmaufnahmen sind für dieses private Projekt bestimmt. Es wird keine gesonderte Lizenz zur Weitergabe erteilt.
+
+### Haltestellen, Wanderwege und Übungsplatz
+
+Eigene Geometrie und prozedurale Motive in `cityStops.js`, `cityWorld.js`, `trailFurniture.js`, `stageWorld.js` und `practiceScenery.js`. Die Platzierung verwendet die oben genannten bestehenden Kartendaten (© OpenStreetMap-Mitwirkende, ODbL, sowie die bereits dokumentierten Höhen- und Streckendaten). Wartehallen, Oberleitungen, Wegweiser, Holzstapel, Rallyefahnen und Bodenmotive sind frei gestaltet. Keine neuen externen Assets oder Datenlizenzen.
+
+### Erweiterung des Fuhrparks auf 22 Fahrzeuge
+
+Die folgenden Artikel der englischsprachigen Wikipedia sind Sekundärquellen zur Identifikation, zu Abmessungen und technischen Eckdaten. Es wurden nur einzelne Fakten übernommen, keine Artikeltexte, Bilder, Tonspuren oder 3D-Daten. Artikeltexte stehen bei den jeweiligen Mitwirkenden unter CC BY-SA 4.0, die Versionsgeschichte ist auf jeder Seite verlinkt. Hersteller, Typbezeichnungen und Marken gehören ihren jeweiligen Inhabern.
+
+- [Bugatti Chiron](https://en.wikipedia.org/wiki/Bugatti_Chiron) (`chiron`)
+- [Koenigsegg Jesko Attack](https://en.wikipedia.org/wiki/Koenigsegg_Jesko) (`jesko`)
+- [Ferrari LaFerrari](https://en.wikipedia.org/wiki/LaFerrari) (`laferrari`)
+- [McLaren P1](https://en.wikipedia.org/wiki/McLaren_P1) (`p1`)
+- [Porsche 918 Spyder](https://en.wikipedia.org/wiki/Porsche_918_Spyder) (`spyder918`)
+- [Ferrari 488 Pista](https://en.wikipedia.org/wiki/Ferrari_488) (`pista`)
+- [McLaren 720S](https://en.wikipedia.org/wiki/McLaren_720S) (`720s`)
+- [Lamborghini Huracán STO](https://en.wikipedia.org/wiki/Lamborghini_Hurac%C3%A1n) (`sto`)
+- [Mercedes-AMG GT Black Series](https://en.wikipedia.org/wiki/Mercedes-AMG_GT) (`amgblack`)
+- [Nissan GT-R Nismo](https://en.wikipedia.org/wiki/Nissan_GT-R) (`gtr`)
+- [Ford Puma Rally1](https://en.wikipedia.org/wiki/Ford_Puma_Rally1) (`puma`)
+- [Hyundai i20 N Rally1](https://en.wikipedia.org/wiki/Hyundai_i20_N_Rally1) (`i20`)
+- [Peugeot 205 T16 Evo 2](https://en.wikipedia.org/wiki/Peugeot_205) (`t16`)
+- [Mitsubishi Lancer Evolution VI](https://en.wikipedia.org/wiki/Mitsubishi_Lancer_Evolution) (`evo6`)
+
+Die Werte unter `estimated` in `src/cars/expansion.js` sind eigene Schätzungen für das Spiel. Das gilt insbesondere für Fahrwerk, Drehmomentverlauf, Aero, Getriebeabstimmung und für nicht eindeutig belegte Variantenwerte. Beim Jesko dient der Benzinbetrieb als Referenz. Die Rally1-Hybride orientieren sich an der Generation von 2022. Die Sprintzeiten entstehen ausschliesslich in der Simulation.
+
+Eigene Projektarbeit unter den Bedingungen dieses Repositories, ohne zusätzliche Fremdlizenz oder Freigabe zur externen Weiterverwertung
+
+- Blender-Skripte unter `tools/blender/`, 28 zugehörige GLBs in `public/vehicles/`, Karosserieformen, Materialien, Beschriftung und prozedurale Ersatzmodelle. Die Modelle sind stilisierte Annäherungen.
+- Die 22 Vorschaubilder in `src/cars/previews/`, der stumme Film und die Übersicht in `docs/garage/` sind eigene Studioansichten dieser und der acht vorhandenen Modelle. Einblendungen im Film mit [DejaVu Sans Bold](https://dejavu-fonts.github.io/License.html) unter der DejaVu-Schriftlizenz. Es wird keine Schriftdatei mitgeliefert. Spielansichten verwenden die bereits dokumentierten Spielinhalte.
+- Neue JS-Module, Tests, Messskript, Datenblätter und synthetische Motorprofile sind selbst erstellt. Die zusätzlichen Stimmen enthalten keine fremden Aufnahmen.
+
+## Karosserien, Lack und Licht
+
+Das 992-Modell unter `tools/blender/gt3rs/` ist eine eigene Neuinterpretation anhand der bereits genannten [Porsche-Pressefotos der 992-Premiere](https://newsroom.porsche.com/en/2022/products/porsche-911-gt3-rs-world-premiere-29177.html). Für die Überarbeitung des Chiron dienten [die Frontansicht](https://commons.wikimedia.org/wiki/File:Bugatti_Chiron_1.jpg) und [die Heckansicht des Jahrgangs 2017](https://commons.wikimedia.org/wiki/File:Paris_-_RM_Sotheby%E2%80%99s_2018_-_Bugatti_Chiron_-_2017_-_011.jpg) auf Wikimedia Commons als Sichtreferenzen. Es wurden weder Fotos noch Teile davon oder fremde 3D-Modelle übernommen. Bildrechte und Lizenzangaben der Referenzen stehen auf den verlinkten Originalseiten.
+
+Eigene Projektarbeit ohne zusätzliche Fremdlizenzen sind die zwei überarbeiteten Karosserien, ihre Vorschaubilder, die GLBs beider Detailstufen, die Blender-Skripte, die vorberechnete Eigenverschattung, die generierten HDR-Umgebungen, Radtexturen, Materialfunktionen und Tests. Die beiden Fahrzeugnamen und Kennzeichen dienen zur Identifikation. Keine Herstellerfreigabe. Blender und sein BVH-Modul werden nur offline verwendet.
+
+## Zürcher Strassenbilder und Vergleichsmaterial
+
+Die Algorithmen in `cityFacade.js`, `urbanTrees.js`, `cityLight.js`, `cityWorld.js` und `ground.js` sowie die zugehörigen Tests sind eigene Projektarbeit. Die Gebäudeflächen, Bäume und Strassen verwenden die oben dokumentierten OpenStreetMap-Daten (© OpenStreetMap-Mitwirkende, ODbL). Fenster, Läden, Beschriftungen, Dachaufbauten, Baumkronen, Belag und Plattenfugen sind frei gestaltete Details. Sie geben keine konkreten Betriebe oder vermessenen Bauten wieder.
+
+Die Vergleiche in `docs/optik` sind eigene Bildschirmaufnahmen mit den bereits dokumentierten Spielinhalten. Der stumme Studiofilm verwendet die eigenen Fahrzeugmodelle und gerenderte Schrift aus DejaVu Sans Bold (siehe DejaVu-Lizenz oben). Keine weiteren externen Assets.
+
+- Radatlas, Bündelung der Radgeometrien und verlustfreies Packen der eigenen GLBs (`src/cars/wheelBatch.js`, `tools/blender/pack.py` samt Tests) sind Eigenentwicklungen für Racing Rally. Es gelten die bisherigen Projektbedingungen und die Quellen der jeweiligen Fahrzeuge.
+
+### GR Yaris, Huayra und Streckendetails
+Die sechs überarbeiteten GLBs für Toyota GR Yaris Rally2, Toyota GR Yaris Rally1 und Pagani Huayra, die drei zugehörigen Vorschaubilder, der Film und die Vergleichsbilder unter `docs/precision/` sind eigene Modellierungen bzw. Aufnahmen dieser Modelle. Die Geometrie entstand in den Blender-Skripten unter `tools/blender/toyota/` und `tools/blender/pagani/` anhand der bisherigen Fahrzeugreferenzen und Abmessungen. Lackierung, Schriftzüge und Innenräume sind Interpretationen. Markenrechte verbleiben bei den jeweiligen Inhabern. Es wurden keine fremden 3D-Dateien übernommen.
+
+Die prozeduralen Haltestellen, das Limmat-Plakat, die Schilder, Dach- und Türtexturen, Wolken und Schatten sowie die neuen Render- und Testmodule sind Eigenarbeiten unter den bisherigen Projektbedingungen. Ortsnamen und Geodaten wie oben angegeben von © OpenStreetMap-Mitwirkenden (ODbL) und swisstopo. Die Standorte und Ausführungen der Wartehäuschen sind angenähert. Es werden keine Fahrplandaten verwendet.

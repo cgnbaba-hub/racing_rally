@@ -1,3 +1,4 @@
+import { EXPANSION } from './expansion.js';
 import { RALLY_SPECS } from './rallySpecs.js';
 
 export const YARIS = {
@@ -164,4 +165,5 @@ export const VEHICLES = {
   ...Object.fromEntries(Object.entries(RALLY_SPECS).map(([id, spec]) => [id, { ...spec, rally: true }])),
   gt3rs: flat(GT3RS),
   huayra: flat(HUAYRA),
+  ...EXPANSION,
 };

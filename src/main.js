@@ -1,3 +1,4 @@
+import { vehicleOptions, statsMarkup } from './cars/stats.js';
 import { City } from './city.js';
 import { CITY_STARTS, decodeCity } from './cityData.js';
 import { Places, distanceText, turnText } from './navigator.js';
@@ -24,6 +25,9 @@ import { SURFACES } from './surfaces.js';
 import { CarAudio } from './audio/audio.js';
 import { FixedClock, MODES, Run, STEP, formatTicks } from './run.js';
 import { QUALITY_LEVELS } from './quality.js';
+
+const photos = import.meta.glob('./cars/previews/*.jpg', { eager: true, query: '?inline', import: 'default' });
+const carSheet = id => statsMarkup(id, photos[`./cars/previews/${id}.jpg`]);
 export const ACTION_LABELS = {
   throttle: `Gas`,
   brake: `Bremse`,
@@ -354,12 +358,10 @@ async function startGame(a) {
         <label for="season">Jahreszeit</label><select id="season">${Object.entries(SEASONS)
           .map(([id, { name }]) => `<option value="${id}" ${id === season ? `selected` : ``}>${name}</option>`)
           .join(``)}</select>
-        <label for="car">Fahrzeug</label><select id="car">${Object.entries(VEHICLES)
-          .map(
-            ([e, n]) =>
-              `<option value="${e}" ${e === t.id ? `selected` : ``}>${n.name} · ${n.drive}</option>`,
-          )
-          .join(``)}</select>
+        <label for="car">Fahrzeug</label><select id="car">${vehicleOptions(t.id)}</select>
+        <details id="car-stats"><summary>Fahrzeugdaten <kbd>I</kbd></summary>
+          <div id="stat-values" aria-live="polite">${carSheet(t.id)}</div>
+        </details>
         <label for="start">Startort</label><select id="start">${Object.entries(y)
           .map(([e, t]) => `<option value="${e}" ${e === x ? `selected` : ``}>${t}</option>`)
           .join(``)}</select><button id="start-route" type="button">Fahrt starten</button><button id="school-start" type="button">Zur Fahrschule</button></div>
@@ -373,7 +375,7 @@ async function startGame(a) {
         <label>Tempo der Ideallinie<select id="pace">${Object.entries(PACES).map(([id, { name }]) => `<option value="${id}">${name}</option>`).join(``)}</select></label>
         <label>Anzeige<select id="hud">${Object.entries(HUDS).map(([id, { name, text }]) => `<option value="${id}">${name}: ${text}</option>`).join(``)}</select></label>
       </div>
-      <div class="line"><small id="model">${i} · ${t.spec.mass} kg · ${t.spec.powerKW} kW${t.spec.powerEstimated ? ` (geschätzt)` : ``}</small></div>
+      <div class="line"><small id="model">Aktiv · ${i}</small></div>
       <label id="ghost-row" ${C ? `` : `hidden`}>Ghost der Bestzeit<input type="checkbox" id="ghost" checked></label>
       <label>Untergrund<select id="ground">${S ? `` : `<option value="profile">Streckenprofil</option>`}${Object.entries(
         SURFACES,
@@ -406,7 +408,7 @@ async function startGame(a) {
         <div id="mapping"></div><button id="defaults">Standardbelegung</button>
       </details>
       <details><summary>Strecke & Quellen</summary><p>Die Karte von Schlieren bis Zürich ist eine ebene Simulation nach OSM mit fiktiven Verkehrsregeln. Brücken und Unterführungen kreuzen auf gleicher Höhe, lange Tunnel fehlen. Die Auffahrt ist eine Fahrsimulation, die Beläge sind fiktiv verteilt. Sperrungen und Verkehrsregeln gelten weiterhin. Der befahrbare Weg auf dem letzten Abschnitt ist dafür fiktiv verbreitert. Keine Live-Daten. Der Übungsplatz bleibt frei verfügbar.</p>
-      <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> · © swisstopo (swissALTI3D und SWISSIMAGE). Fahrzeugdaten von Toyota Gazoo Racing, Porsche, Pagani und Vehicle Dynamics International. Fahrparameter teilweise geschätzt. Generiertes Hintergrundpanorama und Baumtextur. Three.js · Rapier · Barlow.</p></details>
+      <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> · © swisstopo (swissALTI3D und SWISSIMAGE). Fahrzeugdaten von Toyota Gazoo Racing, Porsche, Pagani, Vehicle Dynamics International und Wikipedia. Eigene Blender-Modelle. Fahrparameter teilweise geschätzt. Für die 14 zusätzlichen Autos ist der Motorenton ein synthetischer Platzhalter. Generiertes Hintergrundpanorama und Baumtextur. Three.js · Rapier · Barlow.</p></details>
       <div class="line buttons"><button id="reset">${C ? `Neustart` : `Zurücksetzen`}</button><button id="resume">Weiterfahren</button></div>
     </dialog>`;
     const world = S ? null : new WorldMap(t.stage, driver.line.points);
@@ -1215,6 +1217,19 @@ async function startGame(a) {
       e.preventDefault();
       we();
     };
+    const stats = v('car-stats');
+    v('car').onchange = () => {
+      v('stat-values').innerHTML = carSheet(v('car').value);
+      stats.open = true;
+    };
+    window.addEventListener('keydown', event => {
+      if (event.code !== 'KeyI' || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+          h || E.open || document.querySelector('dialog[open]') || Object.values(n.bindings).includes(event.code)) return;
+      Ce();
+      stats.open = true;
+      stats.querySelector('summary').focus({ preventScroll: true });
+      stats.scrollIntoView({ block: 'start' });
+    }, { signal });
     v(`open`).onclick = Ce;
     v(`controller`).onclick = () => {
       Ce();
@@ -1492,7 +1507,7 @@ async function startGame(a) {
         d.reset();
         g.say('Ins Wasser gefahren', 'Weiter geht es auf der nächsten Strasse.', 2500);
       }
-      u.render(d, g.camera(), m.finished ? 1 : v, t, m);
+      u.render(d, g.camera(), m.finished ? 1 : v, t, m, w.brake > .05);
       if (e >= S || !S || m.finished) {
         g.display(x, w);
         S = e + 32;

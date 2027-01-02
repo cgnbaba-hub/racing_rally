@@ -17,6 +17,7 @@ test('Alpine details reuse one building mesh per occupied tile in each season', 
     const scene = new Group();
     for (const houses of cells.values()) addAlpineBuildings(scene, houses, material, summer);
     assert.equal(scene.children.length, cells.size);
+    let triangles = 0;
     for (const mesh of scene.children) {
       assert.equal(mesh.material, material);
       const g = mesh.geometry;
@@ -24,7 +25,13 @@ test('Alpine details reuse one building mesh per occupied tile in each season', 
       assert.ok(g.attributes.position.array.every(Number.isFinite));
       assert.ok(g.attributes.normal.array.every(Number.isFinite));
       assert.ok(g.boundingSphere.radius > 0);
+      const { position, uv } = g.attributes;
+      assert.equal(uv.count, position.count);
+      assert.ok(uv.array.every(v => v > 0 && v < 1));
+      assert.ok(uv.array.some(v => v !== .5));
+      triangles += g.index.count / 3;
     }
+    assert.ok(triangles <= (summer ? 150000 : 155000));
   }
   assert.ok(guardrailGeometry().attributes.normal.array.every(Number.isFinite));
 });

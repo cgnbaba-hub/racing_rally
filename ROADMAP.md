@@ -2,9 +2,13 @@
 
 ## Spielbarer Stand
 
+22 Fahrzeuge, Datenblätter und weitere Details in Stadt, Alpen und Testzentrum sind umgesetzt. Offen sind die Abstimmung der 14 neuen Fahrzeuge mit echten Messdaten und Audiomaterial, die Prüfung des Speicherbedarfs auf Mobilgeräten und ein Vergleich der Bildzeiten auf dem MacBook. Für die nächste Grafikrunde sollen die Standorte der Wartehallen und Beschilderung mit Ortsfotos abgeglichen werden.
+
+Der [Streckenvergleich](docs/strecken/README.md) misst den Zeichenaufwand der neuen Fassaden, des Übungsplatzes und der Alpendetails. Offen bleiben Bildzeiten, Texturspeicher und Ladehänger auf echter Hardware.
+
 Die [acht Blender-Modelle und die überarbeiteten Strecken](docs/alpen/README.md) sind in beiden Exporten enthalten. Der Vergleich mit dem Hauptbranch zeigt lange Blockaden bei der manuellen Grafikumschaltung. Auf dem Mac die Fahrt und den Wechsel Low → Medium getrennt untersuchen.
 
-Die [Funktionsübersicht](STATUS.md) beschreibt die JavaScript-Version auf GitHub. Sie enthält bereits acht Fahrzeuge und eine feste Wahl zwischen Sommer und Winter. Der [Paketplan](ARBEITSPAKETE.md) beschreibt die Abnahme je Modul.
+Die [Funktionsübersicht](STATUS.md) beschreibt die JavaScript-Version auf GitHub. Sie enthält 22 Fahrzeuge und eine feste Wahl zwischen Sommer und Winter. Der [Paketplan](ARBEITSPAKETE.md) beschreibt die Abnahme je Modul.
 
 **Schlieren ZH** ist als ebener Stadtausschnitt mit freiem Fahren, Strassenkarte und Rücksetzen spielbar. Den Verlauf mehrstöckiger Kreuzungen, tatsächliche Gebäudehöhen, Tramtrassen und lokale Fassaden vor Ort abgleichen. Der Horizont ist stilisiert.
 
@@ -35,3 +39,9 @@ Die Abweichung zur Mittellinie wurde einmal pro Simulationssekunde erfasst. Die 
 - Schadensmodell, Lenkrad mit Force Feedback und Multiplayer
 - Dynamische Wetter- und Tageszeitwechsel
 - Manuelles Schalten
+
+## Weitere Grafikarbeit
+
+- [Porsche und Chiron im Bildvergleich](docs/optik/README.md) mit weiteren Referenzen und Ansichten prüfen. Auch [beide Yaris und Huayra](docs/precision/README.md) mit Fahrzeugfotos abgleichen. Die übrigen 17 Karosserien einzeln nach Seitenansicht, Radläufen, Dachlinie, Front und Heck überarbeiten.
+- Die Fassaden und Dächer im Bereich Kesslerplatz und Bahnhofplatz mit Ortsfotos vergleichen. Der Einsatz der Gebäude folgt bislang Annahmen.
+- WebGPU, echte Mobilgeräte und das MacBook Pro unter längeren Fahrten überprüfen. Lange Ladeausreisser und Kosten beim manuellen Wechsel auf High bleiben offen.

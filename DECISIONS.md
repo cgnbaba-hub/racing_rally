@@ -15,3 +15,22 @@
 ## Zwei Blender-Exporte je Fahrzeug
 
 Die Karosserie wird in Blender modelliert und als GLB geliefert. Pro gewähltem Auto werden beide Detailstufen beim Start eingelesen, damit während des Fahrens keine Modelle nachgeladen werden. Der Wechsel zwischen Low und Medium behält dieselbe Geometrie. Ein eigenes Modell kann wie bisher beide Stufen ersetzen. Die alte Code-Geometrie bleibt bei defekten Dateien verfügbar. Die Abmessungen aus den Fahrzeugdaten sind verbindlich, das Dachmass des GT3 RS schliesst den höheren Flügel nicht ein.
+
+## Detailstufe für statische Streckenelemente
+
+Die Messung trennt die Anzahl der Zeichenaufrufe und Dreiecke von der tatsächlich beobachteten Blockierzeit. Ein geringerer Geometrieaufwand kann durch mehr Texturspeicher, Pixelarbeit oder Ladeaufwand aufgewogen werden. Deshalb werden vergleichbare Browserbilder und der Fahrtest separat protokolliert. Fassadendetails teilen sich vorberechnete Texturen. Separate Geometrie pro Fenster würde auch weit entfernte Häuser verteuern. Die Stadtszenen benötigen für die grössere Textur bei RGBA8 mit Mipmaps rechnerisch rund 6,6 MiB zusätzlich, weitere Fassaden kommen mit derselben Textur aus.
+
+## 14 zusätzliche Modelle und Fahrzeugvergleich
+
+Wir ergänzen fünf Hypercars, fünf GT- und Sportwagen sowie vier Rallyefahrzeuge aus zwei aktuellen und zwei historischen Baureihen. Die vier Rallyeplätze sind eine Auswahl für diesen Ausbau. Statt eines zusätzlichen Echtzeit-Renderers im Menü dient ein eingebettetes Studiofoto pro Modell als Vorschau. Das hält die GPU während der Auswahl frei. Die grosse Einzeldatei wächst durch die zwei GLBs pro Auto. Im normalen Vite- und Artifact-Betrieb werden nur die Modelle für das gewählte Fahrzeug angefordert.
+
+Die Sprintzeiten stammen aus dem Spiel. Veröffentlichte Herstellerzeiten verwenden unterschiedliche Bedingungen und helfen beim Vergleich mit dem eigenen Fahrverhalten nur eingeschränkt.
+
+## Beleuchtung und Detailgrad
+
+Die Automatik bleibt bei zwei kompakten Grafikstufen. Eine feste Reflexionsumgebung und vorberechnete Karosserieschatten verbessern die Darstellung, ohne in jedem Bild sechs weitere Kameraansichten für eine dynamische Cubemap zu zeichnen. Dafür reflektieren die Autos keine vorbeifahrenden Objekte oder exakt übereinstimmenden Häuser. Für die genauere Formarbeit dienen zuerst Porsche 992 und Bugatti Chiron als Vergleich. Konkrete Fahrzeugformen müssen anhand von Ansichten jedes einzelnen Typs weiter angepasst werden.
+
+### Fahrzeugdetails und Schattenkosten
+- Die direkt sichtbare Form bekommt Vorrang. Das dynamische Schattenbild nutzt ein eigenes, geschlossen wirkendes Abbild der kompakten Variante mit maximal 15’000 Dreiecken. Eine zweite Darstellung des hochaufgelösten Modells im Schattenpass hätte auch Innenraum, Felgen und Kleinteile erneut verarbeitet.
+- Der günstige Schatten übernimmt die Karosseriebewegung. Einzelne Lenkwinkel und Federbewegungen sind darin angenähert. Die sichtbaren Räder und Sättel bleiben beweglich.
+- Die neuen Umgebungsoberflächen verwenden gemeinsame Texturatlanten. Dadurch entfällt ein Materialwechsel je Tür, Dacheindeckung oder Haltestellenschild.

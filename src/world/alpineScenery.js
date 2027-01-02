@@ -5,10 +5,11 @@ export function addAlpineBuildings(group, houses, material, summer) {
   if (!houses.length) return;
   const positions = [];
   const colors = [];
+  const uvs = [];
   const indices = [];
   const palette = new Map();
   let originX, originY, originZ, sine, cosine;
-  function face(vertices, hex) {
+  function face(vertices, hex, tile) {
     if (!palette.has(hex)) {
       const { r, g, b } = new Color(hex);
       palette.set(hex, [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)]);
@@ -17,6 +18,13 @@ export function addAlpineBuildings(group, houses, material, summer) {
     for (const [x, y, z] of vertices) {
       positions.push(originX + x * cosine + z * sine, originY + y, originZ - x * sine + z * cosine);
       colors.push(...palette.get(hex));
+      const corner = positions.length / 3 - 1 - offset;
+      if (tile == null) uvs.push(.25,.5);
+      else {
+        const u = corner === 1 || corner === 2 ? 242 : 14;
+        const v = corner > 1 ? 242 : 14;
+        uvs.push(((tile >= 4 ? 512 : 0) + (tile % 2) * 256 + u) / 1024, ((tile % 4 < 2 ? 256 : 0) + v) / 512);
+      }
     }
     indices.push(offset, offset + 1, offset + 2);
     if (vertices.length === 4) indices.push(offset, offset + 2, offset + 3);
@@ -45,7 +53,6 @@ export function addAlpineBuildings(group, houses, material, summer) {
     const seams = [0x543729, 0x62402e, 0x78543b, 0x573e31, 0x684632, 0x473127][type];
     const stone = [0x9a998e, 0xa39f90, 0xb9b4a1, 0x939188, 0xb6a991, 0x8c8d83][type];
     const trim = type % 2 ? 0xe0d5bb : 0xbfa486;
-    const shutters = [0x7c3730, 0x46533c, 0x534333, 0x694231, 0x66704d, 0x603b31][type];
     const roof = [0x554a40, 0x67594c, 0x8b6351, 0x5b5552, 0x66625a, 0x584840][type];
 
     for (let side = 0; side < 4; side++) {
@@ -62,28 +69,21 @@ export function addAlpineBuildings(group, houses, material, summer) {
           default: return [-distance, v, u];
         }
       }
-      function panel(left, bottom, right, upper, outward, color) {
+      function panel(left, bottom, right, upper, outward, color, tile) {
         face([point(left, bottom, outward), point(right, bottom, outward),
-          point(right, upper, outward), point(left, upper, outward)], color);
+          point(right, upper, outward), point(left, upper, outward)], color, tile);
       }
-      panel(-half, -3, half, plinth, 0, stone);
-      panel(-half, plinth, half, eave, 0, siding);
+      panel(-half, -3, half, plinth, 0, stone, 3);
+      panel(-half, plinth, half, eave, 0, siding, 2);
       panel(-half, plinth - 0.085, half, plinth + 0.075, 0.042, seams);
       panel(-half, eave - 0.16, half, eave, 0.055, seams);
-      for (let board = plinth + 0.25; board < eave - 0.2; board += 0.285) {
-        panel(-half, board, half, board + 0.025, 0.012, seams);
-      }
       if (gable) {
         face([point(-half, eave), point(half, eave), point(0, roofHeight)], siding);
-        for (let board = eave + 0.25; board < roofHeight - 0.12; board += 0.285) {
-          const span = half * (roofHeight - board - 0.025) / rise;
-          panel(-span, board, span, board + 0.025, 0.012, seams);
-        }
       }
       if (side === 0) {
         const door = -(facadeWidth < 8 ? half * 0.3 : half * 0.67);
         panel(door - 0.58, 0, door + 0.58, 2.16, 0.065, trim);
-        panel(door - 0.49, 0.06, door + 0.49, 2.07, 0.077, seams);
+        panel(door - 0.49, 0.06, door + 0.49, 2.07, 0.077, 0xffffff, small ? 7 : 6);
         panel(door + 0.28, 0.95, door + 0.36, 1.01, 0.091, 0xc9b47d);
       }
       if (small && side % 2 === 0) continue;
@@ -93,14 +93,8 @@ export function addAlpineBuildings(group, houses, material, summer) {
         const left = u - paneWidth / 2;
         const right = u + paneWidth / 2;
         const upper = bottom + paneHeight;
-        if (hasShutters) {
-          panel(left - 0.44, bottom, left - 0.08, upper, 0.045, shutters);
-          panel(right + 0.08, bottom, right + 0.44, upper, 0.045, shutters);
-        }
-        panel(left - 0.08, bottom - 0.08, right + 0.08, upper + 0.08, 0.064, trim);
-        panel(left, bottom, right, upper, 0.075, 0x1b272b);
-        panel(left + 0.04, bottom + paneHeight * 0.5, right - 0.04, upper - 0.055, 0.082, 0x405258);
-        panel(u - 0.025, bottom, u + 0.025, upper, 0.093, trim);
+        const surround = hasShutters ? 0.44 : 0.08;
+        panel(left - surround, bottom - .08, right + surround, upper + .08, .078, 0xffffff, hasShutters ? 0 : 1);
         panel(left - 0.13, bottom - 0.13, right + 0.13, bottom - 0.065, 0.12, 0x967d60);
       }
       for (let row = 0; row < rows; row++) {
@@ -144,7 +138,7 @@ export function addAlpineBuildings(group, houses, material, summer) {
     for (const side of [-1, 1]) {
       const roofSurface = (x0, x1, bottom, peak, edge, color) => {
         const corners = [[x0, bottom, side * edge], [x1, bottom, side * edge], [x1, peak, 0], [x0, peak, 0]];
-        face(side < 0 ? corners.reverse() : corners, color);
+        face(side < 0 ? corners.reverse() : corners, color, color === roof ? 4 : 5);
       };
       roofSurface(-roofWidth, roofWidth, eave - 0.22, roofHeight + 0.14, roofDepth, roof);
       if (!summer) {
@@ -184,7 +178,7 @@ export function addAlpineBuildings(group, houses, material, summer) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new Uint8BufferAttribute(colors, 3, true));
-  geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(positions.length / 3 * 2), 2));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();

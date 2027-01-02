@@ -41,3 +41,48 @@ Die Modellprüfung in `src/cars/models.js` gilt auch für lokale Modelle. `asset
 `src/world/alpineScenery.js` fasst die modellierten Chalets je belegter Geländekachel in einer Geometrie zusammen. Das W-Profil der Leitplanken und die Böschungsdetails werden auf der Etappe instanziert. Die zusätzliche Oberflächenstruktur der Kacheln verwendet eigene UV-Koordinaten in lokalen Metern. Die Höhen der Randobjekte stammen aus dem vorbereiteten Höhenraster und den Strassenpunkten. Die Fahrebene bleibt unverändert.
 
 `src/world/ground.js` erzeugt deterministische Normal- und Rauheitskarten für nassen und trockenen Asphalt. Die Etappe behält auf den anderen Belägen neutrale Texturen in denselben Materialkanälen. `src/world/practiceScenery.js` ordnet die Markierungen, die zwei Kreisflächen und die Werkstatt um die bestehende Testgerade an. Die Werkstatt und die Bepflanzung sind Kulissen ohne zusätzliche Kollisionskörper.
+
+## Übungsplatz
+
+`practiceScenery.js` bündelt Markierungen, Baukörper, Kegel und Felsen nach Form. Pro Instanz sind Transformation und Farbe gespeichert. Schilder und Werkstatt teilen sich eine Textur. Der Schatten der Startbrücke und die alten Gummispuren liegen auf einer gemeinsamen Fläche. Die 3D-Kulissen ändern keine Kollisionsgrenzen.
+
+## Stadtzellen
+
+`cityWorld.js` erzeugt beim Laden einen gemeinsamen Fassadenatlas mit vier Stilen. Eine indizierte Geometrie pro Zelle enthält Dächer und Wände. Gebäude werden nach der Umlaufrichtung ihrer Grundfläche ausgerichtet. Für Strassen teilen sich benachbarte Dreiecke die Eckpunkte des Abschnitts. Randsteine liegen in der schon vorhandenen Gruppe für Markierungen. Sobald alle sichtbaren Zellen geladen sind, erfolgt die nächste Prüfung nach zwei Metern Bewegung oder beim Wechsel der Vegetationsdichte.
+
+## Bergstrecke
+
+`chaletAtlas.js` erzeugt beim Laden eine 512 × 512 Pixel grosse Textur. Pro Chalet teilen sich Fenster, Läden und Wandverkleidung diese Bildfläche. Die Geländeaufbereitung verwendet pro Farbkanal eine Tabelle mit 256 Einträgen für die Sommerfarben. Baumschatten werden einmal in die bestehende Geländeansicht eingetragen. Die Baumkronen bestehen weiterhin aus zwei gekreuzten, geknickten Flächen mit je vier Dreiecken. Die Weidezäune nutzen denselben Zeichenaufruf wie Strassenpfosten. Ihre Standorte betreffen nur die Grafik.
+
+Die Geländekacheln werden nur bei einem Wechsel des 192-m-Rasterfelds oder der Sichtweite neu vorausgewählt. Die sichtbare Teilmenge wird bei den regulären Streckenaktualisierungen gegen die Entfernung geprüft. Beim Rücksetzen werden auch Kacheln des alten Bereichs entfernt. Die Ortsmatrizen fester Objekte sind vorberechnet, da die Gruppen selbst unbewegt im Weltursprung liegen. Low blendet Gruppen aus Gras, Steinen und Schneeverwehungen aus, deren 240-m-Abschnitt mehr als 100 m voraus beginnt. Tore, Wegweiser, Pfosten und Leitplanken behalten die volle Sichtweite.
+
+## Garage und Datenblatt
+
+`src/cars/specs.js` führt die acht bisherigen Konfigurationen mit `expansion.js` zusammen. Die 14 zusätzlichen Einträge erzeugen die vorhandene Schnittstelle für Antrieb und Fahrwerk. Die Getriebeübersetzungen und Drehmomentstützpunkte sind Näherungen. Hybride verwenden eine gemeinsame Systemkurve ohne Ladestand oder Rekuperation. Die Motorprofile in `extraVoices.js` gehen mit `recorded: 0` an die bestehende Synthese.
+
+`vehicleOptions()` gruppiert die 22 IDs. Die Auswahl im Setup aktualisiert `statsMarkup()` und das eingebettete JPEG. Erst «Fahrt starten» wechselt das Fahrzeug. Für die Vorschau wird kein weiteres GLB geladen oder gerendert. Die Kurve entsteht aus denselben Drehmomentstützpunkten wie der Antrieb. Die Zeit in `sprints.json` wird mit `node scripts/measure-sprints.mjs` vorab gemessen. Bei geänderter Fahrphysik oder Konfiguration neu ausführen. Der Test setzt jede Simulation auf eine trockene, ebene Sommerfläche, lässt das Fahrwerk 60 Ticks ruhen und zählt ab Vollgas bis zum ersten Tick mit mindestens 100 km/h. Die Anzeige rundet auf Hundertstel. Andere Fahrhilfen oder Beläge können andere Ergebnisse liefern.
+
+Die Blender-Quelle liest die Abmessungen aus dem JS-Modul über Node. Sie erzeugt High und Low mit identischen Achsen. Bei einem Ladefehler erzeugt `reserve.js` einfache Ersatzmodelle. Die vorhandenen Exportskripte durchlaufen bereits den gesamten Ordner `public/vehicles`.
+
+## Darstellung von Lack, Glas und Rädern
+
+`tools/blender/bake.py` berechnet beim Export an jedem berücksichtigten Karosseriepunkt die Abschattung in einem Radius von 30,5 cm über 32 Strahlen. Die vorberechneten Werte stehen in den GLBs als RGBA8-Vertexfarben. Räder werfen dabei Schatten in die Radhäuser. Sie selbst erhalten keine feststehenden Schatten, weil sie sich drehen.
+
+`src/world/reflections.js` berechnet beim Laden ein lineares HDR-Panorama für Stadt oder Berge und die gewählte Jahreszeit. Die Blickrichtung bestimmt, welcher Ausschnitt auf den Fahrzeugflächen erscheint. Die Automatik sowie Low und Medium verwenden über Three.js Shading Language eine vereinfachte winkelabhängige Abtastung auf den reflektierenden Materialien. High und Ultra verwenden die vorgefilterte Szenenumgebung. Das Panorama ist eine Annäherung. Es zeigt keine laufend neu aufgenommenen Gebäude.
+
+`src/cars/finish.js` ergänzt nur mitgelieferte Fahrzeuge. Zwei geteilte Texturen für Gummiseitenwände und Bremsscheiben verwenden radzentrierte UV-Koordinaten. Das Bremssignal der bereits berechneten Pedalstellung verändert ausschliesslich die Leuchtstärke vorhandener Leuchten. Eigene GLBs behalten ihre Materialien.
+
+## Stadtlicht und Texturen
+
+Das Strassenmaterial wechselt nur beim Anlegen einer Zelle oder auf eine andere Qualitätsstufe. Auf High und Ultra folgt die Sonne der Fahrzeugposition. Ihre Schattenkamera deckt 50 × 50 m ab. Gebäude, Baumkronen und Strassenobjekte werfen Schatten auf den Asphalt. Die Grundkarte unter den Gehwegen und die Fassaden behalten ihre vorberechnete Schattierung. Normalen und Rauheit des Asphalts kommen aus der bestehenden prozeduralen Belagsfunktion.
+
+Die fünf Fassadenstile teilen sich einen beim Laden gezeichneten Atlas mit 1024 × 2048 Pixeln. Fassaden zur Strasse erhalten gelegentlich ein eigenes Erdgeschoss. Die Laubbäume behalten zwei gekreuzte Flächen pro Baum. An freien, geraden Strassenrändern nutzt das bisherige Randsteinviereck eine grössere Breite und eine wiederholte Plattentextur.
+
+### Radgeometrie und Speicherbedarf
+Nach dem Export und der Verdeckungsschattierung fasst `python3 tools/blender/pack.py public/vehicles/*.glb` identische Datenblöcke und Zugriffsbeschreibungen innerhalb jeder statischen Datei verlustfrei zusammen. Das Werkzeug ist für die eigenen, texturfreien Blender-Exporte vorgesehen.
+Beim Laden vereint `batchWheels` nach `finishFleet` alle mitdrehenden Teile je Rad in einem indizierten Mesh. Beide Detailstufen nutzen denselben Atlas für Scheiben und Reifen. Rauheit, Metallanteil und Felgenreflexion liegen in einem normalisierten Vier-Byte-Attribut. Die Bremssättel bleiben eigenständig. Eigene GLBs und Ersatzmodelle umgehen diesen Schritt.
+
+### Fahrzeugschatten und Umgebungsdetails
+`fleetShadow` erzeugt bei den mitgelieferten Modellen einmalig ein positionsbasiertes, indiziertes Schattenmodell aus der kleinen Detailstufe. Die Hauptkamera sieht Ebene 0. Die Lichtkameras in Stadt und Bergen sehen zusätzlich Ebene 1. Nur auf High und Ultra folgt das Schattenmodell der Position und Drehung des detaillierten Wagens. Seine Räder bleiben in Neutralstellung. Die Kontaktfläche unter dem Auto verwendet auf allen Stufen eine aus Spur, Radstand, Länge und Breite erzeugte Textur.
+
+Die Haltestellen nutzen im Stadtgebiet dieselbe Geometriegruppe wie Markierungen und Trottoirs. Der Texturatlas enthält je eine Tafel pro stationärem Namen. Im Gebirge liegen Türen und Dachflächen mit den Wänden im selben Atlas. Die atmosphärische Aufhellung des Gebirgspanoramas und die Wolken im Stadthimmel entstehen einmal beim Aufbau der Szene.

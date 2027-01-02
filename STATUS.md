@@ -1,5 +1,13 @@
 # Stand
 
+## Karosserien und Umgebung
+
+[Film, Vergleichsbilder und Messung](docs/precision/README.md) zu GR Yaris Rally2, GR Yaris Rally1 und Huayra. Beide Detailstufen und die Fahrzeugkarten sind aktualisiert. Der Schattenwurf auf High und Ultra nutzt ein kompaktes Modell. Alle 22 Fahrzeuge verwenden beim Fahren gebündelte Radteile. Die Haltestellen auf der Stadtkarte und die Chalets im Gebirge haben zusätzliche Oberflächendetails.
+
+## Fuhrpark mit 22 Autos
+
+Unter **I** oder **Setup → Fahrzeugdaten** stehen alle Modelle mit Studioansicht, Fahrwerten und simulierter 0–100-Zeit. Die 14 neuen Karosserien sind eigene Blender-Annäherungen, die Motorprofile synthetische Platzhalter. Schätzwerte, Quellen und die Vereinfachung der Hybridantriebe sind dokumentiert. Eine fahrzeugspezifische Validierung mit realen Messfahrten steht aus.
+
 ## Herkunft des Codes
 
 Für die Rekonstruktion lag der ursprüngliche TypeScript-Quellcode damals nicht vor. Er wurde aus der fertigen `Racing-Rally.html` zurückgewonnen. `main.js`, `view.js`, `run.js`, `world/world.js`, `world/stageWorld.js` und `cars/models.js` tragen deshalb noch kurze, maschinell erzeugte Variablennamen. Physik, Strecke, Eingabe, Grafikautomatik und Klang sind neu geschrieben.
@@ -37,7 +45,7 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 
 ## Grafik und freies Fahren in Schlieren
 
-- Alle acht Fahrzeuge verwenden überarbeitete eigene Blender-Modelle in zwei Detailstufen. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der GT3-RS-Flügel reicht im Modell bis etwa 1,51 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
+- Die ursprünglichen acht Fahrzeuge verwenden überarbeitete eigene Blender-Modelle in zwei Detailstufen. Beim Losfahren schwenkt die Kamera von der schrägen Heckansicht in die Verfolgerposition. Die Geometrie ist angenähert. Der GT3-RS-Flügel reicht im Modell bis etwa 1,51 m über den Boden. Ein eigenes GLB hat weiterhin Vorrang.
 - Die Tests prüfen unter anderem Abmessungen, Radpositionen, höchstens 15 000 Dreiecke auf Low/Medium, 80 000 auf High/Ultra und höchstens 40 Meshes je Stufe ohne browserabhängige Texturen. Das ist kein Bildratentest.
 - Bergstrecke und Übungsplatz haben detailliertere Oberflächen. Auf der Etappe kommen differenzierte Böschungen, Felsen und Dächer hinzu.
 - Schlieren ZH ist in beiden Jahreszeiten als ebene Karte mit Gebäudekollisionen und Strassennamen spielbar. Start am Kesslerplatz. Brücken und Unterführungen sind vereinfacht.
@@ -69,14 +77,16 @@ Bestzeiten aus der alten Version gelten nicht mehr, weil sich die Fahrphysik ge�
 ## Ton am Handy und Klangbank
 
 - `src/audio/session.js` meldet den Ton auf iPhones als Wiedergabe an, damit ihn der Stummschalter nicht unterdrückt. Oben gibt es auf Touch-Geräten einen Tonknopf. Geprüft mit iPhone- und Android-Profil in Chromium samt Artifact-Regeln, nicht auf einem echten iPhone.
-- Alle acht Autos nutzen eine Klangbank aus KI-erzeugten Motorklängen (siehe `SOUND.md`). Der berechnete Motor läuft nur, bis sie geladen ist oder wenn sie fehlt.
+- Die ersten acht Autos nutzen eine Klangbank aus KI-erzeugten Motorklängen (siehe `SOUND.md`). Der berechnete Motor läuft nur, bis sie geladen ist oder wenn sie fehlt.
 - Schlieren startet an der Haltestelle Kesslerplatz (Badenerstrasse, Position aus OpenStreetMap).
 
 ## Fahrzeugmodelle im Spiel
 
-Die [ersten Studien](docs/fahrzeuge/README.md) dokumentieren die Vorstufe. Aktuelle [Blender-Dateien](docs/alpen/Blender.zip) und [16 GLBs](public/vehicles) enthalten die überarbeiteten Fahrzeuge. Während der Fahrt drehen die Bremssättel nicht mit der Felge. Tests prüfen beide Detailstufen einschliesslich Material, Dreiecken, Radzentren und Lenkwinkel. Die realen Karosserieflächen und Innenräume sind nur angenähert.
+Die [ersten Studien](docs/fahrzeuge/README.md) dokumentieren die Vorstufe. Das [Blender-Archiv](docs/alpen/Blender.zip) enthält den früheren Stand der ersten acht Autos. Die aktuellen [44 GLBs](public/vehicles) decken alle 22 Fahrzeuge ab. Die Generatoren für den neuen Stand sind im [README](README.md#modelle-mit-vorberechneten-schatten-exportieren) beschrieben. Während der Fahrt drehen die Bremssättel nicht mit der Felge. Tests prüfen beide Detailstufen einschliesslich Material, Dreiecken, Radzentren und Lenkwinkel. Die realen Karosserieflächen und Innenräume sind nur angenähert.
 
 ## Bergstrecke und Testzentrum
+
+[Streckenvergleich mit dem Stand von PR #6](docs/strecken/README.md). Die neuen Fenster und Fassaden sind teilweise als Textur gezeichnet. Zäune und Startbrücke sind rein optische Kulissen. Strassenführung und Kollisionsflächen bleiben unverändert.
 
 [Galerie, Video und Messung im Browser](docs/alpen/README.md). Beim Fahrtvergleich auf Low wurden auf der Sommerstrecke keine neuen WebGL-Programme verknüpft. Lange Blockaden, insbesondere beim manuellen Wechsel auf Medium, bleiben offen.
 
@@ -95,3 +105,20 @@ Die Etappe enthält in Sommer und Winter detailliertere Chalets an 598 vorhanden
 - Gerechnet geprüft: Ein Testfahrer, der Linie und Bremshinweisen genau folgt, berührt auf 4 km Bergstrasse (km 15 bis 19, Yaris, Sommer) einmal etwas. Die Tasten des Fahrlehrers bestehen alle Lektionen mit acht Autos im Sommer und fünf geprüften Autos im Winter. Mit 0,2 s Verzögerung dreht sich der Huayra im Winter.
 - Die Bilder decken das spielbare Schlieren und einen Streifen entlang der Bergstrecke ab. Weitere Orte brauchen ein eigenes Gebiet in `tools/satellite.py`.
 - Nicht von Menschen auf echten Geräten gefahren.
+
+## Mehr Details auf allen Karten
+
+- Schlieren und Zürich erhalten 185 dekorative Wartehallen einschliesslich der fünf Startorte, mit Bänken, Fahrplänen, Abfallkübeln und Platten. Oberleitungen und Masten folgen den Gleisen. Die Farben der Strassenobjekte sind als normalisierte Bytes gespeichert.
+- Auf der Bergstrecke stehen 70 gelbe Wegweiser, 24 Holzstapel und zehn Rallyebanner. Low zeigt im Nahbereich etwa die Hälfte der Grasbüschel und Schneeverwehungen. Die Elemente nutzen die vorhandenen Instanzgruppen.
+- Auf dem Übungsplatz helfen acht Rennflaggen, Pfeile und die nummerierten Zielfelder 03 und 04 bei der Orientierung. Etwas grössere Pfostenabstände halten die Geometrie bei sieben Meshes und unter den bisherigen Dreiecksgrenzen.
+- Die neuen Dekorationen verändern weder das Strassennetz noch Kollisionen. Standorte und Gestaltung sind angenähert.
+
+## Modellpflege
+
+Alle 22 Fahrzeuge besitzen vorberechnete Eigenverschattung und überarbeitete Materialdarstellung. Porsche 911 GT3 RS (992), Bugatti Chiron, GR Yaris Rally1 und Rally2 sowie Huayra haben zusätzlich geänderte Formen, Leuchten, Lufteinlässe und Räder. Der jeweilige Innenraum bleibt vereinfacht. Die übrigen 17 Grundformen sind unverändert. Genauigkeit in Prozent ist ohne vermessene Vergleichsmodelle nicht belegt.
+
+## Stadtgestaltung und Materialtest
+
+Die Stadt hat fünf Fassadentypen, Erdgeschosse mit Läden, Lobbys und Werkstätten, ausgewählte Walmdächer und vier Laubbaumformen mit Wintervariante. Trottoirs, Randsteine und Reparaturstellen teilen sich die vorhandenen Strassenmeshes. Auf High und Ultra fallen Echtzeitschatten auf den Asphalt und das Auto. Die Standorte und Nutzungen der Läden bleiben gestalterische Annahmen. Grundriss, Fahrphysik und Ton bleiben unverändert.
+
+[Direkter Vergleich mit dem vorigen Stand](docs/optik/README.md)

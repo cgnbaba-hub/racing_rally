@@ -1,3 +1,4 @@
+import { fleetShadow } from './cars/shadow.js';
 import { createGuide } from './guide.js';
 import { createCityWorld } from './world/cityWorld.js';
 import {
@@ -16,6 +17,9 @@ import {
   Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
+import { reflectionProbe } from './world/reflections.js';
+import { finishFleet } from './cars/finish.js';
+import { batchWheels } from './cars/wheelBatch.js';
 import { loadFleetCar, poseWheel } from './cars/fleet.js';
 import { VEHICLES } from './cars/specs.js';
 import { createWorld } from './world/world.js';
@@ -60,6 +64,11 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
   let o = fleet.low;
   let s = VEHICLES[t];
 
+  const probe = reflectionProbe(!!n?.city, !summer);
+  const lightBrakes = finishFleet(fleet, s, probe);
+  batchWheels(fleet);
+  const shadow = fleetShadow(fleet);
+  if (shadow) i.add(shadow);
   i.add(o.root);
   let l;
   let u = new MeshBasicMaterial({
@@ -68,7 +77,7 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
     opacity: 0.24,
     depthWrite: false,
   });
-  let d = await (n?.city ? createCityWorld : createWorld)(i, n, season);
+  let d = await (n?.city ? createCityWorld : createWorld)(i, n, season, probe, s);
   let f = (function (e) {
     let t = new InstancedMesh(
       new BoxGeometry(1, 1, 1),
@@ -315,6 +324,7 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
     dispose() {
       released = true;
       const gl = r.backend.gl;
+      probe.dispose();
       r.dispose();
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
     },
@@ -331,13 +341,13 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
       w = false;
       m = true;
     },
-    render(e, t, h, D, O) {
+    render(e, t, h, D, O, braking = false) {
       if (E && w && !O.finished && !document.hidden) {
         g.frame(D);
       }
       E = false;
       let k = g.profile;
-      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio, driver?.stamp, school?.stamp].join(
+      let ee = [t, O.finished, e.surface, e.override, e.distance, e.steering, g.level, k.pixelRatio, driver?.stamp, school?.stamp, braking].join(
         `:`,
       );
       if (!m && (O.finished || (!w && e.speed < 0.001)) && T === ee) {
@@ -348,6 +358,7 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
       }
       T = ee;
       m = false;
+      lightBrakes(braking);
       const model = k.post ? fleet.high : fleet.low;
       if (model !== o) {
         i.remove(o.root);
@@ -359,6 +370,11 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
       let { position: te, quaternion: ne } = o.root;
       te.lerpVectors(e.previous, e.position, h);
       ne.slerpQuaternions(e.previousRotation, e.rotation, h);
+      if (shadow) {
+        shadow.visible = k.post;
+        shadow.position.copy(te);
+        shadow.quaternion.copy(ne);
+      }
       for (let wheel = 0; wheel < 4; wheel++) {
         const { spin, compression } = e.wheels[wheel];
         poseWheel(o, wheel, spin, e.steering, compression);

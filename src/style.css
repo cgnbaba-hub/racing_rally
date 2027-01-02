@@ -1461,3 +1461,38 @@ nav.open :is(#mute, #full)::after { content: attr(aria-label); }
 @media (orientation: portrait) and (width <= 700px) {
   .touch.schooling[data-hud='mini'] aside { left: auto; right: 14px; top: auto; bottom: 190px; }
 }
+
+#car-stats { grid-column: 1/-1; padding: 4px 0; border: 0; }
+#car-stats summary { color: #dbeafa; font-size: 14px; cursor: pointer; }
+#car-stats kbd { margin-left: 4px; }
+.touch #car-stats kbd { display: none; }
+.car-card {
+  margin-top: 10px; border-radius: 11px; overflow: hidden; background: #182739;
+  border: 1px solid #ffffff1a; font-variant-numeric: tabular-nums;
+}
+.car-hero { display: grid; grid-template-columns: 49% 1fr; align-items: center; gap: 14px; background: #213349; }
+.car-hero img { display: block; width: 100%; height: auto; }
+.car-hero strong { display: block; margin: 3px 8px 0 0; font-size: 19px; line-height: 1.06; }
+.car-hero span, .car-card dt { color: #abbed1; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.car-card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 4px; margin: 13px 14px; }
+.car-card dd { margin: 2px 0 0; font-size: 23px; font-weight: 700; line-height: 1; }
+.car-card dd span { font-size: 13px; font-weight: 600; }
+.car-card dl div:nth-child(3) dd { color: #92fcd7; }
+.car-plot { margin: 0 14px; display: flex; align-items: center; gap: 16px; border-top: 1px solid #ffffff1c; padding: 7px 0; font-size: 13px; }
+.car-plot svg { width: 43%; max-height: 46px; }
+.car-card small { display: block; font-size: 11px; padding: 0 14px 10px; color: #b7cadb; }
+@media (width<430px) {
+  .car-hero strong { font-size: 16px; }
+  .car-card dd { font-size: 18px; }
+  .car-plot { gap: 8px; font-size: 11px; }
+  .car-card dt, .car-hero span { font-size: 10px; }
+}
+@media (height<520px) and (width>630px) {
+  #panel { width: min(700px, 94vw); }
+  .car-card { display: grid; grid-template-columns: 42% 1fr; }
+  .car-hero { grid-row: 1/4; grid-template-columns: 1fr; gap: 2px; padding-bottom: 8px; }
+  .car-hero div { padding: 0 10px; }
+  .car-card dl { margin: 10px 14px; gap: 8px 4px; }
+  .car-card dd { font-size: 19px; }
+  .car-plot svg { max-height: 32px; }
+}
