@@ -2,7 +2,7 @@
 
 Fahre von Kerns über Stöckalp und Melchsee-Frutt bis zum Tannensee. Der Start ohne Parameter ist in Stöckalp mit dem Toyota GR Yaris Rally2. Beim ersten Aufruf ist Winter eingestellt. Für den Porsche oder Pagani empfiehlt sich zum Einstieg **Esc → Jahreszeit → Sommer → Fahrt starten**. Bei fest gewähltem Belag vorher auf **Streckenprofil** zurückstellen.
 
-[Sechs Streckenansichten im Vorher-Nachher-Vergleich und Messwerte](docs/strecken/README.md)
+[Porsche, Chiron und Stadtlicht im Bildvergleich](docs/optik/README.md) · [Sechs Streckenansichten im Vorher-Nachher-Vergleich und Messwerte](docs/strecken/README.md)
 
 ## Freies Fahren von Schlieren bis Zürich
 

@@ -71,3 +71,9 @@ Die Blender-Quelle liest die Abmessungen aus dem JS-Modul über Node. Sie erzeug
 `src/world/reflections.js` berechnet beim Laden ein lineares HDR-Panorama für Stadt oder Berge und die gewählte Jahreszeit. Die Blickrichtung bestimmt, welcher Ausschnitt auf den Fahrzeugflächen erscheint. Die Automatik sowie Low und Medium verwenden über Three.js Shading Language eine vereinfachte winkelabhängige Abtastung auf den reflektierenden Materialien. High und Ultra verwenden die vorgefilterte Szenenumgebung. Das Panorama ist eine Annäherung. Es zeigt keine laufend neu aufgenommenen Gebäude.
 
 `src/cars/finish.js` ergänzt nur mitgelieferte Fahrzeuge. Zwei geteilte Texturen für Gummiseitenwände und Bremsscheiben verwenden radzentrierte UV-Koordinaten. Das Bremssignal der bereits berechneten Pedalstellung verändert ausschliesslich die Leuchtstärke vorhandener Leuchten. Eigene GLBs behalten ihre Materialien.
+
+## Stadtlicht und Texturen
+
+Das Strassenmaterial wechselt nur beim Anlegen einer Zelle oder auf eine andere Qualitätsstufe. Auf High und Ultra folgt die Sonne der Fahrzeugposition. Ihre Schattenkamera deckt 50 × 50 m ab. Gebäude, Baumkronen und Strassenobjekte werfen Schatten auf den Asphalt. Die Grundkarte unter den Gehwegen und die Fassaden behalten ihre vorberechnete Schattierung. Normalen und Rauheit des Asphalts kommen aus der bestehenden prozeduralen Belagsfunktion.
+
+Die fünf Fassadenstile teilen sich einen beim Laden gezeichneten Atlas mit 1024 × 2048 Pixeln. Fassaden zur Strasse erhalten gelegentlich ein eigenes Erdgeschoss. Die Laubbäume behalten zwei gekreuzte Flächen pro Baum. An freien, geraden Strassenrändern nutzt das bisherige Randsteinviereck eine grössere Breite und eine wiederholte Plattentextur.

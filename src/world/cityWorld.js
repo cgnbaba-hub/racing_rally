@@ -1,8 +1,13 @@
+import { cityLight } from './cityLight.js';
 import { roadTexture, groundRandom } from './ground.js';
 import * as T from 'three/webgpu';
-import { assetUrl } from '../assets.js';
 import { drawTexture } from './world.js';
+import { BAYS, ROWS, SHOP_ROW, LOBBY_ROW, WORKSHOP_ROW, cityFacadeAtlas as windows, facadeV, roofUV } from './cityFacade.js';
 import { placeStops, stopFurniture, onTrack } from './cityStops.js';
+import {
+  paintUrbanTreeAtlas, paintUrbanTreeShadows, urbanTreeAppearance, urbanTreeUv,
+  URBAN_TREE_ATLAS_HEIGHT, URBAN_TREE_ATLAS_WIDTH,
+} from './urbanTrees.js';
 
 const CELL = 320;
 
@@ -51,12 +56,7 @@ function streetAtlas({left, top, roads, buildings, trees, rails, water, green}, 
       for (const [x,z] of polygon) ctx.lineTo(x + height * 0.5,z + height * 0.24);
       ctx.fill();
     }
-    ctx.fillStyle = '#0c243449';
-    for (const [x,z] of trees) {
-      ctx.beginPath();
-      ctx.ellipse(x+3,z+1.5,4.2,2.7,0.45,0,Math.PI*2);
-      ctx.fill();
-    }
+    paintUrbanTreeShadows(ctx, trees, winter);
   });
 }
 
@@ -121,152 +121,135 @@ function valleySky(winter) {
   return map;
 }
 
-// Each strip starts at the shop floor. A whole wall, including the recessed
-// windows and balcony shadows, usually fits onto a single indexed quad.
-const BAYS = 8, ROWS = 6, STYLES = 4;
-const BAY = 96, LEVEL = 84, ATLAS = ROWS * STYLES * LEVEL + 16;
-
-function windows(winter) {
-  const map = drawTexture(BAYS * BAY, ATLAS, ctx => {
-    const random = groundRandom(39286);
-    const rect = (color, x, y, w, h) => {
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y, w, h);
-    };
-    // The top margin is also the roof swatch.
-    rect('#ffffff', 0, 0, BAYS * BAY, ATLAS);
-    for (let style = 0; style < STYLES; style++) {
-      for (let level = 0; level < ROWS; level++) {
-        for (let bay = 0; bay < BAYS; bay++) {
-          ctx.save();
-          ctx.translate(bay * BAY, ATLAS - (style * ROWS + level + 1) * LEVEL);
-          ctx.scale(1, LEVEL / 88);
-          const shop = !level && (style === 0 || style === 2);
-          const balcony = level && style === 1 && bay % 3 !== 2;
-          const office = style === 3;
-          const inset = shop || office ? 4 : balcony ? 9 : style === 2 ? 21 : 15;
-          const top = shop ? 23 : 10;
-          const bottom = shop ? 82 : balcony ? 76 : 66;
-          rect(office ? '#cbd2cf' : '#f4f2ea', 0, 0, BAY, 88);
-          if (style === 2 || !level) {
-            for (let y = 0; y < LEVEL; y += 11) rect('#4f3c302b', 0, y, BAY, 1);
-          }
-          rect('#25313b45', 0, 0, BAY, office ? 5 : 2);
-          rect('#fcfaf1', 0, 2, BAY, 1);
-          if (!level) rect('#726f6c', 0, 75, BAY, 13);
-          const w = BAY - 2 * inset;
-          rect('#3d4347', inset-3, top-3, w+6, bottom-top+6);
-          const pane = ctx.createLinearGradient(0, top, 0, bottom);
-          pane.addColorStop(0, '#516571');
-          pane.addColorStop(0.15, '#bdd6df');
-          pane.addColorStop(0.44, '#7391a4');
-          pane.addColorStop(0.48, '#465c69');
-          pane.addColorStop(1, '#1d2c37');
-          rect(pane, inset, top, w, bottom-top);
-          // Broken skyline reflections, drawn once at startup.
-          for (let x = inset; x < BAY-inset-7; x += 8) {
-            const y = top + (bottom-top) * (0.35 + random() * 0.3);
-            rect('#2237476b', x, y, 8, bottom-y);
-          }
-          if (!shop && random() < 0.52) {
-            const depth = Math.floor(random() * 12);
-            for (let y = 0; y < depth; y++) rect('#e0dcd0', inset, top+4*y, w, 3);
-          }
-          rect('#1727325a', inset, top, w, 5);
-          rect('#1a242c70', inset, top, 4, bottom-top);
-          rect('#e8e6dd', 47, top, 2, bottom-top);
-          if (office || shop) rect('#2b3338', inset, top+13, w, 2);
-          rect(winter ? '#f5fbff' : '#eeeae1', inset-5, bottom+1, w+10, winter ? 5 : 3);
-          rect('#2626346a', inset-4, bottom+4, w+9, 4);
-          if (shop) {
-            const shade = ['#995234','#284a53','#2f5a53','#812d2b'][bay >> 1];
-            rect('#1425368a', 0, 0, BAY, 26);
-            rect(shade, 0, 3, BAY, 16);
-            rect('#e8dbb8', 0, 18, BAY, 1);
-            if (bay % 2 === 0) {
-              ctx.fillStyle = '#fff4dc';
-              ctx.font = 'bold 11px sans-serif';
-              ctx.textAlign = 'center';
-              ctx.fillText(['CAFÉ', 'VELO', 'MARKT', 'BÄCKEREI'][bay >> 1], 48, 15);
-            } else {
-              rect('#1c2935', 14, 32, 34, 53);
-              rect('#5c7480', 17, 34, 28, 44);
-              rect('#ebdfbe', 40, 55, 2, 12);
-            }
-            for (let x = 55; x < 86; x += 6) rect('#ffd18c', x, 65, 4, 5+random()*6);
-          } else if (balcony) {
-            rect('#26354470', 0, 51, BAY, 34);
-            rect('#2c363e', 0, 47, BAY, 3);
-            for (let x = 1; x < BAY; x += 6) rect('#28323a', x, 50, 2, 25);
-            rect('#726e63', 0, 76, BAY, 12);
-            rect('#e6e4dc', 0, 74, BAY, 7);
-            if (winter) rect('#f8fbff', 0, 45, BAY, 3);
-            else if (random() < 0.7) {
-              rect('#5a7d41', 9, 41, 35, 9);
-              rect('#9b5941', 10, 49, 33, 9);
-            }
-          } else if (style === 2) {
-            for (const x of [0, 79]) {
-              rect('#3f5a51', x, 8, 17, 59);
-              for (let y = 11; y < 64; y += 4) rect('#638277', x+2, y, 13, 2);
-            }
-          }
-          ctx.restore();
-        }
-      }
-    }
-  });
-  map.wrapS = T.RepeatWrapping;
-  return map;
+// Shallow hipped roofs fit the smaller, nearly rectangular footprints. They
+// keep the mapped wall line and use the same indexed batch as the façades.
+function hipRoof(shape, clockwise) {
+  if (shape.length !== 4) return;
+  const ring = clockwise ? shape : [shape[0],shape[3],shape[2],shape[1]];
+  const rotate = ring[0].distanceToSquared(ring[1]) < ring[1].distanceToSquared(ring[2]);
+  const [a,b,c,d] = rotate ? [ring[1],ring[2],ring[3],ring[0]] : ring;
+  const length = a.distanceTo(b), width = a.distanceTo(d);
+  if (width < 6 || length > 38) return;
+  if (Math.abs(length - c.distanceTo(d)) > 0.7 || Math.abs(width - b.distanceTo(c)) > 0.7) return;
+  if (Math.abs((b.x-a.x)*(d.x-a.x) + (b.y-a.y)*(d.y-a.y)) > length*width*0.13) return;
+  const left = a.clone().lerp(d, 0.5), right = b.clone().lerp(c, 0.5);
+  const inset = Math.min(0.40, width*0.44/length);
+  return {
+    rise: Math.min(2.35,width*0.17),
+    ring: [a,b,c,d],
+    ridge: [left.clone().lerp(right,inset), right.lerp(left,inset)],
+  };
 }
 
-export function cityBlocks({buildings, x: cx, z: cz}, winter, facade) {
-  const positions = [], colors = [], uvs = [], indices = [];
-  const palette = [0xe3daca,0xc8af96,0xfaf8ef,0xbec6cb,0xd4d6c6,0xf4e8d9,0xe3c8bb];
+function frontRow(stage, row, x, z, nx, nz, len) {
+  if (!stage || row === undefined || len < 6) return;
+  const hit = stage.nearest({x,z});
+  if (!hit || hit.gap < -1 || hit.gap > 14 || (hit.px - x)*nx + (hit.pz - z)*nz < 2) return;
+  const {road} = hit.segment;
+  if ((road.name && road.width >= 5.3) || road.walk) return row;
+}
+
+export function cityBlocks({buildings, x: cx, z: cz}, winter, facade, stage) {
+  const positions = [], colors = [], normals = [], uvs = [], indices = [];
+  const palette = [0xefe2ce,0xe1d0ba,0xf2ede4,0xcbd2d2,0xded5c9,0xe0dfcc,0xe9cdc3,0xcdd5c7,0xbfb9ac];
+  const roofPalette = [0xf2e4d6,0xe1e5e6,0xe2ded4,0xe8e2d6];
+  const widthByStyle = [3.55,3.25,3.95,3.95,4.1];
   const color = new T.Color();
   const tint = shade => colors.push(Math.round(color.r*shade),Math.round(color.g*shade),Math.round(color.b*shade));
+  const sideLight = (x,z) => 163 + 92*Math.max(0,-0.88*x-0.44*z);
   for (const [id,height,points] of buildings) {
     const shape = points.map(([x,z]) => new T.Vector2(x,z));
-    const roof = T.ShapeUtils.triangulateShape(shape, []);
-    const offset = positions.length / 3;
-    color.setHex(winter ? 0xe4eaf0 : id%4===0 ? 0x875142 : 0x656669);
-    for (const p of shape) {
-      positions.push(p.x-cx,height,p.y-cz);
-      uvs.push(0.5, 1-8/ATLAS);
-      tint(255);
-    }
-    for (const [a,b,c] of roof) indices.push(offset+a,offset+c,offset+b);
     const clockwise = T.ShapeUtils.isClockWise(shape);
     const levels = Math.max(1,Math.round(height/3.2));
-    const style = levels > ROWS ? 3 : id % STYLES;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const p of shape) {
+      minX = Math.min(minX,p.x); maxX = Math.max(maxX,p.x);
+      minZ = Math.min(minZ,p.y); maxZ = Math.max(maxZ,p.y);
+    }
+    const width = Math.max(1,maxX-minX), depth = Math.max(1,maxZ-minZ);
+    const span = Math.max(width,depth);
+    const style = levels >= 7 || span > 70 ? (levels <= 3 ? 4 : 3) : id % 5;
+    const hip = height >= 3 && levels <= 5 && (style === 0 || style === 1) ? hipRoof(shape,clockwise) : undefined;
+    const eave = hip ? height - hip.rise*0.36 : height;
+    const roofStyle = hip ? (id % 4 ? 0 : 1) : (style === 3 || style === 4) && id % 4 === 0 ? 1 : 2 + id % 2;
+    color.setHex(winter ? 0xf8f9ff : roofPalette[roofStyle]);
+    const roofVertex = (p, y, nx, ny, nz, shade) => {
+      positions.push(p.x-cx,y,p.y-cz);
+      normals.push(nx,ny,nz);
+      uvs.push(...roofUV(roofStyle,(p.x-minX)/width,(p.y-minZ)/depth));
+      tint(shade);
+    };
+    if (hip) {
+      const [a,b,c,d] = hip.ring, [r,s] = hip.ridge;
+      const top = eave + hip.rise;
+      for (const [p,q,t,k] of [[a,b,s,r],[b,c,s],[c,d,r,s],[d,a,r]]) {
+        const first = positions.length/3;
+        const dx = q.x-p.x, dz = q.y-p.y;
+        const nx = -dz*hip.rise, ny = dz*(t.x-p.x)-dx*(t.y-p.y), nz = dx*hip.rise;
+        const n = Math.hypot(nx,ny,nz);
+        const shade = 199 + 56*Math.max(0,(-0.88*nx + 0.60*ny - 0.44*nz)/n);
+        roofVertex(p,eave,nx/n,ny/n,nz/n,shade);
+        roofVertex(q,eave,nx/n,ny/n,nz/n,shade);
+        roofVertex(t,top,nx/n,ny/n,nz/n,shade);
+        indices.push(first,first+1,first+2);
+        if (k) {
+          roofVertex(k,top,nx/n,ny/n,nz/n,shade);
+          indices.push(first,first+2,first+3);
+        }
+      }
+    } else {
+      const roof = T.ShapeUtils.triangulateShape(shape, []);
+      const first = positions.length/3;
+      for (const p of shape) roofVertex(p,eave,0,1,0,255);
+      for (const [a,b,c] of roof) indices.push(first+a,first+c,first+b);
+    }
     color.setHex(palette[id % palette.length]);
+    const row = style * ROWS;
+    let ground;
+    if (span >= 8) {
+      if (style === 0 || (style === 1 && id % 3 === 0)) ground = SHOP_ROW;
+      if (style === 3 || (style === 2 && id % 3 === 0)) ground = LOBBY_ROW;
+      if (style === 4 && levels <= 3) ground = WORKSHOP_ROW;
+    }
     for (let j = 0; j < shape.length; j++) {
       const next = (j+1) % shape.length;
-      const [x,z] = points[clockwise ? next : j];
-      const [a,b] = points[clockwise ? j : next];
-      const len = Math.hypot(a-x,b-z);
+      const p = shape[clockwise ? next : j];
+      const q = shape[clockwise ? j : next];
+      const dx = q.x-p.x, dz = q.y-p.y, len = Math.hypot(dx,dz);
       if (len < 0.01) continue;
-      const sun = 154 + 101 * Math.max(0, ((a-x)*0.42-(b-z)*0.9)/len);
-      const start = (id+j)%BAYS / BAYS;
-      const end = start + Math.max(1,Math.round(len/3.35)) / BAYS;
-      for (let floor = 0; floor < levels; floor += ROWS) {
+      const nx = dz/len, nz = -dx/len;
+      const sun = sideLight(nx,nz);
+      const frontage = frontRow(stage,ground,(p.x+q.x)/2,(p.y+q.y)/2,nx,nz,len);
+      const bays = Math.max(1,Math.round(len/widthByStyle[style]));
+      const bay = (id+j*3) % BAYS;
+      // Narrow recessed corners keep the texture's piers instead of a
+      // miniature window. Taller walls reuse only the residential storeys.
+      const narrow = len < 1.55;
+      for (let floor = 0; floor < levels;) {
         const first = positions.length/3;
-        for (const v of [0, Math.min(ROWS,levels-floor)]) {
+        const shop = floor === 0 && frontage !== undefined;
+        const count = shop ? 1 : Math.min(floor ? ROWS-1 : ROWS,levels-floor);
+        const bottom = shop ? frontage : row + (floor ? 1 : 0);
+        const startBay = shop ? bay - bay%2 : bay;
+        for (const v of [0,count]) {
           const fraction = (floor+v)/levels;
-          const y = height*fraction;
-          const t = ((style*ROWS+v)*LEVEL + (v ? -0.5 : 0.5))/ATLAS;
-          positions.push(x-cx,y,z-cz, a-cx,y,b-cz);
-          uvs.push(end,t,start,t);
-          const shade = sun * (0.79 + fraction*0.21);
+          const y = eave*fraction;
+          const t = facadeV(bottom+v,v ? -0.55 : 0.55);
+          positions.push(p.x-cx,y,p.y-cz, q.x-cx,y,q.y-cz);
+          normals.push(nx,0,nz, nx,0,nz);
+          uvs.push(narrow ? 0.013 : (startBay+bays)/BAYS,t, narrow ? 0.004 : startBay/BAYS,t);
+          const shade = sun*(0.81 + fraction*0.19);
           tint(shade);
           tint(shade);
         }
         indices.push(first,first+2,first+1,first+1,first+2,first+3);
+        floor += count;
       }
     }
   }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('normal', new T.Float32BufferAttribute(normals,3));
   geometry.setAttribute('color', new T.Uint8BufferAttribute(colors,3,true));
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uvs,2));
   geometry.setIndex(indices);
@@ -278,19 +261,23 @@ const CORNERS=[[-1,-1],[1,-1],[1,1],[-1,1]];
 const QUAD=[[0,1,2,3]];
 const BOX=[[4,5,6,7],[1,2,6,5],[2,3,7,6],[3,0,4,7],[0,1,5,4]];
 function boxes(groups, cx, cz, material) {
-  const positions=[], colors=[], index=[];
+  const positions=[], colors=[], index=[], uvs=[];
   const color=new T.Color();
   for(const [instances,shade] of groups) {
     color.setHex(shade);
     const top=[Math.round(color.r*255),Math.round(color.g*255),Math.round(color.b*255)];
     const base=[Math.round(color.r*146),Math.round(color.g*146),Math.round(color.b*146)];
-    for(const [x,y,z,w,h,d,angle=0] of instances) {
+    for(const [x,y,z,w,h,d,angle=0,tiles=0] of instances) {
       const first=positions.length/3, flat=h<0.05, ribbon=w===0;
       const c=Math.cos(angle), s=Math.sin(angle);
       // The contact wire uses a single double-sided vertical ribbon.
       for(const v of flat||ribbon?[1]:[-1,1]) for(const [a,b] of CORNERS) {
         const u=a*w/2, t=b*d/2;
         positions.push(x+u*c+t*s-cx,y+(ribbon?a:v)*h/2,z-u*s+t*c-cz);
+        // Most objects sample white. The same street batch also carries the
+        // curb-to-pavement gradient, joints and texture along straight verges.
+        if (tiles) uvs.push(a*tiles>0 ? .94 : .01, b*d*.5);
+        else uvs.push(.974+a*.013,.5+b*.25);
         const rgb = v===1 ? top : base;
         colors.push(rgb[0],rgb[1],rgb[2]);
       }
@@ -301,6 +288,7 @@ function boxes(groups, cx, cz, material) {
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   geometry.setAttribute('color',new T.Uint8BufferAttribute(colors,3,true));
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
   geometry.setIndex(index);
   return new T.Mesh(geometry,material);
 }
@@ -316,7 +304,13 @@ export function streetFurniture({segments, tracks, stops, rails: railLines, x: c
         const offset = sign*(road.width/2+0.11);
         const px = x+dx/2+dz*offset/length, pz = z+dz/2-dx*offset/length;
         if (stage.nearest({x:px,z:pz})?.gap < 0) continue;
-        kerbs.push([px,0.018,pz,0.23,0.025,length-8,angle]);
+        const extent = .91;
+        const sx = px + sign*dz*extent/length, sz = pz - sign*dx*extent/length;
+        if (stage.nearest({x:sx,z:sz})?.gap > .67) {
+          kerbs.push([sx,.014,sz,2.04,.019,length-8,angle,sign]);
+        } else {
+          kerbs.push([px,.014,pz,.23,.019,length-8,angle]);
+        }
         if (length > 30 && sign > 0) {
           grates.push([px-dz*0.37/length,0.012,pz+dx*0.37/length,0.42,0.006,0.68,angle]);
         }
@@ -362,21 +356,24 @@ export function streetFurniture({segments, tracks, stops, rails: railLines, x: c
     if(inside(x,Math.min(z,area.bottom-1))) barriers.push([x+3,0.55,z,5.94,1.1,0.55]);
   for(const x of [area.left,area.right]) for(let z=Math.max(top,area.top);z<Math.min(top+CELL,area.bottom);z+=6)
     if(inside(Math.min(x,area.right-1),z)) barriers.push([x,0.55,z+3,0.55,1.1,5.94]);
-  return boxes([...stopFurniture(stops,stage.season==='winter'),[wire,0x39404a],[kerbs,0xd3cfc4],[grates,0x30363b],[lines,0xfff8d9],[zebra,0xf6c641],[poles,0x444a50],[arms,0x73787e],[rails,0xb7bac1],[barriers,0xc84332]],cx,cz,material);
+  return boxes([...stopFurniture(stops,stage.season==='winter'),[wire,0x39404a],[kerbs,stage.season==='winter'?0xd7dee2:0xc6bfb1],[grates,0x30363b],[lines,0xfff8d9],[zebra,0xf6c641],[poles,0x444a50],[arms,0x73787e],[rails,0xb7bac1],[barriers,0xc84332]],cx,cz,material);
 }
 
-// Two crossed pictures per tree.
-function grove({trees, x: cx, z: cz}, stage, material) {
+// Two views of each tree share one atlas and one mesh per cell.
+export function grove({trees, x: cx, z: cz}, stage, material) {
   const positions=[], uvs=[], index=[];
-  for (const [x,z,i] of trees) {
+  for (const [x,z] of trees) {
     if (stage.nearest({x,z})?.gap < 0.25) continue;
-    const h=6+(i*37%64)*0.09, w=h*0.32;
-    for(const [a,b] of [[w,0],[0,w]]) {
+    const {variant,height,halfWidth,angle}=urbanTreeAppearance(x,z);
+    const dx=halfWidth*Math.cos(angle), dz=halfWidth*Math.sin(angle);
+    for (const [view,[a,b]] of [[dx,dz],[-dz,dx]].entries()) {
       const first=positions.length/3;
-      for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]) {
-        positions.push(x+(2*u-1)*a-cx,h*(v-0.03),z+(2*u-1)*b-cz);
-        uvs.push(u,v);
-      }
+      const {u0,u1,v0,v1}=urbanTreeUv(variant,view);
+      positions.push(
+        x-a-cx,0,z-b-cz, x+a-cx,0,z+b-cz,
+        x+a-cx,height,z+b-cz, x-a-cx,height,z-b-cz,
+      );
+      uvs.push(u0,v0,u1,v0,u1,v1,u0,v1);
       index.push(first,first+1,first+2,first,first+2,first+3);
     }
   }
@@ -422,36 +419,62 @@ export function cellIndex(stage) {
   return [...cells.values()];
 }
 
-export async function createCityWorld(scene, stage, season) {
+export async function createCityWorld(scene, stage, season, probe) {
   const winter=season==='winter';
   const sky=valleySky(winter);
-  const pine=await new T.TextureLoader().loadAsync(assetUrl('/test/pine'+(winter?'':'-summer')+'.webp'));
-  pine.colorSpace=T.SRGBColorSpace;
+  const treeAtlas=drawTexture(URBAN_TREE_ATLAS_WIDTH,URBAN_TREE_ATLAS_HEIGHT,(ctx)=>paintUrbanTreeAtlas(ctx,winter));
   const backdrop=new T.Mesh(new T.CylinderGeometry(750,750,360,100,1,true),
     new T.MeshBasicMaterial({map:sky,side:T.BackSide,fog:false,depthWrite:false}));
   scene.background=new T.Color(0x67a0cf);
   scene.fog=new T.FogExp2(winter?0xc7d4e1:0xc3d4df,0.0044);
-  const sun=new T.DirectionalLight(0xffefda,2.25);
-  sun.position.set(-24,36,-12);
-  scene.add(backdrop,sun,new T.HemisphereLight(0xeaf3ff,0x9d9a9b,1.84));
   // Hides the gap below cells that are still being built.
   const ground=new T.Mesh(new T.PlaneGeometry(1700,1700),new T.MeshBasicMaterial({color:winter?0xd9e2eb:0x819261}));
   ground.rotation.x=-Math.PI/2;
-  scene.add(ground);
+  scene.add(ground,backdrop);
   const asphalt=new T.MeshBasicMaterial({
     map: roadTexture(winter ? 'wet' : 'dry', winter, false),
     color: winter ? 0x636879 : 0x797a7e,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
+  const followSun=cityLight(scene,probe,winter,asphalt);
   const walls=new T.MeshBasicMaterial({map:windows(winter),vertexColors:true});
-  const paint=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-  const leaves=new T.MeshBasicMaterial({map:pine,alphaTest:0.44,side:T.DoubleSide});
+  const footway = drawTexture(256,128,ctx=>{
+    const random = groundRandom(773);
+    ctx.fillStyle='#fff';
+    ctx.fillRect(0,0,256,128);
+    ctx.fillStyle='#dededf';
+    ctx.fillRect(0,0,244,128);
+    for (let i=0;i<4800;i++) {
+      ctx.fillStyle = random()>.5 ? '#fff7' : '#2c30401a';
+      ctx.fillRect(random()*242,random()*128,.5+random()*1.5,1);
+    }
+    for (const x of [0,30,100,171,238]) {
+      ctx.fillStyle = '#777878';
+      ctx.fillRect(x,0,x===30 ? 3 : 1.4,128);
+      ctx.fillStyle='#fff';
+      ctx.fillRect(x+3,0,1.5,128);
+    }
+    for (const y of [0,64]) {
+      ctx.fillStyle='#878889';
+      ctx.fillRect(31,y,207,1);
+      ctx.fillStyle='#fff';
+      ctx.fillRect(31,y+1,207,1);
+    }
+    ctx.fillStyle='#fff9';
+    ctx.fillRect(3,0,26,128);
+    ctx.fillStyle='#808080';
+    ctx.fillRect(0,16,30,2);
+  });
+  footway.wrapT=T.RepeatWrapping;
+  footway.anisotropy=1;
+  const paint=new T.MeshBasicMaterial({map:footway,vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const leaves=new T.MeshBasicMaterial({map:treeAtlas,alphaTest:0.44,side:T.DoubleSide});
   const floor=new T.PlaneGeometry(CELL,CELL).rotateX(-Math.PI/2);
   // One step per frame keeps the picture smooth while new quarters appear.
   const steps=[
     (cell)=>new T.Mesh(floor,new T.MeshBasicMaterial({map:streetAtlas({...cell,buildings:cell.shades,trees:cell.groundTrees.map(([p])=>p)},winter)})),
-    (cell)=>cityPavement(cell,asphalt),
-    (cell)=>cityBlocks(cell,winter,walls),
+    (cell)=>(cell.pavement=cityPavement(cell,asphalt)),
+    (cell)=>cityBlocks(cell,winter,walls,stage),
     (cell)=>streetFurniture(cell,stage,paint),
     (cell)=>(cell.grove=grove(cell,stage,leaves)),
   ];
@@ -464,6 +487,8 @@ export async function createCityWorld(scene, stage, season) {
       scene.add(cell.group);
     }
     const part=steps[cell.step++](cell);
+    if (part===cell.pavement) followSun.configure(part,profile);
+    part.castShadow = part.material===walls || part.material===leaves || part.material===paint;
     if (part===cell.grove) part.geometry.setDrawRange(0,12*Math.round(part.geometry.index.count*profile.density/12));
     if(part.geometry.attributes.position.count) cell.group.add(part);
     else part.geometry.dispose();
@@ -476,7 +501,7 @@ export async function createCityWorld(scene, stage, season) {
         part.material.dispose();
       } else part.geometry.dispose();
     }
-    cell.group=cell.grove=null;
+    cell.group=cell.grove=cell.pavement=null;
   };
   let seen=null, pending=false;
   const stream=({x,z},profile)=>{
@@ -494,6 +519,7 @@ export async function createCityWorld(scene, stage, season) {
         if(cell.group) drop(cell);
         continue;
       }
+      if(densityChanged && cell.pavement) followSun.configure(cell.pavement,profile);
       if(densityChanged && cell.grove) cell.grove.geometry.setDrawRange(0,12*Math.round(cell.grove.geometry.index.count*profile.density/12));
       if(gap>view**2||(cell.group&&cell.step===steps.length)) continue;
       if(jumped||gap<40**2) while(!cell.group||cell.step<steps.length) grow(cell,profile);
@@ -516,6 +542,7 @@ export async function createCityWorld(scene, stage, season) {
     shade.position.set(position.x,0.014,position.z);
     shade.rotation.y=heading;
     ground.position.set(position.x,-0.5,position.z);
+    followSun(position,profile);
     stream(position,profile);
   };
 }

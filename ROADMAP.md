@@ -39,3 +39,9 @@ Die Abweichung zur Mittellinie wurde einmal pro Simulationssekunde erfasst. Die 
 - Schadensmodell, Lenkrad mit Force Feedback und Multiplayer
 - Dynamische Wetter- und Tageszeitwechsel
 - Manuelles Schalten
+
+## Weitere Grafikarbeit
+
+- [Porsche und Chiron im Bildvergleich](docs/optik/README.md) mit weiteren Referenzen und Ansichten prüfen. Die übrigen 20 Karosserien einzeln nach Seitenansicht, Radläufen, Dachlinie, Front und Heck überarbeiten.
+- Die Fassaden und Dächer im Bereich Kesslerplatz und Bahnhofplatz mit Ortsfotos vergleichen. Der Einsatz der Gebäude folgt bislang Annahmen.
+- WebGPU, echte Mobilgeräte und das MacBook Pro unter längeren Fahrten überprüfen. Lange Ladeausreisser und Kosten beim manuellen Wechsel auf High bleiben offen.

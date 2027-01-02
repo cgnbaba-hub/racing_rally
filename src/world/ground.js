@@ -130,6 +130,30 @@ export function roadTexture(surface, winter, stage = true) {
     }
   }
   if (surface === 'dry' || surface === 'wet') {
+    // Patch repairs and winding tar seams baked into the road on every map.
+    for (let i=0; i<3; i++) {
+      const x=32+random()*310, y=36+random()*290;
+      const w=23+random()*67, h=46+random()*94;
+      context.fillStyle='rgba(52,50,46,.065)';
+      context.fillRect(x,y,w,h);
+      context.strokeStyle='rgba(49,44,41,.135)';
+      context.lineWidth=.85;
+      context.strokeRect(x,y,w,h);
+    }
+    for (let i=0; i<4; i++) {
+      let x=65+random()*380, y=25+random()*325;
+      context.beginPath();
+      context.moveTo(x,y);
+      for (let j=0; j<18; j++) {
+        x+=random()*12-6;
+        y+=random()*8;
+        context.lineTo(x,y);
+      }
+      context.strokeStyle='rgba(33,32,38,.23)';
+      context.lineWidth=1.2;
+      context.stroke();
+    }
+
     for (let i = 0; i < 5; i++) {
       let x = 20 + random() * (size - 40);
       let y = random() * size;

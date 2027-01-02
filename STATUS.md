@@ -112,3 +112,9 @@ Die Etappe enthält in Sommer und Winter detailliertere Chalets an 598 vorhanden
 ## Modellpflege
 
 Alle 22 Fahrzeuge besitzen vorberechnete Eigenverschattung und überarbeitete Materialdarstellung. Der Porsche 911 GT3 RS (992) und der Bugatti Chiron haben zusätzlich geänderte Formen, Leuchten, Lufteinlässe und Räder. Der jeweilige Innenraum bleibt vereinfacht. Die übrigen 20 Grundformen sind unverändert. Genauigkeit in Prozent ist ohne vermessene Vergleichsmodelle nicht belegt.
+
+## Stadtgestaltung und Materialtest
+
+Die Stadt hat fünf Fassadentypen, Erdgeschosse mit Läden, Lobbys und Werkstätten, ausgewählte Walmdächer und vier Laubbaumformen mit Wintervariante. Trottoirs, Randsteine und Reparaturstellen teilen sich die vorhandenen Strassenmeshes. Auf High und Ultra fallen Echtzeitschatten auf den Asphalt und das Auto. Die Standorte und Nutzungen der Läden bleiben gestalterische Annahmen. Grundriss, Fahrphysik und Ton bleiben unverändert.
+
+[Direkter Vergleich mit dem vorigen Stand](docs/optik/README.md)

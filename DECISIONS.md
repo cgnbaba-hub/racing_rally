@@ -25,3 +25,7 @@ Die Messung trennt die Anzahl der Zeichenaufrufe und Dreiecke von der tatsächli
 Wir ergänzen fünf Hypercars, fünf GT- und Sportwagen sowie vier Rallyefahrzeuge aus zwei aktuellen und zwei historischen Baureihen. Die vier Rallyeplätze sind eine Auswahl für diesen Ausbau. Statt eines zusätzlichen Echtzeit-Renderers im Menü dient ein eingebettetes Studiofoto pro Modell als Vorschau. Das hält die GPU während der Auswahl frei. Die grosse Einzeldatei wächst durch die zwei GLBs pro Auto. Im normalen Vite- und Artifact-Betrieb werden nur die Modelle für das gewählte Fahrzeug angefordert.
 
 Die Sprintzeiten stammen aus dem Spiel. Veröffentlichte Herstellerzeiten verwenden unterschiedliche Bedingungen und helfen beim Vergleich mit dem eigenen Fahrverhalten nur eingeschränkt.
+
+## Beleuchtung und Detailgrad
+
+Die Automatik bleibt bei zwei kompakten Grafikstufen. Eine feste Reflexionsumgebung und vorberechnete Karosserieschatten verbessern die Darstellung, ohne in jedem Bild sechs weitere Kameraansichten für eine dynamische Cubemap zu zeichnen. Dafür reflektieren die Autos keine vorbeifahrenden Objekte oder exakt übereinstimmenden Häuser. Für die genauere Formarbeit dienen zuerst Porsche 992 und Bugatti Chiron als Vergleich. Konkrete Fahrzeugformen müssen anhand von Ansichten jedes einzelnen Typs weiter angepasst werden.
