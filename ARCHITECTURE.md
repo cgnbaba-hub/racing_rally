@@ -77,3 +77,7 @@ Die Blender-Quelle liest die Abmessungen aus dem JS-Modul über Node. Sie erzeug
 Das Strassenmaterial wechselt nur beim Anlegen einer Zelle oder auf eine andere Qualitätsstufe. Auf High und Ultra folgt die Sonne der Fahrzeugposition. Ihre Schattenkamera deckt 50 × 50 m ab. Gebäude, Baumkronen und Strassenobjekte werfen Schatten auf den Asphalt. Die Grundkarte unter den Gehwegen und die Fassaden behalten ihre vorberechnete Schattierung. Normalen und Rauheit des Asphalts kommen aus der bestehenden prozeduralen Belagsfunktion.
 
 Die fünf Fassadenstile teilen sich einen beim Laden gezeichneten Atlas mit 1024 × 2048 Pixeln. Fassaden zur Strasse erhalten gelegentlich ein eigenes Erdgeschoss. Die Laubbäume behalten zwei gekreuzte Flächen pro Baum. An freien, geraden Strassenrändern nutzt das bisherige Randsteinviereck eine grössere Breite und eine wiederholte Plattentextur.
+
+### Radgeometrie und Speicherbedarf
+Nach dem Export und der Verdeckungsschattierung fasst `python3 tools/blender/pack.py public/vehicles/*.glb` identische Datenblöcke und Zugriffsbeschreibungen innerhalb jeder statischen Datei verlustfrei zusammen. Das Werkzeug ist für die eigenen, texturfreien Blender-Exporte vorgesehen.
+Beim Laden vereint `batchWheels` nach `finishFleet` alle mitdrehenden Teile je Rad in einem indizierten Mesh. Beide Detailstufen nutzen denselben Atlas für Scheiben und Reifen. Rauheit, Metallanteil und Felgenreflexion liegen in einem normalisierten Vier-Byte-Attribut. Die Bremssättel bleiben eigenständig. Eigene GLBs und Ersatzmodelle umgehen diesen Schritt.

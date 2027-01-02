@@ -18,6 +18,7 @@ import {
 } from 'three/webgpu';
 import { reflectionProbe } from './world/reflections.js';
 import { finishFleet } from './cars/finish.js';
+import { batchWheels } from './cars/wheelBatch.js';
 import { loadFleetCar, poseWheel } from './cars/fleet.js';
 import { VEHICLES } from './cars/specs.js';
 import { createWorld } from './world/world.js';
@@ -64,6 +65,7 @@ export async function createView(e, t, n, season = 'winter', signal, { lost, for
 
   const probe = reflectionProbe(!!n?.city, !summer);
   const lightBrakes = finishFleet(fleet, s, probe);
+  batchWheels(fleet);
   i.add(o.root);
   let l;
   let u = new MeshBasicMaterial({

@@ -144,3 +144,5 @@ Eigene Projektarbeit ohne zusätzliche Fremdlizenzen sind die zwei überarbeitet
 Die Algorithmen in `cityFacade.js`, `urbanTrees.js`, `cityLight.js`, `cityWorld.js` und `ground.js` sowie die zugehörigen Tests sind eigene Projektarbeit. Die Gebäudeflächen, Bäume und Strassen verwenden die oben dokumentierten OpenStreetMap-Daten (© OpenStreetMap-Mitwirkende, ODbL). Fenster, Läden, Beschriftungen, Dachaufbauten, Baumkronen, Belag und Plattenfugen sind frei gestaltete Details. Sie geben keine konkreten Betriebe oder vermessenen Bauten wieder.
 
 Die Vergleiche in `docs/optik` sind eigene Bildschirmaufnahmen mit den bereits dokumentierten Spielinhalten. Der stumme Studiofilm verwendet die eigenen Fahrzeugmodelle und gerenderte Schrift aus DejaVu Sans Bold (siehe DejaVu-Lizenz oben). Keine weiteren externen Assets.
+
+- Radatlas, Bündelung der Radgeometrien und verlustfreies Packen der eigenen GLBs (`src/cars/wheelBatch.js`, `tools/blender/pack.py` samt Tests) sind Eigenentwicklungen für Racing Rally. Es gelten die bisherigen Projektbedingungen und die Quellen der jeweiligen Fahrzeuge.
